@@ -1,0 +1,30 @@
+# Environments
+
+| | Cloudflare Pages project | URL | Purpose |
+|---|---|---|---|
+| Production | `israelevitz-design` | https://israelevitz-design.pages.dev | Address given to the agency for Google Ads. Placeholder until the release command. |
+| Working | `lp-preview-j5v1` | https://lp-preview-j5v1.pages.dev | All development and previews. Includes the review layer. |
+
+## Working project
+
+- Built with `PUBLIC_REVIEW=1` (review dock, comments, design switcher are compiled in).
+- D1 binding `DB` → `lp-preview-j5v1-db` (review comments; test leads later).
+  Migrations: `db/migrations/preview/`.
+- Pages env (secrets are set in Cloudflare, never in the repo):
+  - `REVIEW_ENABLED=1`
+  - `REVIEW_CODES` — `code:org` pairs (`koranga`, `client`), 6 digits each
+  - `REVIEW_SECRET` — HMAC key for review sessions
+- Open any page with `?review` (or just use the dock) → login with name + access code.
+
+## Production project
+
+- Built without `PUBLIC_REVIEW`: no review code ships. `/api/review/*` returns 404.
+
+## Deploy
+
+```
+# working
+cd sites/design
+PUBLIC_REVIEW=1 SITE_URL=https://lp-preview-j5v1.pages.dev npx astro build
+npx wrangler pages deploy dist --project-name lp-preview-j5v1 --branch main
+```
