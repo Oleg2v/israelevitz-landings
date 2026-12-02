@@ -30,26 +30,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
   </header>
 
   <div class="hb-grid">
-    <div class="hb-copy" data-review-id="hero-b-copy">
-      <p class="hb-eyebrow">עיצוב פנים <span aria-hidden="true">·</span> פנטהאוזים ובתים פרטיים</p>
-      <h1 id="hb-title" class="hb-title">
-        <span class="m"><span>עיצוב פנים לבית</span></span>
-        <span class="m"><span>שמרגיש נכון</span></span>
-        <span class="m"><span><em>בכל פרט.</em></span></span>
-      </h1>
-      <p class="hb-sub">
-        הילה ודן ישראלביץ ומשרד ישראלביץ אדריכלים מתכננים ומעצבים פנטהאוזים ובתים פרטיים בשפה מודרנית ומינימליסטית, עם התאמה אישית מדוקדקת לכל לקוח.
-      </p>
-
-      <div class="hb-form" data-review-id="hero-b-form">
-        <LeadForm id="lead" layout="inline" title="" subtitle="" button="בואו נדבר על הבית שלכם" />
-        <div class="hb-alt">
-          <span>מעדיפים לכתוב?</span>
-          <WhatsAppButton class="hb-wa" label="שלחו הודעה בוואטסאפ" />
-        </div>
-      </div>
-    </div>
-
+    <p class="hb-eyebrow">עיצוב פנים <span aria-hidden="true">·</span> פנטהאוזים ובתים פרטיים</p>
+    <h1 id="hb-title" class="hb-title">
+      <span class="m"><span>עיצוב פנים לבית</span></span>
+      <span class="m"><span>שמרגיש נכון</span></span>
+      <span class="m"><span><em>בכל פרט.</em></span></span>
+    </h1>
     <div class="hb-stage" data-review-id="hero-b-stage">
       <div class="hb-tabs" role="tablist" aria-label="סוגי פרויקטים">
         {
@@ -63,7 +49,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
       </div>
 
       <div class="hb-frame" id="hb-frame" role="tabpanel" aria-labelledby="hb-tab-penthouses">
-        <figure class="hb-shot is-active" data-group="penthouses" data-i="0" style={`--focus:${first.focus ?? "50% 50%"}`}>
+        <figure class="hb-shot is-active" data-group="penthouses" data-i="0" style={`--obj-pos:${first.focus ?? "50% 50%"}`}>
           <Picture src={first.src} alt={first.alt} widths={widths} sizes={sizes} formats={["avif", "webp"]} quality={62} loading="eager" fetchpriority="high" decoding="async" />
         </figure>
         {
@@ -71,7 +57,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
             g.items.map((s, i) =>
               g.key === "penthouses" && i === 0 ? null : (
                 <template class="hb-tpl" data-group={g.key} data-i={i} data-caption={s.caption}>
-                  <figure class="hb-shot" data-group={g.key} data-i={i} style={`--focus:${s.focus ?? "50% 50%"}`} aria-hidden="true">
+                  <figure class="hb-shot" data-group={g.key} data-i={i} style={`--obj-pos:${s.focus ?? "50% 50%"}`} aria-hidden="true">
                     <Picture src={s.src} alt={s.alt} widths={widths} sizes={sizes} formats={["avif", "webp"]} quality={60} loading="eager" decoding="async" />
                   </figure>
                 </template>
@@ -91,6 +77,16 @@ const pad = (n: number) => String(n).padStart(2, "0");
       </div>
       <p class="hb-caption"><span class="hb-cap-text">{first.caption}</span></p>
     </div>
+    <div class="hb-form" data-review-id="hero-b-form">
+      <LeadForm id="lead" layout="inline" title="" subtitle="" button="בואו נדבר על הבית שלכם" />
+      <div class="hb-alt">
+        <span>מעדיפים לכתוב?</span>
+        <WhatsAppButton class="hb-wa" label="שלחו הודעה בוואטסאפ" />
+      </div>
+    </div>
+    <p class="hb-sub">
+      הילה ודן ישראלביץ ומשרד ישראלביץ אדריכלים מתכננים ומעצבים פנטהאוזים ובתים פרטיים בשפה מודרנית ומינימליסטית, עם התאמה אישית מדוקדקת לכל לקוח.
+    </p>
   </div>
 
   <ul class="hb-trust" role="list" data-review-id="hero-b-trust">
@@ -171,13 +167,24 @@ const pad = (n: number) => String(n).padStart(2, "0");
   /* ---------- grid ---------- */
   .hb-grid {
     display: grid;
-    gap: var(--s6);
-    padding: var(--s6) var(--gutter) var(--s6);
-  }
-  .hb-copy {
-    display: grid;
+    grid-template-areas: "eyebrow" "title" "stage" "form" "sub";
     gap: var(--s4);
-    align-content: start;
+    padding: var(--s5) var(--gutter) var(--s6);
+  }
+  .hb-eyebrow {
+    grid-area: eyebrow;
+  }
+  .hb-title {
+    grid-area: title;
+  }
+  .hb-stage {
+    grid-area: stage;
+  }
+  .hb-form {
+    grid-area: form;
+  }
+  .hb-sub {
+    grid-area: sub;
   }
   .hb-eyebrow {
     margin: 0;
@@ -330,7 +337,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   }
   .hb-shot :global(img) {
     object-fit: cover;
-    object-position: var(--focus, 50% 50%);
+    object-position: var(--obj-pos, 50% 50%);
   }
   .hb-shot[data-i="0"][data-group="penthouses"] :global(img) {
     animation: hb-zoom 2.2s var(--ease-out) both;
@@ -406,19 +413,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
     font-variant-numeric: tabular-nums;
   }
 
-  /* ---------- mobile order: headline, image, form ---------- */
+  /* ---------- mobile ---------- */
   @media (max-width: 1023px) {
-    .hb-copy {
-      display: contents;
-    }
-    .hb-grid {
-      grid-template-areas: "eyebrow" "title" "stage" "form" "sub";
-    }
     .hb-frame {
       aspect-ratio: 16 / 9;
-    }
-    .hb-grid {
-      padding-top: var(--s5);
     }
     .hb-tab {
       padding: 10px 2px;
@@ -426,25 +424,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
     }
     .hb-caption {
       display: none;
-    }
-    .hb-eyebrow {
-      grid-area: eyebrow;
-    }
-    .hb-title {
-      grid-area: title;
-    }
-    .hb-stage {
-      grid-area: stage;
-    }
-    .hb-sub {
-      grid-area: sub;
-    }
-    .hb-form {
-      grid-area: form;
-      margin-top: 0;
-    }
-    .hb-grid {
-      gap: var(--s4);
     }
   }
 
@@ -462,9 +441,23 @@ const pad = (n: number) => String(n).padStart(2, "0");
     }
     .hb-grid {
       grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
-      align-items: center;
-      gap: clamp(40px, 6vw, 110px);
+      grid-template-rows: 1fr auto auto auto auto 1fr;
+      grid-template-areas:
+        ". stage"
+        "eyebrow stage"
+        "title stage"
+        "form stage"
+        "sub stage"
+        ". stage";
+      column-gap: clamp(40px, 6vw, 110px);
+      row-gap: var(--s4);
       padding: var(--s6) var(--gutter);
+    }
+    .hb-stage {
+      align-self: center;
+    }
+    .hb-form {
+      margin-top: var(--s3);
     }
     .hb-title {
       font-size: calc(clamp(54px, 5.6vw, 96px) * var(--display-scale));

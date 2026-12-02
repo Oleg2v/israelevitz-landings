@@ -35,10 +35,11 @@ export function captureAttribution(): Attribution {
 
 /** Normalize an Israeli phone number to local format (0XXXXXXXXX) or return null if invalid. */
 export function normalizeIlPhone(raw: string): string | null {
-  let p = raw.replace(/[\s\-().]/g, "");
-  if (p.startsWith("+972")) p = "0" + p.slice(4);
-  else if (p.startsWith("00972")) p = "0" + p.slice(5);
-  else if (p.startsWith("972")) p = "0" + p.slice(3);
+  // Keep digits and a leading "+" only (drops spaces, dashes, brackets, dots and invisible bidi marks).
+  let p = raw.replace(/[^\d+]/g, "");
+  if (p.indexOf("+") > 0) return null;
+  // +972 / 00972 / 972, with an optional trunk zero ("+972 (0)54…", "+972-054…").
+  p = p.replace(/^(?:\+|00)?972(?:0)?/, "0");
   if (!/^\d+$/.test(p)) return null;
   if (/^05\d{8}$/.test(p)) return p; // mobile
   if (/^07\d{8}$/.test(p)) return p; // VoIP / 07x
@@ -78,6 +79,16 @@ function validate(form: HTMLFormElement) {
 
 export function initLeadForms() {
   const attribution = captureAttribution();
+  // Coming back with the Back button (bfcache) must not leave a disabled "sending" form.
+  addEventListener("pageshow", (e) => {
+    if (!(e as PageTransitionEvent).persisted) return;
+    document.querySelectorAll<HTMLFormElement>("form.lead-form").forEach((f) => {
+      const b = f.querySelector<HTMLButtonElement>(".lf-submit");
+      const st = f.querySelector<HTMLElement>(".lf-status");
+      if (b) b.disabled = false;
+      if (st) st.textContent = "";
+    });
+  });
   document.querySelectorAll<HTMLFormElement>("form.lead-form:not([data-ready])").forEach((form) => {
     form.dataset.ready = "1";
     const status = form.querySelector<HTMLElement>(".lf-status");

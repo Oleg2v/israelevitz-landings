@@ -31,6 +31,7 @@ export function initHeroB() {
   let busy = false;
   let timer = 0;
   let userTouched = false;
+  let pending: [string, number, number] | null = null; // last request made during a transition
 
   const materialize = (it: Item) => {
     if (it.el) return it.el;
@@ -43,7 +44,10 @@ export function initHeroB() {
   const current = () => groups[group][index].el!;
 
   function show(nextGroup: string, nextIndex: number, dir = 1) {
-    if (busy) return;
+    if (busy) {
+      pending = [nextGroup, nextIndex, dir];
+      return;
+    }
     const list = groups[nextGroup];
     nextIndex = (nextIndex + list.length) % list.length;
     if (nextGroup === group && nextIndex === index) return;
@@ -57,6 +61,7 @@ export function initHeroB() {
     if (countN) countN.textContent = String(index + 1).padStart(2, "0");
     if (capEl) capEl.textContent = list[index].caption;
 
+    gsap.set(from, { opacity: 1 }); // keep the outgoing shot visible under the wipe
     from.classList.remove("is-active");
     from.setAttribute("aria-hidden", "true");
     to.classList.add("is-active");
@@ -78,6 +83,11 @@ export function initHeroB() {
         gsap.set(from, { opacity: 0, clearProps: "transform" });
         gsap.set(to, { clearProps: "clipPath,zIndex" });
         busy = false;
+        if (pending) {
+          const [g, i, d] = pending;
+          pending = null;
+          show(g, i, d);
+        }
       },
     });
     tl.to(to, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "expo.inOut" }, 0)

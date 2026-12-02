@@ -21,6 +21,23 @@ export function initHeroA() {
   let current = 0;
   let progress: gsap.core.Tween | null = null;
   let inView = true;
+  let userPaused = false; // pause button or manual navigation
+  let hold = false; // temporary: pointer/focus inside the form card
+  const pauseBtn = root.querySelector<HTMLButtonElement>(".ha-pause");
+  const shouldRun = () => inView && !document.hidden && !userPaused && !hold;
+  const sync = () => {
+    if (!progress) return;
+    shouldRun() ? progress.resume() : progress.pause();
+  };
+  const setPaused = (p: boolean) => {
+    userPaused = p;
+    if (pauseBtn) {
+      pauseBtn.setAttribute("aria-pressed", String(p));
+      pauseBtn.setAttribute("aria-label", p ? "הפעלת מצגת התמונות" : "השהיית מצגת התמונות");
+      pauseBtn.dataset.state = p ? "paused" : "playing";
+    }
+    sync();
+  };
 
   // Hydrate the remaining slides after the page has loaded, so they never compete with the LCP image.
   const hydrate = () => {
@@ -52,7 +69,7 @@ export function initHeroA() {
       ease: "none",
       onUpdate: () => dot.style.setProperty("--p", String(state.p)),
       onComplete: () => go(current + 1),
-      paused: !inView || document.hidden,
+      paused: !shouldRun(),
     });
   };
 
@@ -69,6 +86,7 @@ export function initHeroA() {
       gsap.fromTo(capEl, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: reduce ? 0 : 0.6, ease: "power2.out" });
       capEl.textContent = captions[next] || "";
     }
+    gsap.set(from, { opacity: 1 }); // keep the outgoing slide visible until the new one has faded in
     from.classList.remove("is-active");
     from.setAttribute("aria-hidden", "true");
     to.classList.add("is-active");
@@ -86,7 +104,24 @@ export function initHeroA() {
     runProgress();
   }
 
-  dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
+  dots.forEach((d, i) =>
+    d.addEventListener("click", () => {
+      setPaused(true); // the visitor took control: stop auto-advance
+      go(i);
+    }),
+  );
+  pauseBtn?.addEventListener("click", () => setPaused(!userPaused));
+  // Never move the stage while someone is filling the form.
+  const card = root.querySelector<HTMLElement>(".ha-card");
+  card?.addEventListener("pointerenter", () => ((hold = true), sync()));
+  card?.addEventListener("pointerleave", () => ((hold = card.contains(document.activeElement)), sync()));
+  card?.addEventListener("focusin", () => ((hold = true), sync()));
+  card?.addEventListener("focusout", (e) => {
+    if (!card.contains((e as FocusEvent).relatedTarget as Node)) {
+      hold = false;
+      sync();
+    }
+  });
 
   const start = () => {
     hydrate();
@@ -97,13 +132,10 @@ export function initHeroA() {
   // Pause when the hero is off screen or the tab is hidden.
   new IntersectionObserver(([e]) => {
     inView = e.isIntersecting;
-    if (!progress) return;
-    inView && !document.hidden ? progress.resume() : progress.pause();
+    sync();
   }).observe(root);
-  document.addEventListener("visibilitychange", () => {
-    if (!progress) return;
-    document.hidden || !inView ? progress.pause() : progress.resume();
-  });
+  document.addEventListener("visibilitychange", sync);
+  if (reduce) setPaused(true);
 
   // Gentle parallax on scroll (desktop and tablet only).
   if (!reduce) {

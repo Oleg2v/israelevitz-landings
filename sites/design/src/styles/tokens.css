@@ -16,6 +16,8 @@
   --ink: #1d1b18;
   --ink-2: #5a554d;
   --line: rgba(29, 27, 24, 0.16);
+  /* form field borders need >= 3:1 against the field and the page (WCAG 1.4.11) */
+  --field-line: color-mix(in srgb, var(--ink) 55%, transparent);
   --accent: #7d5f3d;
   --accent-ink: #ffffff;
   --on-image: #f7f3ec;

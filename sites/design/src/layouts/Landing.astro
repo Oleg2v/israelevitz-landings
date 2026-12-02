@@ -71,7 +71,14 @@ const d = { palette: "ivory", font: "classic", space: "regular", card: "sharp", 
           var k = "rv-design:" + (document.documentElement.dataset.variant || "x");
           var q = new URLSearchParams(location.search).get("d");
           var s = q ? JSON.parse(decodeURIComponent(escape(atob(q)))) : JSON.parse(localStorage.getItem(k) || "null");
-          if (s) for (var key in s) if (/^(palette|font|space|card|btn)$/.test(key)) document.documentElement.setAttribute("data-" + key, s[key]);
+          if (s) for (var key in s) if (/^(palette|font|space|card|btn)$/.test(key) && /^[a-z]+$/.test(s[key])) document.documentElement.setAttribute("data-" + key, s[key]);
+          if (q) {
+            // A shared design link applies once, is remembered for this variant, then leaves the URL.
+            localStorage.setItem(k, JSON.stringify(s));
+            var u = new URL(location.href);
+            u.searchParams.delete("d");
+            history.replaceState(history.state, "", u.pathname + u.search.replace("review=&", "review&").replace(/review=$/, "review") + u.hash);
+          }
         } catch (e) {}
       </script>
     )}
