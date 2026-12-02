@@ -92,8 +92,7 @@ export function initHeroA() {
     hydrate();
     runProgress();
   };
-  if (document.readyState === "complete") setTimeout(start, 1200);
-  else addEventListener("load", () => setTimeout(start, 1200), { once: true });
+  setTimeout(start, 900);
 
   // Pause when the hero is off screen or the tab is hidden.
   new IntersectionObserver(([e]) => {

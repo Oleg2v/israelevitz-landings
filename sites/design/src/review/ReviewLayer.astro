@@ -3,9 +3,11 @@
 // Rendered only when PUBLIC_REVIEW=1 at build time, so it never ships to production.
 import { getImage } from "astro:assets";
 import brandIcon from "./koranga-512.png";
-const icon = await getImage({ src: brandIcon, width: 192, height: 192, format: "webp", quality: 82 });
+import brandLockup from "./koranga-lockup.png";
+const icon = await getImage({ src: brandIcon, width: 96, height: 96, format: "webp", quality: 85 });
+const lockup = await getImage({ src: brandLockup, width: 432, format: "webp", quality: 92 });
 ---
-<div id="rv-boot" data-icon={icon.src} hidden></div>
+<div id="rv-boot" data-icon={icon.src} data-lockup={lockup.src} hidden></div>
 <script>
   const start = () => import("./review").then((m) => m.mountReview());
   const idle = (window as any).requestIdleCallback || ((cb: () => void) => setTimeout(cb, 400));

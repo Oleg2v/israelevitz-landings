@@ -42,4 +42,4 @@ export const heroB = {
   houses: { label: "בתים פרטיים", items: [shots.houseView, shots.veilStair, shots.veilLiving, shots.houseGlass] },
 };
 
-export const TRUST = ["למעלה מ־20 שנות ניסיון", "אדריכלות ועיצוב פנים תחת קורת גג אחת", "פרויקטים שפורסמו ב־ArchDaily וב־dwell"];
+export const TRUST = ["למעלה מ־20 שנות ניסיון", "אדריכלות ועיצוב פנים תחת קורת גג אחת", "פרויקטים שפורסמו ב־\u2068ArchDaily\u2069 וב־\u2068dwell\u2069"];

@@ -145,6 +145,5 @@ export function initHeroB() {
     frame.querySelectorAll<HTMLElement>(".hb-shot:not(.is-active)").forEach((el) => gsap.set(el, { opacity: 0 }));
     schedule();
   };
-  if (document.readyState === "complete") setTimeout(start, 1200);
-  else addEventListener("load", () => setTimeout(start, 1200), { once: true });
+  setTimeout(start, 900);
 }

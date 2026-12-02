@@ -99,8 +99,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 </section>
 
 <script>
-  import { initHeroB } from "../lib/hero-b";
-  initHeroB();
+  // Motion (GSAP + Lenis) is loaded after the page has loaded so it never competes with first paint.
+  const run = () => import("../lib/hero-b").then((m) => m.initHeroB());
+  if (document.readyState === "complete") setTimeout(run, 200);
+  else addEventListener("load", () => setTimeout(run, 200), { once: true });
 </script>
 
 <style>
@@ -188,7 +190,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     margin: 0;
     font-family: var(--f-display);
     font-weight: var(--w-display);
-    font-size: calc(clamp(38px, 10.4vw, 54px) * var(--display-scale));
+    font-size: calc(clamp(34px, 9.4vw, 54px) * var(--display-scale));
     line-height: var(--lh-display);
     letter-spacing: var(--ls-display);
   }
@@ -410,7 +412,20 @@ const pad = (n: number) => String(n).padStart(2, "0");
       display: contents;
     }
     .hb-grid {
-      grid-template-areas: "eyebrow" "title" "stage" "sub" "form";
+      grid-template-areas: "eyebrow" "title" "stage" "form" "sub";
+    }
+    .hb-frame {
+      aspect-ratio: 16 / 9;
+    }
+    .hb-grid {
+      padding-top: var(--s5);
+    }
+    .hb-tab {
+      padding: 10px 2px;
+      font-size: 14px;
+    }
+    .hb-caption {
+      display: none;
     }
     .hb-eyebrow {
       grid-area: eyebrow;

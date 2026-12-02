@@ -42,6 +42,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   <header class="ha-top">
     <Logo class="ha-logo" />
     <a class="ha-top-link" href="#lead">שיחת ייעוץ</a>
+    <WhatsAppButton class="ha-top-wa" label="וואטסאפ" />
   </header>
 
   <div class="ha-grid">
@@ -53,9 +54,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
         <span class="m"><span>ובתים פרטיים</span></span>
       </h1>
       <p class="ha-sub">סביבת מגורים מדויקת, אישית ועל־זמנית.<br class="ha-br" /> אדריכלות ועיצוב פנים תחת קורת גג אחת.</p>
-      <ul class="ha-trust" role="list">
-        {TRUST.map((t) => <li>{t}</li>)}
-      </ul>
     </div>
 
     <div class="ha-card" data-review-id="hero-a-card">
@@ -63,6 +61,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
       <div class="ha-or" aria-hidden="true"><span>או</span></div>
       <WhatsAppButton class="ha-wa" label="כתבו לנו בוואטסאפ" />
     </div>
+
+    <ul class="ha-trust" role="list" data-review-id="hero-a-trust">
+      {TRUST.map((t) => <li>{t}</li>)}
+    </ul>
   </div>
 
   <footer class="ha-bottom">
@@ -83,8 +85,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 </section>
 
 <script>
-  import { initHeroA } from "../lib/hero-a";
-  initHeroA();
+  // Motion (GSAP + Lenis) is loaded after the page has loaded so it never competes with first paint.
+  const run = () => import("../lib/hero-a").then((m) => m.initHeroA());
+  if (document.readyState === "complete") setTimeout(run, 200);
+  else addEventListener("load", () => setTimeout(run, 200), { once: true });
 </script>
 
 <style>
@@ -100,9 +104,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
   /* ---------- media ---------- */
   .ha-media {
     position: relative;
-    height: 54svh;
-    min-height: 340px;
-    max-height: 560px;
+    height: 42svh;
+    min-height: 290px;
+    max-height: 460px;
     overflow: hidden;
   }
   .ha-slide {
@@ -149,6 +153,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     padding: max(18px, env(safe-area-inset-top)) var(--gutter) 18px;
   }
   .ha-top-link {
+    display: none;
     font-size: 14px;
     letter-spacing: 0.06em;
     text-decoration: none;
@@ -159,19 +164,30 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .ha-top-link:hover {
     border-color: var(--on-image);
   }
+  .ha-top :global(.ha-top-wa) {
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 14px;
+    border-color: rgba(247, 243, 236, 0.45);
+    background: rgba(13, 12, 11, 0.25);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
 
   /* ---------- copy ---------- */
   .ha-grid {
     position: relative;
     z-index: 2;
     display: grid;
-    gap: var(--s6);
-    margin-top: -150px;
+    grid-template-areas: "copy" "card" "trust";
+    gap: var(--s5);
+    margin-top: -132px;
     padding: 0 var(--gutter) var(--s7);
   }
   .ha-copy {
+    grid-area: copy;
     display: grid;
-    gap: var(--s4);
+    gap: var(--s3);
     align-content: end;
   }
   .ha-eyebrow {
@@ -196,7 +212,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     margin: 0;
     font-family: var(--f-display);
     font-weight: var(--w-display);
-    font-size: calc(clamp(40px, 11vw, 56px) * var(--display-scale));
+    font-size: calc(clamp(38px, 10.6vw, 56px) * var(--display-scale));
     line-height: var(--lh-display);
     letter-spacing: var(--ls-display);
   }
@@ -219,7 +235,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .ha-sub {
     margin: 0;
     max-width: 34em;
-    font-size: clamp(16px, 1.25vw, 19px);
+    font-size: clamp(15.5px, 1.25vw, 19px);
     line-height: 1.6;
     color: var(--on-image-2);
     animation: ha-fade 0.9s 0.35s var(--ease-out) both;
@@ -228,10 +244,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
     display: none;
   }
   .ha-trust {
+    grid-area: trust;
     display: flex;
     flex-wrap: wrap;
     gap: 8px 22px;
-    margin: var(--s2) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
     font-size: 13px;
@@ -254,9 +271,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
   /* ---------- card ---------- */
   .ha-card {
+    grid-area: card;
     display: grid;
     gap: var(--s4);
-    padding: calc(24px * var(--space)) calc(20px * var(--space));
+    padding: calc(20px * var(--space)) calc(18px * var(--space));
     background: var(--card-bg);
     border: var(--card-border);
     border-radius: var(--radius);
@@ -284,6 +302,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
     flex: 1;
     height: 1px;
     background: var(--line);
+  }
+  @media (max-width: 1023px) {
+    .ha-card :global(.lf-sub) {
+      display: none;
+    }
   }
   .ha-card :global(.ha-wa) {
     justify-content: center;
@@ -374,9 +397,17 @@ const pad = (n: number) => String(n).padStart(2, "0");
       position: relative;
       padding-top: 28px;
     }
+    .ha-top-link {
+      display: inline;
+    }
+    .ha-top :global(.ha-top-wa) {
+      display: none;
+    }
     .ha-grid {
       align-self: center;
       grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
+      grid-template-areas: "copy card" "trust card";
+      row-gap: var(--s5);
       align-items: end;
       gap: clamp(40px, 7vw, 140px);
       margin: 0;
@@ -387,6 +418,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
     }
     .ha-br {
       display: inline;
+    }
+    .ha-copy {
+      gap: var(--s4);
+    }
+    .ha-trust {
+      align-self: start;
     }
     .ha-card {
       padding: calc(32px * var(--space)) calc(30px * var(--space)) calc(28px * var(--space));

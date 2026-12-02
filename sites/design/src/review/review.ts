@@ -15,6 +15,7 @@ type Comment = {
   device: string | null;
   design: string | null;
   author: string;
+  org: string | null;
   body: string;
   resolved: number;
   resolved_by: string | null;
@@ -29,6 +30,13 @@ const API = "/api/review";
 const LS_TOKEN = "rv-token";
 const LS_NAME = "rv-name";
 const LS_PREFS = "rv-prefs";
+const LS_ORG = "rv-org";
+const LS_ONBOARD = "rv-onboarded";
+const LS_HINT = "rv-hint-seen";
+const LS_COLLAPSED = "rv-collapsed";
+const ORG_LABEL: Record<string, string> = { koranga: "Koranga", client: "ישראלביץ" };
+const orgLabel = (o?: string | null) => (o ? ORG_LABEL[o] || o : "");
+const BRAND_URL = "https://koranga.co.il/";
 const KEYS: DesignKey[] = ["palette", "font", "space", "card", "btn"];
 const html = document.documentElement;
 const variant = html.dataset.variant || "x";
@@ -193,10 +201,18 @@ const auth = {
       return null;
     }
   },
-  save(name: string, token: string) {
+  get org() {
+    try {
+      return localStorage.getItem(LS_ORG);
+    } catch {
+      return null;
+    }
+  },
+  save(name: string, token: string, org: string) {
     try {
       localStorage.setItem(LS_TOKEN, token);
       localStorage.setItem(LS_NAME, name);
+      localStorage.setItem(LS_ORG, org);
     } catch {}
   },
   clear() {
@@ -217,6 +233,7 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (res.status === 401 && path !== "/auth") {
     auth.clear();
     state.me = null;
+    state.org = null;
     render();
   }
   if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({})))?.error || res.statusText);
@@ -234,6 +251,7 @@ const prefs = (() => {
 
 const state = {
   me: auth.token ? auth.name : null,
+  org: auth.token ? auth.org : null,
   comments: [] as Comment[],
   loaded: false,
   commenting: false,
@@ -241,6 +259,13 @@ const state = {
   active: null as string | null,
   draft: null as null | { anchor: string | null; x: number; y: number; doc_x: number; doc_y: number; px: number; py: number },
   loginFor: null as null | (() => void),
+  collapsed: (() => {
+    try {
+      return localStorage.getItem(LS_COLLAPSED) === "1";
+    } catch {
+      return false;
+    }
+  })(),
 };
 const savePrefs = () => {
   try {
@@ -251,13 +276,15 @@ const savePrefs = () => {
 /* ------------------------------------------------------------------- DOM */
 let root: HTMLElement, pinLayer: HTMLElement, dock: HTMLElement, panelHost: HTMLElement, overlay: HTMLElement, hoverBox: HTMLElement, toast: HTMLElement;
 let iconSrc = "";
+let lockupSrc = "";
 
 function brandBlock(compact = false) {
   return h(
-    "div",
-    { class: "rv-brand" + (compact ? " rv-brand--compact" : "") },
-    iconSrc ? h("img", { src: iconSrc, alt: "Koranga", width: 36, height: 36, class: "rv-brand-icon" }) : brandMark(),
-    h("span", { class: "rv-brand-text" }, h("b", {}, "koranga"), h("small", {}, "Digital Performance")),
+    "a",
+    { class: "rv-brand" + (compact ? " rv-brand--compact" : ""), href: BRAND_URL, target: "_blank", rel: "noopener", title: "Koranga · Digital Performance" },
+    iconSrc ? h("img", { src: iconSrc, alt: "Koranga", width: 40, height: 40, class: "rv-brand-icon" }) : brandMark(),
+    h("span", { class: "rv-brand-text" }, h("small", {}, "Review Studio by"), h("b", {}, "koranga"), h("small", {}, "Digital Performance")),
+    h("span", { class: "rv-brand-arrow", "aria-hidden": "true" }, brandMark(14)),
   );
 }
 
@@ -272,8 +299,36 @@ function showToast(msg: string) {
 function renderDock() {
   const open = threads().filter((c) => !c.resolved).length;
   const here = pageKey();
+  dock.classList.toggle("is-collapsed", state.collapsed);
+  const mark = h(
+    "button",
+    {
+      type: "button",
+      class: "rv-dock-mark",
+      title: state.collapsed ? "Koranga Review — פתיחה" : "Koranga Review — מזעור",
+      "aria-label": state.collapsed ? "פתיחת כלי הסקירה" : "מזעור כלי הסקירה",
+      "aria-expanded": String(!state.collapsed),
+      onclick: () => {
+        state.collapsed = !state.collapsed;
+        try {
+          localStorage.setItem(LS_COLLAPSED, state.collapsed ? "1" : "0");
+        } catch {}
+        if (state.collapsed) {
+          state.panel = null;
+          if (state.commenting) setCommenting(false);
+        }
+        render();
+      },
+    },
+    brandMark(20),
+    state.collapsed && open ? h("span", { class: "rv-badge rv-badge--mark" }, String(open)) : null,
+  );
+  if (state.collapsed) {
+    dock.replaceChildren(mark);
+    return;
+  }
   dock.replaceChildren(
-    h("span", { class: "rv-dock-mark", title: "Koranga · Review" }, brandMark(20)),
+    mark,
     h(
       "nav",
       { class: "rv-seg", "aria-label": "גרסאות" },
@@ -414,8 +469,12 @@ const visibleThreads = () =>
   threads().filter((c) => (prefs.scope === "all" || c.page === pageKey()) && (prefs.resolved || !c.resolved));
 const pinNumber = (c: Comment) => threads().filter((t) => t.page === c.page).indexOf(c) + 1;
 
-function avatar(name: string) {
-  return h("span", { class: "rv-ava", "data-tone": String(toneOf(name)), "aria-hidden": "true" }, initial(name));
+function avatar(name: string, org?: string | null) {
+  return h("span", { class: "rv-ava", "data-tone": String(toneOf(name)), "data-org": org || "", "aria-hidden": "true" }, initial(name));
+}
+function orgBadge(org?: string | null) {
+  if (!org) return null;
+  return h("span", { class: "rv-org", "data-org": org }, org === "koranga" ? brandMark(10) : null, orgLabel(org));
 }
 
 function parseDesign(s: string | null): Partial<Design> | null {
@@ -455,7 +514,7 @@ function threadCard(c: Comment, inPopover = false) {
     h(
       "div",
       { class: "rv-msg" + (root ? " rv-msg--root" : "") },
-      avatar(m.author),
+      avatar(m.author, m.org),
       h(
         "div",
         { class: "rv-msg-main" },
@@ -463,6 +522,7 @@ function threadCard(c: Comment, inPopover = false) {
           "div",
           { class: "rv-msg-meta" },
           h("b", {}, m.author),
+          orgBadge(m.org),
           h("time", { datetime: m.created_at, title: new Date(m.created_at).toLocaleString("he-IL") }, ago(m.created_at)),
         ),
         h("p", { class: "rv-msg-body" }, m.body),
@@ -583,7 +643,35 @@ function commentsPanel() {
     h(
       "header",
       { class: "rv-panel-head" },
-      h("div", {}, h("h2", {}, "הערות"), h("p", {}, state.me ? `מחובר/ת בתור ${state.me}` : "")),
+      h(
+        "div",
+        {},
+        h("h2", {}, "הערות"),
+        state.me
+          ? h(
+              "p",
+              { class: "rv-whoami" },
+              `מחובר/ת בתור ${state.me}`,
+              orgBadge(state.org),
+              h(
+                "button",
+                {
+                  type: "button",
+                  class: "rv-link",
+                  onclick: () => {
+                    auth.clear();
+                    state.me = null;
+                    state.org = null;
+                    state.comments = [];
+                    state.panel = null;
+                    render();
+                  },
+                },
+                "יציאה",
+              ),
+            )
+          : null,
+      ),
       h("button", { type: "button", class: "rv-icon-btn", "aria-label": "סגירה", onclick: () => togglePanel(null) }, svg(ICON.close)),
     ),
     h(
@@ -752,7 +840,7 @@ function composer(px: number, py: number) {
   const box = h(
     "div",
     { class: "rv-pop rv-composer", style: popStyle(px, py), "data-lenis-prevent": true, onclick: (e: Event) => e.stopPropagation() },
-    h("div", { class: "rv-composer-head" }, avatar(state.me || "?"), h("b", {}, state.me || ""), h("span", { class: "rv-chip" }, designLabel(currentDesign()))),
+    h("div", { class: "rv-composer-head" }, avatar(state.me || "?", state.org), h("b", {}, state.me || ""), orgBadge(state.org), h("span", { class: "rv-chip" }, designLabel(currentDesign()))),
     ta,
     h(
       "div",
@@ -825,9 +913,9 @@ function renderLogin() {
   }
   overlay.hidden = false;
   const name = h("input", { class: "rv-input", id: "rv-login-name", autocomplete: "name", maxlength: 40, value: auth.name || "", required: true }) as HTMLInputElement;
-  const code = h("input", { class: "rv-input rv-code", id: "rv-login-code", inputmode: "numeric", autocomplete: "one-time-code", maxlength: 8, dir: "ltr", required: true }) as HTMLInputElement;
+  const code = h("input", { class: "rv-input rv-code", id: "rv-login-code", inputmode: "numeric", autocomplete: "one-time-code", maxlength: 6, pattern: "[0-9]{6}", placeholder: "••••••", dir: "ltr", required: true }) as HTMLInputElement;
   const err = h("p", { class: "rv-err", role: "alert" });
-  const btn = h("button", { type: "submit", class: "rv-btn rv-btn--block" }, "כניסה") as HTMLButtonElement;
+  const btn = h("button", { type: "submit", class: "rv-btn rv-btn--block" }, "כניסה לסקירה") as HTMLButtonElement;
   const close = () => {
     state.loginFor = null;
     renderLogin();
@@ -841,14 +929,16 @@ function renderLogin() {
         err.textContent = "";
         btn.disabled = true;
         try {
-          const r = await api<{ name: string; token: string }>("/auth", { method: "POST", body: JSON.stringify({ name: name.value, code: code.value }) });
-          auth.save(r.name, r.token);
+          const r = await api<{ name: string; org: string; token: string }>("/auth", { method: "POST", body: JSON.stringify({ name: name.value, code: code.value }) });
+          auth.save(r.name, r.token, r.org);
           state.me = r.name;
+          state.org = r.org;
           const next = state.loginFor;
           state.loginFor = null;
           renderLogin();
           await loadComments();
-          next?.();
+          showToast(`שלום ${r.name} · ${orgLabel(r.org)}`);
+          maybeOnboard(next);
         } catch (ex) {
           err.textContent = ex instanceof ApiError && ex.message === "name_required" ? "נא להזין שם" : "קוד הגישה שגוי";
           btn.disabled = false;
@@ -856,20 +946,88 @@ function renderLogin() {
       },
     },
     h("button", { type: "button", class: "rv-icon-btn rv-login-close", "aria-label": "סגירה", onclick: close }, svg(ICON.close)),
-    iconSrc ? h("img", { src: iconSrc, alt: "Koranga", width: 72, height: 72, class: "rv-login-icon" }) : brandMark(48),
-    h("h2", {}, "כניסה למצב סקירה"),
-    h("p", { class: "rv-muted" }, "הזינו שם וקוד גישה כדי להוסיף הערות על העמוד."),
+    h(
+      "div",
+      { class: "rv-login-hero" },
+      lockupSrc ? h("img", { src: lockupSrc, alt: "Koranga · Digital Performance", width: 150, height: 160, class: "rv-login-lockup" }) : brandMark(56),
+      h("span", { class: "rv-login-kicker" }, "Review Studio"),
+    ),
+    h("h2", {}, "חדר הסקירה"),
+    h("p", { class: "rv-muted" }, "ישראלביץ אדריכלים · עיצוב פנים", h("br"), "הזינו שם וקוד גישה בן 6 ספרות כדי להשאיר הערות ישירות על העמוד."),
     h("label", { for: "rv-login-name" }, "שם"),
     name,
     h("label", { for: "rv-login-code" }, "קוד גישה"),
     code,
     err,
     btn,
-    h("p", { class: "rv-login-foot" }, "Koranga · Digital Performance"),
+    h("a", { class: "rv-login-foot", href: BRAND_URL, target: "_blank", rel: "noopener" }, "koranga.co.il · Digital Performance"),
   );
   overlay.append(form);
-  overlay.onclick = (e) => e.target === overlay && close();
+  overlay.onclick = (e) => {
+    if (e.target === overlay) close();
+  };
   requestAnimationFrame(() => (name.value ? code : name).focus());
+}
+
+/* --------------------------------------------------------- onboarding */
+function maybeOnboard(next: (() => void) | null) {
+  let seen = false;
+  try {
+    seen = !!localStorage.getItem(LS_ONBOARD);
+  } catch {}
+  if (seen) return next?.();
+  overlay.replaceChildren();
+  overlay.hidden = false;
+  overlay.onclick = null;
+  const done = () => {
+    try {
+      localStorage.setItem(LS_ONBOARD, "1");
+    } catch {}
+    overlay.hidden = true;
+    overlay.replaceChildren();
+    next?.();
+  };
+  const step = (n: string, icon: string, title: string, text: string) =>
+    h("li", { class: "rv-step" }, h("span", { class: "rv-step-n" }, n), h("span", { class: "rv-step-ico" }, svg(icon, 18)), h("div", {}, h("b", {}, title), h("p", {}, text)));
+  overlay.append(
+    h(
+      "div",
+      { class: "rv-login rv-onboard", role: "dialog", "aria-label": "איך זה עובד" },
+      h("div", { class: "rv-login-hero" }, lockupSrc ? h("img", { src: lockupSrc, alt: "Koranga", width: 110, height: 117, class: "rv-login-lockup rv-login-lockup--sm" }) : brandMark(44)),
+      h("h2", {}, `ברוכים הבאים, ${state.me}`),
+      h("p", { class: "rv-muted" }, "כך עובדים בחדר הסקירה של Koranga:"),
+      h(
+        "ol",
+        { class: "rv-steps" },
+        step("01", ICON.pin, "הערה על כל פרט", "לחצו על «הערה» (או מקש C) ובחרו נקודה בעמוד. ההערה נשמרת במקום המדויק."),
+        step("02", ICON.brush, "משחק בעיצוב", "ב«עיצוב» אפשר להחליף גופנים, צבעים, מרווחים וסגנון כרטיסים — ולראות מיד."),
+        step("03", ICON.list, "הכול במקום אחד", "כל ההערות של הצוות והלקוח מרוכזות ב«הערות», עם סימון «טופל»."),
+      ),
+      h("button", { type: "button", class: "rv-btn rv-btn--block", onclick: done }, "יאללה, מתחילים"),
+      h("a", { class: "rv-login-foot", href: BRAND_URL, target: "_blank", rel: "noopener" }, "Review Studio by Koranga"),
+    ),
+  );
+}
+
+function firstVisitHint() {
+  try {
+    if (localStorage.getItem(LS_HINT) || state.me) return;
+    localStorage.setItem(LS_HINT, "1");
+  } catch {
+    return;
+  }
+  const tip = h(
+    "div",
+    { class: "rv-hint-bubble", role: "status" },
+    brandMark(16),
+    h("span", {}, h("b", {}, "Koranga Review"), " · לחצו «הערה» כדי להתחיל"),
+  );
+  root.append(tip);
+  setTimeout(() => tip.classList.add("is-on"), 50);
+  setTimeout(() => {
+    tip.classList.remove("is-on");
+    setTimeout(() => tip.remove(), 400);
+  }, 6500);
 }
 
 /* --------------------------------------------------------------- data */
@@ -879,9 +1037,10 @@ async function loadComments() {
   if (loading) return loading;
   loading = (async () => {
     try {
-      const { comments, me } = await api<{ comments: Comment[]; me: string }>("/comments");
+      const { comments, me, org } = await api<{ comments: Comment[]; me: string; org: string }>("/comments");
       state.comments = comments;
       state.me = me;
+      state.org = org;
       state.loaded = true;
       render();
     } catch {
@@ -921,7 +1080,9 @@ function render() {
 /* -------------------------------------------------------------- mount */
 export function mountReview() {
   if (document.getElementById("rv-root")) return;
-  iconSrc = document.getElementById("rv-boot")?.dataset.icon || "";
+  const boot = document.getElementById("rv-boot");
+  iconSrc = boot?.dataset.icon || "";
+  lockupSrc = boot?.dataset.lockup || "";
   root = h("div", { id: "rv-root", dir: "rtl", lang: "he" });
   pinLayer = h("div", { class: "rv-pins" });
   hoverBox = h("div", { class: "rv-hover", "aria-hidden": "true" });
@@ -970,6 +1131,7 @@ export function mountReview() {
   if (hash) state.active = hash[1];
 
   render();
+  firstVisitHint();
   if (state.me) {
     loadComments().then(() => {
       const c = state.comments.find((x) => x.id === state.active);
