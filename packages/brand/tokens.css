@@ -1,0 +1,9 @@
+:root {
+  --c-ink: #0f0f0e;
+  --c-ink-2: #1a1918;
+  --c-paper: #ede8df;
+  --c-paper-dim: #b9b2a6;
+  --c-line: rgba(237, 232, 223, 0.22);
+  --f-sans: "Heebo Variable", "Heebo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

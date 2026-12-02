@@ -1,0 +1,20 @@
+{
+  "name": "israelevitz-landings",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "sites/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:stub": "npm run build -w sites/stub",
+    "deploy:stub:prod": "npm run build:stub && wrangler pages deploy sites/stub/dist --project-name israelevitz-design --branch main --commit-message \"update\" --commit-dirty=true",
+    "check:traces": "node scripts/check-traces.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  }
+}

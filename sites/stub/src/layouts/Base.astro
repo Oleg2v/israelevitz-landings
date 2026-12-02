@@ -1,0 +1,56 @@
+---
+import "@il/brand/fonts.css";
+import "@il/brand/tokens.css";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = "ישראלביץ אדריכלים" } = Astro.props;
+---
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="googlebot" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0f0f0e" />
+    <meta name="color-scheme" content="dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--c-ink);
+    color: var(--c-paper);
+    font-family: var(--f-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  a {
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 1px solid var(--c-paper);
+    outline-offset: 4px;
+  }
+</style>

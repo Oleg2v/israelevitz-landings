@@ -1,0 +1,86 @@
+---
+// Full-viewport centered composition shared by the stub pages.
+---
+<main class="screen">
+  <div class="frame" aria-hidden="true"></div>
+  <div class="content">
+    <p class="logo" lang="en" dir="ltr">ISRAELEVITZ</p>
+    <span class="rule" aria-hidden="true"></span>
+    <slot />
+  </div>
+</main>
+
+<style>
+  .screen {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+    overflow: hidden;
+    background:
+      radial-gradient(120% 80% at 50% 110%, rgba(185, 178, 166, 0.1), transparent 60%),
+      radial-gradient(80% 60% at 50% -20%, rgba(237, 232, 223, 0.05), transparent 70%),
+      var(--c-ink);
+  }
+  .frame {
+    position: absolute;
+    inset: clamp(14px, 3vw, 32px);
+    border: 1px solid var(--c-line);
+    pointer-events: none;
+  }
+  .content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: clamp(18px, 3.2vw, 30px);
+    animation: rise 1.6s var(--ease-out) both;
+  }
+  .logo {
+    margin: 0;
+    font-weight: 250;
+    font-size: clamp(26px, 6.2vw, 68px);
+    letter-spacing: 0.42em;
+    /* compensate trailing tracking so the word stays optically centered */
+    margin-inline-end: -0.42em;
+    line-height: 1;
+    color: var(--c-paper);
+  }
+  .rule {
+    display: block;
+    width: clamp(48px, 8vw, 96px);
+    height: 1px;
+    background: var(--c-paper-dim);
+    transform-origin: center;
+    animation: draw 1.4s 0.5s var(--ease-out) both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+  @keyframes draw {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .content,
+    .rule {
+      animation: none;
+    }
+  }
+</style>

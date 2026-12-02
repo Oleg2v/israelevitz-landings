@@ -1,0 +1,36 @@
+---
+import Base from "../../layouts/Base.astro";
+import Screen from "../../components/Screen.astro";
+---
+<Base title="תודה | ישראלביץ אדריכלים">
+  <Screen>
+    <h1 class="title">תודה</h1>
+    <p class="lead">פנייתך התקבלה</p>
+    <p class="sub">נחזור אליך בהקדם</p>
+  </Screen>
+</Base>
+
+<style>
+  .title {
+    margin: 0;
+    font-weight: 200;
+    font-size: clamp(40px, 8vw, 84px);
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+  .lead,
+  .sub {
+    margin: 0;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+  }
+  .lead {
+    font-size: clamp(18px, 2.4vw, 24px);
+    color: var(--c-paper);
+  }
+  .sub {
+    margin-top: -8px;
+    font-size: clamp(15px, 1.9vw, 19px);
+    color: var(--c-paper-dim);
+  }
+</style>

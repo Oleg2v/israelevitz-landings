@@ -1,0 +1,19 @@
+---
+import Base from "../layouts/Base.astro";
+import Screen from "../components/Screen.astro";
+---
+<Base title="ישראלביץ אדריכלים">
+  <Screen>
+    <h1 class="status">האתר בבנייה</h1>
+  </Screen>
+</Base>
+
+<style>
+  .status {
+    margin: 0;
+    font-weight: 300;
+    font-size: clamp(16px, 2.2vw, 21px);
+    letter-spacing: 0.08em;
+    color: var(--c-paper-dim);
+  }
+</style>
