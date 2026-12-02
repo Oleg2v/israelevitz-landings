@@ -32,6 +32,13 @@
   outline: 2px solid var(--rv-brand);
   outline-offset: 2px;
 }
+/* Panel titles get programmatic focus when a panel opens: no ring for mouse users, brand ring for keyboard. */
+#rv-root [tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+#rv-root h2[tabindex="-1"]:focus-visible {
+  border-radius: 4px;
+}
 #rv-root svg {
   display: inline-block;
   flex: none;
@@ -162,6 +169,11 @@
     opacity: 0;
     transform: translateY(10px) scale(0.98);
   }
+}
+/* Re-renders of an already-open panel/popover must not replay the entry animation. */
+#rv-root .rv-panel.is-static,
+#rv-root .rv-pop.is-static {
+  animation: none;
 }
 #rv-root .rv-panel-head {
   display: flex;
@@ -720,8 +732,11 @@ html.rv-commenting #rv-root .rv-pop * {
   left: 50%;
   bottom: calc(80px + env(safe-area-inset-bottom));
   transform: translate(-50%, 20px);
+  width: max-content;
+  max-width: calc(100vw - 32px);
   padding: 10px 16px;
   border-radius: 999px;
+  text-align: center;
   background: var(--rv-text);
   color: var(--rv-ink);
   font-weight: 500;

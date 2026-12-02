@@ -16,6 +16,8 @@ type Comment = {
   design: string | null;
   author: string;
   org: string | null;
+  /** uid of the session that wrote it (ownership is decided by this, never by name). */
+  author_id: string | null;
   body: string;
   resolved: number;
   resolved_by: string | null;
@@ -31,6 +33,7 @@ const LS_TOKEN = "rv-token";
 const LS_NAME = "rv-name";
 const LS_PREFS = "rv-prefs";
 const LS_ORG = "rv-org";
+const LS_UID = "rv-uid";
 const LS_ONBOARD = "rv-onboarded";
 const LS_HINT = "rv-hint-seen";
 const LS_COLLAPSED = "rv-collapsed";
@@ -46,6 +49,10 @@ const PAGES = [
   { path: "/a/", label: "A" },
   { path: "/b/", label: "B" },
 ];
+/** Only these same-origin paths are ever navigated to from comment data. */
+const isKnownPage = (p: unknown): p is string => typeof p === "string" && PAGES.some((x) => x.path === p);
+const MOBILE_MQ = "(max-width: 640px)";
+const isMobile = () => matchMedia(MOBILE_MQ).matches;
 
 const OPTIONS: Record<DesignKey, { title: string; items: { v: string; l: string; sw?: string[]; f?: string }[] }> = {
   palette: {
@@ -147,6 +154,13 @@ function brandMark(size = 22) {
 const deviceOf = (w = innerWidth) => (w < 768 ? "mobile" : w < 1100 ? "tablet" : "desktop");
 const pageKey = () => location.pathname.replace(/\/?$/, "/");
 const pageLabel = (p: string) => PAGES.find((x) => x.path === p)?.label ?? p;
+/** location.search without the shared-design `d` param (keeps `review` and anything else). */
+function searchWithoutDesign() {
+  const p = new URLSearchParams(location.search);
+  p.delete("d");
+  const s = p.toString().replace(/(^|&)review=(?=&|$)/g, "$1review");
+  return s ? `?${s}` : "";
+}
 const rtf = new Intl.RelativeTimeFormat("he", { numeric: "auto" });
 function ago(iso: string) {
   const s = (new Date(iso).getTime() - Date.now()) / 1000;
@@ -208,16 +222,30 @@ const auth = {
       return null;
     }
   },
-  save(name: string, token: string, org: string) {
+  get uid() {
+    try {
+      return localStorage.getItem(LS_UID);
+    } catch {
+      return null;
+    }
+  },
+  save(name: string, token: string, org: string, uid: string) {
     try {
       localStorage.setItem(LS_TOKEN, token);
       localStorage.setItem(LS_NAME, name);
       localStorage.setItem(LS_ORG, org);
+      localStorage.setItem(LS_UID, uid);
+    } catch {}
+  },
+  saveUid(uid: string) {
+    try {
+      localStorage.setItem(LS_UID, uid);
     } catch {}
   },
   clear() {
     try {
       localStorage.removeItem(LS_TOKEN);
+      localStorage.removeItem(LS_UID);
     } catch {}
   },
 };
@@ -230,12 +258,7 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (auth.token) headers.authorization = `Bearer ${auth.token}`;
   const res = await fetch(API + path, { ...init, headers: { ...headers, ...(init.headers as any) } });
-  if (res.status === 401 && path !== "/auth") {
-    auth.clear();
-    state.me = null;
-    state.org = null;
-    render();
-  }
+  if (res.status === 401 && path !== "/auth") signOut();
   if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({})))?.error || res.statusText);
   return res.json();
 }
@@ -252,12 +275,13 @@ const prefs = (() => {
 const state = {
   me: auth.token ? auth.name : null,
   org: auth.token ? auth.org : null,
+  uid: auth.token ? auth.uid : null,
   comments: [] as Comment[],
   loaded: false,
   commenting: false,
   panel: null as null | "design" | "comments",
   active: null as string | null,
-  draft: null as null | { anchor: string | null; x: number; y: number; doc_x: number; doc_y: number; px: number; py: number },
+  draft: null as null | { anchor: string | null; x: number; y: number; doc_x: number; doc_y: number; px: number; py: number; text: string },
   loginFor: null as null | (() => void),
   collapsed: (() => {
     try {
@@ -272,16 +296,108 @@ const savePrefs = () => {
     localStorage.setItem(LS_PREFS, JSON.stringify(prefs));
   } catch {}
 };
+/** Unsent reply text per thread id, so re-renders never wipe what someone is typing. */
+const replyDrafts = new Map<string, string>();
+/** Focus the composer textarea once, right after a new draft pin is placed. */
+let focusComposerNext = false;
+
+/** Logout and any 401: drop the session and everything tied to it. */
+function signOut() {
+  auth.clear();
+  state.me = null;
+  state.org = null;
+  state.uid = null;
+  state.comments = [];
+  state.loaded = false;
+  state.draft = null;
+  state.active = null;
+  replyDrafts.clear();
+  if (state.panel === "comments") state.panel = null;
+  setCommenting(false); // also re-renders
+}
 
 /* ------------------------------------------------------------------- DOM */
 let root: HTMLElement, pinLayer: HTMLElement, dock: HTMLElement, panelHost: HTMLElement, overlay: HTMLElement, hoverBox: HTMLElement, toast: HTMLElement;
 let iconSrc = "";
 let lockupSrc = "";
 
+/* ------------------------------------------------------------ focus */
+const byKey = (key: string) => root.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
+function focusKey(key: string) {
+  const el = byKey(key);
+  el?.focus({ preventScroll: true });
+  return !!el;
+}
+/** Run a DOM rebuild; if it replaced the focused control, re-focus its successor (same data-key). */
+function keepFocus(rebuild: () => void) {
+  const a = document.activeElement;
+  const key = a instanceof HTMLElement && root.contains(a) ? a.dataset.key : undefined;
+  const field = a instanceof HTMLTextAreaElement || a instanceof HTMLInputElement ? a : null;
+  const sel = field ? ([field.selectionStart, field.selectionEnd, field.selectionDirection] as const) : null;
+  rebuild();
+  if (!key || (a as HTMLElement).isConnected) return;
+  const next = byKey(key);
+  if (!next) return;
+  next.focus({ preventScroll: true });
+  if (sel && (next instanceof HTMLTextAreaElement || next instanceof HTMLInputElement)) {
+    try {
+      const end = next.value.length;
+      next.setSelectionRange(Math.min(sel[0] ?? end, end), Math.min(sel[1] ?? end, end), sel[2] ?? undefined);
+    } catch {}
+  }
+}
+/** True while someone is typing in (or has unsent text in) a field of the panel or a popover. */
+function isTypingInRoot() {
+  const a = document.activeElement;
+  if (a instanceof HTMLElement && root.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return true;
+  return [panelHost, pinLayer].some((host) =>
+    [...host.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("textarea, input")].some((f) => f.value.trim() !== ""),
+  );
+}
+
+/* ------------------------------------------------------- modal overlay */
+let overlayReturn: { el: HTMLElement | null; key: string | undefined } | null = null;
+const inerted: Element[] = [];
+function setInert(on: boolean) {
+  if (!on) {
+    for (const el of inerted.splice(0)) el.removeAttribute("inert");
+    return;
+  }
+  if (inerted.length) return;
+  for (const el of [...document.body.children, dock, panelHost, pinLayer]) {
+    if (el === root || el.hasAttribute("inert")) continue;
+    el.setAttribute("inert", "");
+    inerted.push(el);
+  }
+}
+/** Show a modal dialog in the overlay: everything else becomes inert until closeOverlay(). */
+function openOverlay(dialog: HTMLElement) {
+  if (overlay.hidden) {
+    const a = document.activeElement;
+    overlayReturn = a instanceof HTMLElement && a !== document.body ? { el: a, key: root.contains(a) ? a.dataset.key : undefined } : null;
+  }
+  overlay.replaceChildren(dialog);
+  overlay.onclick = null;
+  overlay.hidden = false;
+  setInert(true);
+}
+function closeOverlay() {
+  if (overlay.hidden) return;
+  overlay.hidden = true;
+  overlay.replaceChildren();
+  overlay.onclick = null;
+  setInert(false);
+  const ret = overlayReturn;
+  overlayReturn = null;
+  if (!ret) return;
+  if (ret.el?.isConnected) ret.el.focus({ preventScroll: true });
+  else if (ret.key) focusKey(ret.key); // dock was re-rendered meanwhile
+}
+
 function brandBlock(compact = false) {
   return h(
     "a",
-    { class: "rv-brand" + (compact ? " rv-brand--compact" : ""), href: BRAND_URL, target: "_blank", rel: "noopener", title: "Koranga · Digital Performance" },
+    { class: "rv-brand" + (compact ? " rv-brand--compact" : ""), href: BRAND_URL, target: "_blank", rel: "noopener", title: "Koranga · Digital Performance", "data-key": "panel:brand" },
     iconSrc ? h("img", { src: iconSrc, alt: "Koranga", width: 40, height: 40, class: "rv-brand-icon" }) : brandMark(),
     h("span", { class: "rv-brand-text" }, h("small", {}, "Review Studio by"), h("b", {}, "koranga"), h("small", {}, "Digital Performance")),
     h("span", { class: "rv-brand-arrow", "aria-hidden": "true" }, brandMark(14)),
@@ -292,11 +408,14 @@ function showToast(msg: string) {
   toast.textContent = msg;
   toast.classList.add("is-on");
   clearTimeout((showToast as any).t);
-  (showToast as any).t = setTimeout(() => toast.classList.remove("is-on"), 2400);
+  (showToast as any).t = setTimeout(() => toast.classList.remove("is-on"), Math.max(2400, msg.length * 55));
 }
 
 /* ---------------------------------------------------------------- dock */
 function renderDock() {
+  keepFocus(buildDock);
+}
+function buildDock() {
   const open = threads().filter((c) => !c.resolved).length;
   const here = pageKey();
   dock.classList.toggle("is-collapsed", state.collapsed);
@@ -305,6 +424,7 @@ function renderDock() {
     {
       type: "button",
       class: "rv-dock-mark",
+      "data-key": "dock:mark",
       title: state.collapsed ? "Koranga Review — פתיחה" : "Koranga Review — מזעור",
       "aria-label": state.collapsed ? "פתיחת כלי הסקירה" : "מזעור כלי הסקירה",
       "aria-expanded": String(!state.collapsed),
@@ -335,7 +455,12 @@ function renderDock() {
       ...PAGES.map((p) =>
         h(
           "a",
-          { href: p.path + location.search, class: "rv-seg-btn" + (p.path === here ? " is-on" : ""), "aria-current": p.path === here ? "page" : null },
+          {
+            href: p.path + searchWithoutDesign(),
+            class: "rv-seg-btn" + (p.path === here ? " is-on" : ""),
+            "aria-current": p.path === here ? "page" : null,
+            "data-key": `seg:${p.path}`,
+          },
           p.label,
         ),
       ),
@@ -343,7 +468,13 @@ function renderDock() {
     h("span", { class: "rv-sep", "aria-hidden": "true" }),
     h(
       "button",
-      { type: "button", class: "rv-dock-btn" + (state.panel === "design" ? " is-on" : ""), "aria-pressed": String(state.panel === "design"), onclick: () => togglePanel("design") },
+      {
+        type: "button",
+        class: "rv-dock-btn" + (state.panel === "design" ? " is-on" : ""),
+        "aria-pressed": String(state.panel === "design"),
+        "data-key": "dock:design",
+        onclick: () => togglePanel("design"),
+      },
       svg(ICON.brush),
       h("span", { class: "rv-dock-label" }, "עיצוב"),
     ),
@@ -353,6 +484,7 @@ function renderDock() {
         type: "button",
         class: "rv-dock-btn rv-dock-btn--accent" + (state.commenting ? " is-on" : ""),
         "aria-pressed": String(state.commenting),
+        "data-key": "dock:comment",
         title: "הוספת הערה (C)",
         onclick: () => requireLogin(() => setCommenting(!state.commenting)),
       },
@@ -361,7 +493,13 @@ function renderDock() {
     ),
     h(
       "button",
-      { type: "button", class: "rv-dock-btn" + (state.panel === "comments" ? " is-on" : ""), "aria-pressed": String(state.panel === "comments"), onclick: () => requireLogin(() => togglePanel("comments")) },
+      {
+        type: "button",
+        class: "rv-dock-btn" + (state.panel === "comments" ? " is-on" : ""),
+        "aria-pressed": String(state.panel === "comments"),
+        "data-key": "dock:comments",
+        onclick: () => requireLogin(() => togglePanel("comments")),
+      },
       svg(ICON.list),
       h("span", { class: "rv-dock-label" }, "הערות"),
       open ? h("span", { class: "rv-badge" }, String(open)) : null,
@@ -389,6 +527,7 @@ function designPanel() {
               type: "button",
               class: "rv-opt" + (cur[k] === it.v ? " is-on" : ""),
               "aria-pressed": String(cur[k] === it.v),
+              "data-key": `opt:${k}:${it.v}`,
               onclick: () => {
                 applyDesign({ [k]: it.v } as Partial<Design>);
                 renderPanel();
@@ -408,8 +547,13 @@ function designPanel() {
     h(
       "header",
       { class: "rv-panel-head" },
-      h("div", {}, h("h2", {}, "התאמת עיצוב"), h("p", {}, "הבחירה נשמרת בדפדפן שלכם. נקודה (·) מסמנת את ברירת המחדל של הגרסה.")),
-      h("button", { type: "button", class: "rv-icon-btn", "aria-label": "סגירה", onclick: () => togglePanel(null) }, svg(ICON.close)),
+      h(
+        "div",
+        {},
+        h("h2", { tabindex: -1, "data-key": "panel:design:title" }, "התאמת עיצוב"),
+        h("p", {}, "הבחירה נשמרת בדפדפן שלכם. נקודה (·) מסמנת את ברירת המחדל של הגרסה."),
+      ),
+      h("button", { type: "button", class: "rv-icon-btn", "aria-label": "סגירה", "data-key": "panel:close", onclick: () => closePanel() }, svg(ICON.close)),
     ),
     h("div", { class: "rv-panel-body" }, ...KEYS.map(section)),
     h(
@@ -423,6 +567,7 @@ function designPanel() {
           {
             type: "button",
             class: "rv-btn rv-btn--ghost",
+            "data-key": "design:reset",
             onclick: () => {
               try {
                 localStorage.removeItem(DESIGN_LS);
@@ -440,6 +585,7 @@ function designPanel() {
           {
             type: "button",
             class: "rv-btn",
+            "data-key": "design:copy",
             onclick: async () => {
               const u = new URL(location.href);
               u.searchParams.set("d", encodeDesign(currentDesign()));
@@ -487,18 +633,35 @@ function parseDesign(s: string | null): Partial<Design> | null {
 }
 
 function threadCard(c: Comment, inPopover = false) {
+  // The same thread can be shown in the panel and in its pin popover: keep their keys distinct.
+  const key = (s: string) => (inPopover ? "pop:" : "") + s;
   const reps = repliesOf(c.id);
   const d = parseDesign(c.design);
-  const mine = c.author === state.me;
-  const reply = h("textarea", { class: "rv-input rv-reply-input", rows: 1, placeholder: "תגובה…", "aria-label": "תגובה", maxlength: 2000 }) as HTMLTextAreaElement;
+  const mine = !!state.uid && c.author_id === state.uid;
+  const reply = h("textarea", {
+    class: "rv-input rv-reply-input",
+    rows: 1,
+    placeholder: "תגובה…",
+    "aria-label": "תגובה",
+    maxlength: 2000,
+    "data-key": key(`reply:${c.id}`),
+  }) as HTMLTextAreaElement;
+  reply.value = replyDrafts.get(c.id) || "";
+  reply.addEventListener("input", () => {
+    if (reply.value) replyDrafts.set(c.id, reply.value);
+    else replyDrafts.delete(c.id);
+  });
   const sendReply = async () => {
     const text = reply.value.trim();
     if (!text) return;
+    const hadFocus = document.activeElement === reply;
     reply.disabled = true;
     try {
       const { comment } = await api<{ comment: Comment }>("/comments", { method: "POST", body: JSON.stringify({ parent_id: c.id, page: c.page, body: text, vw: innerWidth, device: deviceOf() }) });
+      replyDrafts.delete(c.id);
       state.comments.push(comment);
       render();
+      if (hadFocus) focusKey(key(`reply:${c.id}`));
     } catch {
       showToast("שליחת התגובה נכשלה");
       reply.disabled = false;
@@ -510,10 +673,10 @@ function threadCard(c: Comment, inPopover = false) {
       sendReply();
     }
   });
-  const message = (m: Comment, root = false) =>
+  const message = (m: Comment, isRoot = false) =>
     h(
       "div",
-      { class: "rv-msg" + (root ? " rv-msg--root" : "") },
+      { class: "rv-msg" + (isRoot ? " rv-msg--root" : "") },
       avatar(m.author, m.org),
       h(
         "div",
@@ -560,6 +723,7 @@ function threadCard(c: Comment, inPopover = false) {
             class: "rv-icon-btn",
             title: c.resolved ? "פתיחה מחדש" : "סימון כטופל",
             "aria-label": c.resolved ? "פתיחה מחדש" : "סימון כטופל",
+            "data-key": key(`thread:${c.id}:resolve`),
             onclick: async () => {
               try {
                 const { comment } = await api<{ comment: Comment }>(`/comments/${c.id}`, { method: "PATCH", body: JSON.stringify({ resolved: !c.resolved }) });
@@ -580,15 +744,25 @@ function threadCard(c: Comment, inPopover = false) {
                 class: "rv-icon-btn",
                 title: "מחיקה",
                 "aria-label": "מחיקה",
+                "data-key": key(`thread:${c.id}:delete`),
                 onclick: async () => {
                   if (!confirm("למחוק את ההערה?")) return;
                   try {
                     await api(`/comments/${c.id}`, { method: "DELETE" });
                     state.comments = state.comments.filter((x) => x.id !== c.id && x.parent_id !== c.id);
+                    replyDrafts.delete(c.id);
                     if (state.active === c.id) state.active = null;
                     render();
-                  } catch {
-                    showToast("המחיקה נכשלה");
+                    if (!root.contains(document.activeElement)) focusKey(inPopover || !state.panel ? "dock:comments" : `panel:${state.panel}:title`);
+                  } catch (ex) {
+                    const status = ex instanceof ApiError ? ex.status : 0;
+                    showToast(
+                      status === 409
+                        ? "לא ניתן למחוק הערה שיש בה תגובות של אחרים — אפשר לסמן אותה כטופלה"
+                        : status === 403
+                          ? "אפשר למחוק רק הערות שלכם"
+                          : "המחיקה נכשלה",
+                    );
                   }
                 },
               },
@@ -606,6 +780,7 @@ function threadCard(c: Comment, inPopover = false) {
             type: "button",
             class: "rv-design-tag",
             title: "הצגת העמוד בעיצוב שבו נכתבה ההערה",
+            "data-key": key(`thread:${c.id}:design`),
             onclick: () => {
               applyDesign(d);
               showToast("הוחל העיצוב של ההערה");
@@ -616,7 +791,7 @@ function threadCard(c: Comment, inPopover = false) {
           designLabel(d),
         )
       : null,
-    h("div", { class: "rv-reply" }, reply, h("button", { type: "button", class: "rv-btn rv-btn--sm", onclick: sendReply }, "שליחה")),
+    h("div", { class: "rv-reply" }, reply, h("button", { type: "button", class: "rv-btn rv-btn--sm", "data-key": key(`thread:${c.id}:send`), onclick: sendReply }, "שליחה")),
   );
 }
 
@@ -629,6 +804,7 @@ function commentsPanel() {
         type: "button",
         class: "rv-filter" + (prefs[key] === val ? " is-on" : ""),
         "aria-pressed": String(prefs[key] === val),
+        "data-key": `filter:${key}:${val}`,
         onclick: () => {
           (prefs as any)[key] = val;
           savePrefs();
@@ -646,7 +822,7 @@ function commentsPanel() {
       h(
         "div",
         {},
-        h("h2", {}, "הערות"),
+        h("h2", { tabindex: -1, "data-key": "panel:comments:title" }, "הערות"),
         state.me
           ? h(
               "p",
@@ -658,13 +834,11 @@ function commentsPanel() {
                 {
                   type: "button",
                   class: "rv-link",
+                  "data-key": "panel:logout",
                   onclick: () => {
-                    auth.clear();
-                    state.me = null;
-                    state.org = null;
-                    state.comments = [];
                     state.panel = null;
-                    render();
+                    signOut();
+                    focusKey("dock:comments");
                   },
                 },
                 "יציאה",
@@ -672,7 +846,7 @@ function commentsPanel() {
             )
           : null,
       ),
-      h("button", { type: "button", class: "rv-icon-btn", "aria-label": "סגירה", onclick: () => togglePanel(null) }, svg(ICON.close)),
+      h("button", { type: "button", class: "rv-icon-btn", "aria-label": "סגירה", "data-key": "panel:close", onclick: () => closePanel() }, svg(ICON.close)),
     ),
     h(
       "div",
@@ -691,7 +865,7 @@ function commentsPanel() {
               "div",
               { class: "rv-empty" },
               h("p", {}, "אין עדיין הערות כאן."),
-              h("button", { type: "button", class: "rv-btn", onclick: () => setCommenting(true) }, svg(ICON.pin, 16), "הוספת הערה"),
+              h("button", { type: "button", class: "rv-btn", "data-key": "panel:add", onclick: () => setCommenting(true) }, svg(ICON.pin, 16), "הוספת הערה"),
             ),
     ),
     h("footer", { class: "rv-panel-foot" }, h("p", { class: "rv-hint" }, "טיפ: מקש C להוספת הערה, Esc לביטול."), brandBlock(true)),
@@ -699,17 +873,36 @@ function commentsPanel() {
 }
 
 function renderPanel() {
-  panelHost.replaceChildren();
-  if (state.panel === "design") panelHost.append(designPanel());
-  if (state.panel === "comments") panelHost.append(commentsPanel());
-  root.classList.toggle("has-panel", !!state.panel);
-  root.dataset.panel = state.panel || "";
+  keepFocus(() => {
+    const same = !!state.panel && panelHost.dataset.kind === state.panel;
+    const scrollTop = panelHost.querySelector<HTMLElement>(".rv-panel-body")?.scrollTop ?? 0;
+    panelHost.replaceChildren();
+    const panel = state.panel === "design" ? designPanel() : state.panel === "comments" ? commentsPanel() : null;
+    if (panel) {
+      if (same) panel.classList.add("is-static"); // a rebuild, not an opening: no entry animation
+      panelHost.append(panel);
+      const body = panel.querySelector<HTMLElement>(".rv-panel-body");
+      if (same && body) body.scrollTop = scrollTop;
+    }
+    panelHost.dataset.kind = state.panel || "";
+    root.classList.toggle("has-panel", !!state.panel);
+    root.dataset.panel = state.panel || "";
+  });
 }
 
 function togglePanel(p: typeof state.panel) {
+  const prev = state.panel;
   state.panel = state.panel === p ? null : p;
   if (state.panel === "comments") loadComments();
   render();
+  if (state.panel && state.panel !== prev) focusKey(`panel:${state.panel}:title`);
+}
+/** Close the open panel (close button / Esc) and return focus to the dock button that opens it. */
+function closePanel() {
+  const prev = state.panel;
+  state.panel = null;
+  render();
+  if (prev) focusKey(`dock:${prev}`);
 }
 
 /* --------------------------------------------------------------- pins */
@@ -764,6 +957,14 @@ function pinPos(c: Comment): { left: number; top: number; exact: boolean } | nul
 }
 
 function renderPins() {
+  keepFocus(buildPins);
+}
+function buildPins() {
+  // Rebuilt on every relayout: keep the open popover's scroll and skip its entry animation.
+  const prevPop = pinLayer.querySelector<HTMLElement>(".rv-pop[data-thread]");
+  const prevPopId = prevPop?.dataset.thread;
+  const prevPopScroll = prevPop?.scrollTop ?? 0;
+  const hadComposer = !!pinLayer.querySelector(".rv-composer");
   pinLayer.replaceChildren();
   if (!state.me) return;
   const here = pageKey();
@@ -779,6 +980,8 @@ function renderPins() {
         class: "rv-pin" + (c.resolved ? " is-resolved" : "") + (state.active === c.id ? " is-active" : "") + (pos.exact ? "" : " is-approx"),
         style: `left:${pos.left}px;top:${pos.top}px`,
         "aria-label": `הערה ${pinNumber(c)} מאת ${c.author}`,
+        "aria-expanded": String(state.active === c.id),
+        "data-key": `pin:${c.id}`,
         onclick: (e: Event) => {
           e.stopPropagation();
           state.active = state.active === c.id ? null : c.id;
@@ -789,14 +992,26 @@ function renderPins() {
     );
     pinLayer.append(pin);
     if (state.active === c.id) {
-      const pop = h("div", { class: "rv-pop", style: popStyle(pos.left, pos.top), "data-lenis-prevent": true, onclick: (e: Event) => e.stopPropagation() }, threadCard(c, true));
+      const same = prevPopId === c.id;
+      const pop = h(
+        "div",
+        {
+          class: "rv-pop" + (same ? " is-static" : ""),
+          style: popStyle(pos.left, pos.top),
+          "data-thread": c.id,
+          "data-lenis-prevent": true,
+          onclick: (e: Event) => e.stopPropagation(),
+        },
+        threadCard(c, true),
+      );
       pinLayer.append(pop);
+      if (same) pop.scrollTop = prevPopScroll;
     }
   }
   if (state.draft) {
     const { px, py } = state.draft;
     pinLayer.append(h("span", { class: "rv-pin rv-pin--draft", style: `left:${px}px;top:${py}px` }, h("span", {}, "+")));
-    pinLayer.append(composer(px, py));
+    pinLayer.append(composer(px, py, hadComposer));
   }
 }
 
@@ -808,8 +1023,12 @@ function popStyle(left: number, top: number) {
   return `left:${x}px;top:${below}px;width:${w}px`;
 }
 
-function composer(px: number, py: number) {
-  const ta = h("textarea", { class: "rv-input", rows: 3, placeholder: "מה כדאי לשנות כאן?", "aria-label": "תוכן ההערה", maxlength: 2000 }) as HTMLTextAreaElement;
+function composer(px: number, py: number, rebuilt = false) {
+  const ta = h("textarea", { class: "rv-input", rows: 3, placeholder: "מה כדאי לשנות כאן?", "aria-label": "תוכן ההערה", maxlength: 2000, "data-key": "composer:text" }) as HTMLTextAreaElement;
+  ta.value = state.draft?.text || "";
+  ta.addEventListener("input", () => {
+    if (state.draft) state.draft.text = ta.value;
+  });
   const submit = async () => {
     const text = ta.value.trim();
     if (!text || !state.draft) return;
@@ -824,6 +1043,7 @@ function composer(px: number, py: number) {
       state.draft = null;
       state.active = comment.id;
       setCommenting(false);
+      focusKey(`pin:${comment.id}`);
       showToast("ההערה נשמרה");
     } catch {
       ta.disabled = false;
@@ -835,26 +1055,35 @@ function composer(px: number, py: number) {
       e.preventDefault();
       submit();
     }
-    if (e.key === "Escape") cancelDraft();
+    if (e.key === "Escape") {
+      e.stopPropagation(); // one Esc cancels the draft only; the next one leaves comment mode
+      cancelDraft();
+    }
   });
   const box = h(
     "div",
-    { class: "rv-pop rv-composer", style: popStyle(px, py), "data-lenis-prevent": true, onclick: (e: Event) => e.stopPropagation() },
+    { class: "rv-pop rv-composer" + (rebuilt ? " is-static" : ""), style: popStyle(px, py), "data-lenis-prevent": true, onclick: (e: Event) => e.stopPropagation() },
     h("div", { class: "rv-composer-head" }, avatar(state.me || "?", state.org), h("b", {}, state.me || ""), orgBadge(state.org), h("span", { class: "rv-chip" }, designLabel(currentDesign()))),
     ta,
     h(
       "div",
       { class: "rv-row" },
-      h("button", { type: "button", class: "rv-btn rv-btn--ghost rv-btn--sm", onclick: cancelDraft }, "ביטול"),
-      h("button", { type: "button", class: "rv-btn rv-btn--sm", onclick: submit }, "שמירת הערה"),
+      h("button", { type: "button", class: "rv-btn rv-btn--ghost rv-btn--sm", "data-key": "composer:cancel", onclick: cancelDraft }, "ביטול"),
+      h("button", { type: "button", class: "rv-btn rv-btn--sm", "data-key": "composer:save", onclick: submit }, "שמירת הערה"),
     ),
   );
-  requestAnimationFrame(() => ta.focus({ preventScroll: true }));
+  // Only grab focus for a freshly placed draft; plain re-renders keep whatever had focus.
+  if (focusComposerNext) {
+    focusComposerNext = false;
+    requestAnimationFrame(() => focusKey("composer:text"));
+  }
   return box;
 }
 function cancelDraft() {
+  const hadFocus = !!document.activeElement?.closest(".rv-composer");
   state.draft = null;
   renderPins();
+  if (hadFocus) focusKey("dock:comment");
 }
 
 /* ------------------------------------------------------ comment mode */
@@ -864,7 +1093,8 @@ function setCommenting(on: boolean) {
   if (!on) hoverBox.style.display = "none";
   root.classList.toggle("is-commenting", on);
   html.classList.toggle("rv-commenting", on);
-  if (on && state.panel === "design") state.panel = null;
+  // On mobile the panel is a bottom sheet that would cover the pin/composer.
+  if (on && (state.panel === "design" || isMobile())) state.panel = null;
   render();
 }
 function onPointerMove(e: PointerEvent) {
@@ -874,6 +1104,7 @@ function onPointerMove(e: PointerEvent) {
   Object.assign(hoverBox.style, { display: "block", left: `${r.left + scrollX}px`, top: `${r.top + scrollY}px`, width: `${r.width}px`, height: `${r.height}px` });
 }
 function onClickCapture(e: MouseEvent) {
+  if (!state.me) return;
   if (!state.commenting || isOurs(e.target)) {
     if (!isOurs(e.target) && state.active) {
       state.active = null;
@@ -886,15 +1117,21 @@ function onClickCapture(e: MouseEvent) {
   const el = e.target as Element;
   const r = el.getBoundingClientRect();
   const d = docSize();
+  // Keyboard-activated click (Enter/Space): no real pointer position, so pin the element's centre.
+  const kbd = e.detail === 0 || (e.clientX === 0 && e.clientY === 0);
+  const cx = kbd ? r.left + r.width / 2 : e.clientX;
+  const cy = kbd ? r.top + r.height / 2 : e.clientY;
   state.draft = {
     anchor: cssPath(el),
-    x: r.width ? (e.clientX - r.left) / r.width : 0.5,
-    y: r.height ? (e.clientY - r.top) / r.height : 0.5,
-    doc_x: (e.clientX + scrollX) / d.w,
-    doc_y: (e.clientY + scrollY) / d.h,
-    px: e.clientX + scrollX,
-    py: e.clientY + scrollY,
+    x: kbd || !r.width ? 0.5 : (cx - r.left) / r.width,
+    y: kbd || !r.height ? 0.5 : (cy - r.top) / r.height,
+    doc_x: (cx + scrollX) / d.w,
+    doc_y: (cy + scrollY) / d.h,
+    px: cx + scrollX,
+    py: cy + scrollY,
+    text: state.draft?.text || "", // moving the pin keeps what was already typed
   };
+  focusComposerNext = true;
   hoverBox.style.display = "none";
   renderPins();
 }
@@ -906,12 +1143,10 @@ function requireLogin(next: () => void) {
   renderLogin();
 }
 function renderLogin() {
-  overlay.replaceChildren();
   if (!state.loginFor) {
-    overlay.hidden = true;
+    closeOverlay();
     return;
   }
-  overlay.hidden = false;
   const name = h("input", { class: "rv-input", id: "rv-login-name", autocomplete: "name", maxlength: 40, value: auth.name || "", required: true }) as HTMLInputElement;
   const code = h("input", { class: "rv-input rv-code", id: "rv-login-code", inputmode: "numeric", autocomplete: "one-time-code", maxlength: 6, pattern: "[0-9]{6}", placeholder: "••••••", dir: "ltr", required: true }) as HTMLInputElement;
   const err = h("p", { class: "rv-err", role: "alert" });
@@ -924,15 +1159,19 @@ function renderLogin() {
     "form",
     {
       class: "rv-login",
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-labelledby": "rv-login-title",
       onsubmit: async (e: Event) => {
         e.preventDefault();
         err.textContent = "";
         btn.disabled = true;
         try {
-          const r = await api<{ name: string; org: string; token: string }>("/auth", { method: "POST", body: JSON.stringify({ name: name.value, code: code.value }) });
-          auth.save(r.name, r.token, r.org);
+          const r = await api<{ name: string; org: string; uid: string; token: string }>("/auth", { method: "POST", body: JSON.stringify({ name: name.value, code: code.value }) });
+          auth.save(r.name, r.token, r.org, r.uid);
           state.me = r.name;
           state.org = r.org;
+          state.uid = r.uid;
           const next = state.loginFor;
           state.loginFor = null;
           renderLogin();
@@ -940,7 +1179,15 @@ function renderLogin() {
           showToast(`שלום ${r.name} · ${orgLabel(r.org)}`);
           maybeOnboard(next);
         } catch (ex) {
-          err.textContent = ex instanceof ApiError && ex.message === "name_required" ? "נא להזין שם" : "קוד הגישה שגוי";
+          const why = ex instanceof ApiError ? ex : null;
+          err.textContent =
+            why?.status === 429 || why?.message === "rate_limited"
+              ? "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות"
+              : why?.message === "name_required"
+                ? "נא להזין שם"
+                : why?.message === "bad_code" || why?.status === 401
+                  ? "קוד הגישה שגוי"
+                  : "הכניסה נכשלה. נסו שוב";
           btn.disabled = false;
         }
       },
@@ -952,7 +1199,7 @@ function renderLogin() {
       lockupSrc ? h("img", { src: lockupSrc, alt: "Koranga · Digital Performance", width: 150, height: 160, class: "rv-login-lockup" }) : brandMark(56),
       h("span", { class: "rv-login-kicker" }, "Review Studio"),
     ),
-    h("h2", {}, "חדר הסקירה"),
+    h("h2", { id: "rv-login-title" }, "חדר הסקירה"),
     h("p", { class: "rv-muted" }, "ישראלביץ אדריכלים · עיצוב פנים", h("br"), "הזינו שם וקוד גישה בן 6 ספרות כדי להשאיר הערות ישירות על העמוד."),
     h("label", { for: "rv-login-name" }, "שם"),
     name,
@@ -962,7 +1209,7 @@ function renderLogin() {
     btn,
     h("a", { class: "rv-login-foot", href: BRAND_URL, target: "_blank", rel: "noopener" }, "koranga.co.il · Digital Performance"),
   );
-  overlay.append(form);
+  openOverlay(form);
   overlay.onclick = (e) => {
     if (e.target === overlay) close();
   };
@@ -970,31 +1217,31 @@ function renderLogin() {
 }
 
 /* --------------------------------------------------------- onboarding */
+/** Set while the onboarding dialog is open: closes it (Esc does the same as its button). */
+let closeOnboarding: (() => void) | null = null;
 function maybeOnboard(next: (() => void) | null) {
   let seen = false;
   try {
     seen = !!localStorage.getItem(LS_ONBOARD);
   } catch {}
   if (seen) return next?.();
-  overlay.replaceChildren();
-  overlay.hidden = false;
-  overlay.onclick = null;
   const done = () => {
     try {
       localStorage.setItem(LS_ONBOARD, "1");
     } catch {}
-    overlay.hidden = true;
-    overlay.replaceChildren();
+    closeOnboarding = null;
+    closeOverlay();
     next?.();
   };
   const step = (n: string, icon: string, title: string, text: string) =>
     h("li", { class: "rv-step" }, h("span", { class: "rv-step-n" }, n), h("span", { class: "rv-step-ico" }, svg(icon, 18)), h("div", {}, h("b", {}, title), h("p", {}, text)));
-  overlay.append(
+  const start = h("button", { type: "button", class: "rv-btn rv-btn--block", onclick: done }, "יאללה, מתחילים");
+  openOverlay(
     h(
       "div",
-      { class: "rv-login rv-onboard", role: "dialog", "aria-label": "איך זה עובד" },
+      { class: "rv-login rv-onboard", role: "dialog", "aria-modal": "true", "aria-labelledby": "rv-onboard-title" },
       h("div", { class: "rv-login-hero" }, lockupSrc ? h("img", { src: lockupSrc, alt: "Koranga", width: 110, height: 117, class: "rv-login-lockup rv-login-lockup--sm" }) : brandMark(44)),
-      h("h2", {}, `ברוכים הבאים, ${state.me}`),
+      h("h2", { id: "rv-onboard-title" }, `ברוכים הבאים, ${state.me}`),
       h("p", { class: "rv-muted" }, "כך עובדים בחדר הסקירה של Koranga:"),
       h(
         "ol",
@@ -1003,10 +1250,12 @@ function maybeOnboard(next: (() => void) | null) {
         step("02", ICON.brush, "משחק בעיצוב", "ב«עיצוב» אפשר להחליף גופנים, צבעים, מרווחים וסגנון כרטיסים — ולראות מיד."),
         step("03", ICON.list, "הכול במקום אחד", "כל ההערות של הצוות והלקוח מרוכזות ב«הערות», עם סימון «טופל»."),
       ),
-      h("button", { type: "button", class: "rv-btn rv-btn--block", onclick: done }, "יאללה, מתחילים"),
+      start,
       h("a", { class: "rv-login-foot", href: BRAND_URL, target: "_blank", rel: "noopener" }, "Review Studio by Koranga"),
     ),
   );
+  closeOnboarding = done;
+  start.focus({ preventScroll: true });
 }
 
 function firstVisitHint() {
@@ -1032,15 +1281,33 @@ function firstVisitHint() {
 
 /* --------------------------------------------------------------- data */
 let loading: Promise<void> | null = null;
-async function loadComments() {
+/** A background poll found changes but was held back because someone is typing. */
+let pollDeferred = false;
+/** Cheap change detector: count + ids + updated_at + resolved. */
+const commentsSig = (list: Comment[]) => `${list.length}|${list.map((c) => `${c.id}:${c.updated_at || ""}:${c.resolved}`).join(",")}`;
+/** `poll`: background refresh — never re-render when nothing changed or while someone is typing. */
+async function loadComments(poll = false) {
   if (!state.me) return;
   if (loading) return loading;
   loading = (async () => {
     try {
-      const { comments, me, org } = await api<{ comments: Comment[]; me: string; org: string }>("/comments");
-      state.comments = comments;
+      const { comments, me, org, uid } = await api<{ comments: Comment[]; me: string; org: string; uid: string }>("/comments");
+      if (!state.me) return; // signed out while the request was in flight
       state.me = me;
       state.org = org;
+      if (uid && uid !== state.uid) {
+        state.uid = uid;
+        auth.saveUid(uid);
+      }
+      if (poll && state.loaded) {
+        if (commentsSig(comments) === commentsSig(state.comments)) return;
+        if (isTypingInRoot()) {
+          pollDeferred = true;
+          return;
+        }
+      }
+      pollDeferred = false;
+      state.comments = comments;
       state.loaded = true;
       render();
     } catch {
@@ -1054,14 +1321,15 @@ async function loadComments() {
 
 function focusThread(c: Comment) {
   if (c.page !== pageKey()) {
-    const u = new URL(c.page, location.origin);
-    u.search = location.search;
-    u.hash = `rv-${c.id}`;
-    location.href = u.toString();
+    // Never navigate to arbitrary strings from comment data: known same-origin pages only.
+    if (!isKnownPage(c.page)) return;
+    location.href = c.page + "?review#rv-" + c.id;
     return;
   }
   state.active = c.id;
+  if (isMobile()) state.panel = null; // the bottom sheet would cover the pin
   render();
+  if (!root.contains(document.activeElement)) focusKey(`pin:${c.id}`);
   const pos = pinPos(c);
   if (pos) {
     const top = Math.max(0, pos.top - innerHeight * 0.35);
@@ -1100,22 +1368,35 @@ export function mountReview() {
     const t = e.target as HTMLElement;
     const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
     if (e.key === "Escape") {
-      if (state.draft) return cancelDraft();
-      if (state.commenting) return setCommenting(false);
+      // Modal dialogs first: nothing behind them should react.
+      if (closeOnboarding) return closeOnboarding();
       if (state.loginFor) {
         state.loginFor = null;
         return renderLogin();
       }
-      if (state.panel) return togglePanel(null);
+      if (state.draft) return cancelDraft();
+      if (state.commenting) return setCommenting(false);
+      if (state.panel) return closePanel();
       if (state.active) {
+        const id = state.active;
+        const inPop = !!document.activeElement?.closest(".rv-pop");
         state.active = null;
-        return renderPins();
+        renderPins();
+        if (inPop) focusKey(`pin:${id}`);
+        return;
       }
     }
+    if (!overlay.hidden) return; // no shortcuts while a modal dialog is open
     if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === "c" || e.key === "C" || e.key === "ב")) {
       requireLogin(() => setCommenting(!state.commenting));
     }
   });
+  // A poll held back while typing is retried as soon as the fields are left empty and unfocused.
+  root.addEventListener("focusout", () =>
+    setTimeout(() => {
+      if (pollDeferred && state.me && !state.draft && !isTypingInRoot()) loadComments(true);
+    }, 0),
+  );
 
   let raf = 0;
   const relayout = () => {
@@ -1127,18 +1408,18 @@ export function mountReview() {
   new ResizeObserver(relayout).observe(document.body);
   document.fonts?.ready.then(relayout);
 
-  const hash = location.hash.match(/^#rv-([0-9a-f-]{36})$/);
-  if (hash) state.active = hash[1];
+  const hashId = location.hash.match(/^#rv-([0-9a-f-]{36})$/)?.[1] ?? null;
 
   render();
   firstVisitHint();
   if (state.me) {
     loadComments().then(() => {
-      const c = state.comments.find((x) => x.id === state.active);
-      if (c) setTimeout(() => focusThread(c), 300);
+      // Deep link: only act on a known thread whose page is one of ours.
+      const c = hashId ? threads().find((x) => x.id === hashId) : undefined;
+      if (c && isKnownPage(c.page)) setTimeout(() => focusThread(c), 300);
     });
   }
   setInterval(() => {
-    if (state.me && !document.hidden && !state.draft) loadComments();
+    if (state.me && !document.hidden && !state.draft) loadComments(true);
   }, 45000);
 }
