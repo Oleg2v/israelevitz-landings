@@ -1,0 +1,14 @@
+---
+// Review layer for the working (preview) project: comments + design switcher.
+// Rendered only when PUBLIC_REVIEW=1 at build time, so it never ships to production.
+import { getImage } from "astro:assets";
+import brandIcon from "./koranga-512.png";
+const icon = await getImage({ src: brandIcon, width: 192, height: 192, format: "webp", quality: 82 });
+---
+<div id="rv-boot" data-icon={icon.src} hidden></div>
+<script>
+  const start = () => import("./review").then((m) => m.mountReview());
+  const idle = (window as any).requestIdleCallback || ((cb: () => void) => setTimeout(cb, 400));
+  if (document.readyState === "complete") idle(start);
+  else addEventListener("load", () => idle(start), { once: true });
+</script>

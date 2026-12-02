@@ -1,0 +1,16 @@
+---
+import Landing from "../../layouts/Landing.astro";
+import HeroB from "../../components/HeroB.astro";
+import heeboHebrew from "@fontsource-variable/heebo/files/heebo-hebrew-wght-normal.woff2?url";
+---
+<Landing
+  title="עיצוב פנים לפנטהאוזים ובתים פרטיים | ישראלביץ אדריכלים"
+  variant="b"
+  themeColor="#f3efe8"
+  design={{ palette: "ivory", font: "modern", space: "regular", card: "sharp", btn: "solid" }}
+  preload={[{ href: heeboHebrew, type: "font/woff2", crossorigin: true }]}
+>
+  <main>
+    <HeroB />
+  </main>
+</Landing>

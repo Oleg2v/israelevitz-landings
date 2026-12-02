@@ -1,0 +1,93 @@
+---
+import Landing from "../../layouts/Landing.astro";
+import Logo from "../../components/Logo.astro";
+import WhatsAppButton from "../../components/WhatsAppButton.astro";
+import { GTAG } from "../../config";
+---
+<Landing title="תודה | ישראלביץ אדריכלים" variant="thanks" themeColor="#121110" design={{ palette: "night", font: "classic" }}>
+  {
+    GTAG.id && (
+      <Fragment slot="head">
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GTAG.id}`} />
+        <script is:inline define:vars={{ id: GTAG.id, conv: GTAG.conversionLabel }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag("js", new Date());
+          gtag("config", id);
+          if (conv) gtag("event", "conversion", { send_to: conv });
+        </script>
+      </Fragment>
+    )
+  }
+  <main class="ty" data-review-id="thank-you">
+    <div class="ty-frame" aria-hidden="true"></div>
+    <div class="ty-content">
+      <Logo />
+      <span class="ty-rule" aria-hidden="true"></span>
+      <h1 class="ty-title">תודה</h1>
+      <p class="ty-lead">פנייתך התקבלה</p>
+      <p class="ty-sub">נחזור אליך בהקדם</p>
+      <WhatsAppButton class="ty-wa" label="רוצים להקדים? כתבו לנו בוואטסאפ" />
+    </div>
+  </main>
+</Landing>
+
+<style>
+  .ty {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 32px 24px;
+    background:
+      radial-gradient(120% 80% at 50% 110%, rgba(207, 176, 132, 0.12), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+  }
+  .ty-frame {
+    position: absolute;
+    inset: clamp(14px, 3vw, 32px);
+    border: 1px solid var(--line);
+    pointer-events: none;
+  }
+  .ty-content {
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    text-align: center;
+    animation: ty-in 1.4s var(--ease-out) both;
+  }
+  .ty-rule {
+    width: 64px;
+    height: 1px;
+    background: var(--ink-2);
+  }
+  .ty-title {
+    margin: 0;
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: calc(clamp(48px, 9vw, 96px) * var(--display-scale));
+    line-height: 1;
+  }
+  .ty-lead {
+    margin: 0;
+    font-size: clamp(19px, 2.4vw, 24px);
+    font-weight: 300;
+  }
+  .ty-sub {
+    margin: -8px 0 8px;
+    color: var(--ink-2);
+    font-size: clamp(16px, 1.9vw, 19px);
+  }
+  .ty :global(.ty-wa) {
+    border-color: var(--line);
+  }
+  @keyframes ty-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+</style>

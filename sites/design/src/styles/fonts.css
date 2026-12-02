@@ -1,0 +1,8 @@
+/* Self-hosted fonts with Hebrew subsets. Browsers download a face only when it is used,
+   so declaring all switcher options costs nothing until a reviewer picks one. */
+@import "@fontsource-variable/heebo";
+@import "@fontsource-variable/frank-ruhl-libre";
+@import "@fontsource/bellefair/400.css";
+@import "@fontsource-variable/assistant";
+@import "@fontsource-variable/noto-serif-hebrew";
+@import "@fontsource-variable/rubik";

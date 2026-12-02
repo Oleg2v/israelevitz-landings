@@ -1,0 +1,20 @@
+---
+import Landing from "../../layouts/Landing.astro";
+import HeroA from "../../components/HeroA.astro";
+import frlHebrew from "@fontsource-variable/frank-ruhl-libre/files/frank-ruhl-libre-hebrew-wght-normal.woff2?url";
+import heeboHebrew from "@fontsource-variable/heebo/files/heebo-hebrew-wght-normal.woff2?url";
+---
+<Landing
+  title="עיצוב פנים לפנטהאוזים ובתים פרטיים | ישראלביץ אדריכלים"
+  variant="a"
+  themeColor="#0d0c0b"
+  design={{ palette: "night", font: "classic", space: "regular", card: "glass", btn: "solid" }}
+  preload={[
+    { href: frlHebrew, type: "font/woff2", crossorigin: true },
+    { href: heeboHebrew, type: "font/woff2", crossorigin: true },
+  ]}
+>
+  <main>
+    <HeroA />
+  </main>
+</Landing>

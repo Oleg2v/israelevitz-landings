@@ -1,0 +1,223 @@
+---
+import { LEGAL, LEAD_ENDPOINT, LANDING_ID } from "../config";
+interface Props {
+  id?: string;
+  layout?: "stack" | "inline";
+  title?: string;
+  subtitle?: string;
+  button?: string;
+  class?: string;
+}
+const {
+  id = "lead",
+  layout = "stack",
+  title = "לתיאום שיחת ייעוץ",
+  subtitle = "השאירו פרטים ונחזור אליכם בהקדם",
+  button = "שלחו פרטים",
+  class: cls = "",
+} = Astro.props;
+const fid = (s: string) => `${id}-${s}`;
+---
+<form
+  id={id}
+  class:list={["lead-form", `lead-form--${layout}`, cls]}
+  method="post"
+  action={LEAD_ENDPOINT || "/thank-you/"}
+  data-endpoint={LEAD_ENDPOINT}
+  data-landing={LANDING_ID}
+  novalidate
+  data-review-id={`form-${id}`}
+>
+  {(title || subtitle) && (
+    <div class="lf-head">
+      {title && <h2 class="lf-title">{title}</h2>}
+      {subtitle && <p class="lf-sub">{subtitle}</p>}
+    </div>
+  )}
+  <div class="lf-fields">
+    <div class="lf-field">
+      <label for={fid("name")}>שם מלא</label>
+      <input
+        id={fid("name")}
+        name="name"
+        type="text"
+        autocomplete="name"
+        enterkeyhint="next"
+        required
+        minlength="2"
+        maxlength="80"
+        aria-describedby={fid("name-err")}
+      />
+      <span class="lf-err" id={fid("name-err")} aria-live="polite"></span>
+    </div>
+    <div class="lf-field">
+      <label for={fid("phone")}>טלפון</label>
+      <input
+        id={fid("phone")}
+        name="phone"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        enterkeyhint="send"
+        dir="ltr"
+        required
+        maxlength="20"
+        aria-describedby={fid("phone-err")}
+      />
+      <span class="lf-err" id={fid("phone-err")} aria-live="polite"></span>
+    </div>
+  </div>
+  <div class="lf-hp" aria-hidden="true">
+    <label for={fid("website")}>אתר</label>
+    <input id={fid("website")} name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+  <div class="lf-consent">
+    <input id={fid("consent")} name="consent" type="checkbox" required aria-describedby={fid("consent-err")} />
+    <label for={fid("consent")}>
+      קראתי ואני מאשר/ת את <a href={LEGAL.privacy} target="_blank" rel="noopener">מדיניות הפרטיות</a> ומסכים/ה שייצרו איתי קשר
+    </label>
+    <span class="lf-err" id={fid("consent-err")} aria-live="polite"></span>
+  </div>
+  <button class="btn lf-submit" type="submit">
+    <span class="lf-btn-label">{button}</span>
+    <svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+      ><path d="M19 12H5m0 0 6-6m-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg
+    >
+  </button>
+  <p class="lf-status" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  import { initLeadForms } from "../lib/lead-form";
+  initLeadForms();
+</script>
+
+<style>
+  .lead-form {
+    display: grid;
+    gap: var(--s4);
+    width: 100%;
+  }
+  .lf-head {
+    display: grid;
+    gap: var(--s1);
+  }
+  .lf-title {
+    margin: 0;
+    font-family: var(--f-display);
+    font-weight: var(--w-display-strong);
+    font-size: calc(clamp(22px, 2vw, 28px) * var(--display-scale));
+    line-height: 1.15;
+    letter-spacing: var(--ls-display);
+  }
+  .lf-sub {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+  .lf-fields {
+    display: grid;
+    gap: var(--s3);
+  }
+  .lead-form--inline .lf-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lf-field {
+    position: relative;
+    display: grid;
+    gap: 6px;
+  }
+  .lf-field label {
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    color: var(--ink-2);
+  }
+  .lf-field input {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--field-radius);
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    color: var(--ink);
+    font-size: 16px;
+    transition:
+      border-color 0.3s var(--ease-out),
+      background-color 0.3s var(--ease-out);
+  }
+  .lf-field input[dir="ltr"] {
+    text-align: right;
+  }
+  .lf-field input:hover {
+    border-color: color-mix(in srgb, var(--ink) 40%, transparent);
+  }
+  .lf-field input:focus {
+    outline: none;
+    border-color: var(--ink);
+    background: var(--surface);
+  }
+  .lf-field input:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+  .lf-field input[aria-invalid="true"] {
+    border-color: #b3261e;
+  }
+  .lf-err {
+    min-height: 0;
+    font-size: 13px;
+    color: #a1281f;
+  }
+  [data-palette="night"] .lf-err {
+    color: #ff9b8f;
+  }
+  .lf-err:empty {
+    display: none;
+  }
+  .lf-hp {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .lf-consent {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 10px;
+    align-items: start;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .lf-consent input {
+    width: 20px;
+    height: 20px;
+    margin: 1px 0 0;
+    accent-color: var(--ink);
+  }
+  .lf-consent a {
+    color: var(--ink);
+    text-underline-offset: 3px;
+  }
+  .lf-consent .lf-err {
+    grid-column: 2;
+  }
+  .lf-submit {
+    width: 100%;
+  }
+  .lf-status {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .lf-status:empty {
+    display: none;
+  }
+  @media (max-width: 560px) {
+    .lead-form--inline .lf-fields {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

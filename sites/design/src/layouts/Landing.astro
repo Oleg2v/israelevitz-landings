@@ -1,0 +1,85 @@
+---
+import "../styles/fonts.css";
+import "../styles/tokens.css";
+import "../styles/base.css";
+import { REVIEW } from "../config";
+import ReviewLayer from "../review/ReviewLayer.astro";
+
+export interface DesignDefaults {
+  palette?: string;
+  font?: string;
+  space?: string;
+  card?: string;
+  btn?: string;
+}
+interface Props {
+  title: string;
+  description?: string;
+  variant?: string; // "a" | "b" | ...
+  design?: DesignDefaults;
+  preload?: { href: string; type?: string; as?: string; crossorigin?: boolean; imagesrcset?: string; imagesizes?: string }[];
+  themeColor?: string;
+}
+const {
+  title,
+  description = "עיצוב פנים לפנטהאוזים ובתים פרטיים — ישראלביץ אדריכלים",
+  variant = "",
+  design = {},
+  preload = [],
+  themeColor = "#f3efe8",
+} = Astro.props;
+const d = { palette: "ivory", font: "classic", space: "regular", card: "sharp", btn: "solid", ...design };
+---
+<!doctype html>
+<html
+  lang="he"
+  dir="rtl"
+  data-variant={variant}
+  data-palette={d.palette}
+  data-font={d.font}
+  data-space={d.space}
+  data-card={d.card}
+  data-btn={d.btn}
+  data-defaults={JSON.stringify(d)}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="googlebot" content="noindex, nofollow" />
+    <meta name="theme-color" content={themeColor} />
+    <meta name="format-detection" content="telephone=no" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {preload.map((p) => (
+      <link
+        rel="preload"
+        href={p.href}
+        as={p.as ?? "font"}
+        type={p.type}
+        crossorigin={p.crossorigin ? "anonymous" : undefined}
+        imagesrcset={p.imagesrcset}
+        imagesizes={p.imagesizes}
+        fetchpriority={p.as === "image" ? "high" : undefined}
+      />
+    ))}
+    {REVIEW && (
+      <script is:inline>
+        // Apply saved design-switcher state before first paint (preview only).
+        try {
+          var k = "rv-design:" + (document.documentElement.dataset.variant || "x");
+          var q = new URLSearchParams(location.search).get("d");
+          var s = q ? JSON.parse(decodeURIComponent(escape(atob(q)))) : JSON.parse(localStorage.getItem(k) || "null");
+          if (s) for (var key in s) if (/^(palette|font|space|card|btn)$/.test(key)) document.documentElement.setAttribute("data-" + key, s[key]);
+        } catch (e) {}
+      </script>
+    )}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#lead">דלג לטופס יצירת קשר</a>
+    <slot />
+    {REVIEW && <ReviewLayer />}
+  </body>
+</html>

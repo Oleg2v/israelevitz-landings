@@ -1,0 +1,101 @@
+---
+// Working-address hub: links to the hero directions under review.
+// In the production build this page is replaced by the final landing (stage 2).
+import { Picture } from "astro:assets";
+import Landing from "../layouts/Landing.astro";
+import Logo from "../components/Logo.astro";
+import { shots } from "../data/hero";
+const variants = [
+  { href: "/a/", key: "A", title: "כיוון A — קולנועי", text: "תמונה על כל המסך, טיפוגרפיה סריפית, טופס בכרטיס זכוכית ומעבר אוטומטי בין פרויקטים.", img: shots.houseView },
+  { href: "/b/", key: "B", title: "כיוון B — אדריכלי", text: "רשת קווים בהירה, כותרת דקה, לשוניות פנטהאוזים / בתים פרטיים וטופס בשורה אחת.", img: shots.phLiving },
+];
+---
+<Landing title="סקירת מסך ראשון | ישראלביץ אדריכלים" variant="hub" design={{ palette: "ivory", font: "modern" }}>
+  <main class="hub">
+    <header class="hub-top"><Logo /></header>
+    <h1 class="hub-title">מסך ראשון — שני כיווני עיצוב</h1>
+    <p class="hub-lead">בחרו כיוון לצפייה. בכל עמוד אפשר לשנות גופנים, צבעים, מרווחים וסגנון כרטיסים ולהשאיר הערות ישירות על העמוד.</p>
+    <div class="hub-grid">
+      {
+        variants.map((v) => (
+          <a class="hub-card" href={v.href + "?review"}>
+            <Picture src={v.img.src} alt="" widths={[480, 800, 1200]} sizes="(min-width: 900px) 45vw, 100vw" formats={["avif", "webp"]} quality={60} />
+            <span class="hub-key">{v.key}</span>
+            <span class="hub-card-title">{v.title}</span>
+            <span class="hub-card-text">{v.text}</span>
+          </a>
+        ))
+      }
+    </div>
+  </main>
+</Landing>
+
+<style>
+  .hub {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px var(--gutter) 120px;
+  }
+  .hub-top {
+    display: flex;
+    justify-content: center;
+    padding-bottom: 40px;
+  }
+  .hub-title {
+    margin: 0 0 12px;
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: clamp(32px, 5vw, 56px);
+    line-height: 1.05;
+  }
+  .hub-lead {
+    margin: 0 0 36px;
+    max-width: 40em;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+  .hub-grid {
+    display: grid;
+    gap: 28px;
+  }
+  @media (min-width: 900px) {
+    .hub-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .hub-card {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    text-decoration: none;
+  }
+  .hub-card :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+  .hub-card:hover :global(img) {
+    transform: scale(1.02);
+  }
+  .hub-key {
+    position: absolute;
+    top: 14px;
+    inset-inline-start: 14px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: var(--bg);
+    font-size: 18px;
+  }
+  .hub-card-title {
+    margin-top: 8px;
+    font-size: 20px;
+    font-weight: 500;
+  }
+  .hub-card-text {
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+</style>
