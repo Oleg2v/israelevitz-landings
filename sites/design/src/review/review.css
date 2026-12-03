@@ -1075,3 +1075,43 @@ html.rv-commenting #rv-root .rv-pop * {
   height: 18px;
   font-size: 10.5px;
 }
+
+/* ================= vector agency logo ================= */
+#rv-root .rv-logo {
+  display: block;
+  line-height: 0;
+  direction: ltr;
+}
+#rv-root .rv-logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#rv-root .rv-logo--hero {
+  width: 210px;
+  margin: 6px auto 8px;
+  animation: rv-logo-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#rv-root .rv-logo--sm {
+  width: 160px;
+}
+#rv-root .rv-logo--foot {
+  width: 112px;
+}
+#rv-root a.rv-brand {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  direction: ltr;
+}
+#rv-root .rv-brand-kicker {
+  color: var(--rv-brand);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+@media (max-width: 640px) {
+  #rv-root .rv-logo--hero {
+    width: 180px;
+  }
+}

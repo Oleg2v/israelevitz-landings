@@ -6,6 +6,7 @@ import Landing from "../layouts/Landing.astro";
 import Logo from "../components/Logo.astro";
 import { shots } from "../data/hero";
 import { REVIEW } from "../config";
+import logoSvg from "../review/koranga-logo.svg?raw";
 const variants = [
   { href: "/a/", key: "A", title: "כיוון A — קולנועי", text: "תמונה על כל המסך, טיפוגרפיה סריפית, טופס בכרטיס זכוכית ומעבר אוטומטי בין פרויקטים.", img: shots.houseView },
   { href: "/b/", key: "B", title: "כיוון B — אדריכלי", text: "רשת קווים בהירה, כותרת דקה, לשוניות פנטהאוזים / בתים פרטיים וטופס בשורה אחת.", img: shots.phLiving },
@@ -30,12 +31,9 @@ const variants = [
     </div>
     {
       REVIEW && (
-        <a class="hub-brand" href="https://koranga.co.il/" target="_blank" rel="noopener" dir="ltr">
-          <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
-            <rect x="5" y="0" width="11" height="4" fill="#FB8500" /><rect x="12" y="0" width="4" height="11" fill="#FB8500" />
-            <rect x="8" y="5" width="3" height="3" fill="#FCA84A" /><rect x="5" y="8" width="3" height="3" fill="#FDC27F" /><rect x="2" y="11" width="3" height="3" fill="#FEDBB3" />
-          </svg>
-          <span>Review Studio by <b>koranga</b> · Digital Performance</span>
+        <a class="hub-brand" href="https://koranga.co.il/" target="_blank" rel="noopener" dir="ltr" translate="no">
+          <span class="hub-brand-kicker">Review Studio by</span>
+          <span class="hub-brand-logo" set:html={logoSvg} />
         </a>
       )
     }
@@ -122,7 +120,20 @@ const variants = [
     font-size: 13px;
     text-decoration: none;
   }
-  .hub-brand b {
-    font-weight: 500;
+  .hub-brand-kicker {
+    color: #fb8500;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .hub-brand-logo {
+    display: block;
+    width: 112px;
+    line-height: 0;
+  }
+  .hub-brand-logo :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 </style>

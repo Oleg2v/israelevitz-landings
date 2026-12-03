@@ -1,5 +1,6 @@
 // Review layer (preview only): Koranga-branded dock, design switcher, pinned comments.
 import "./review.css";
+import logoSvg from "./koranga-logo.svg?raw";
 
 /* ------------------------------------------------------------------ types */
 type Comment = {
@@ -318,8 +319,12 @@ function signOut() {
 
 /* ------------------------------------------------------------------- DOM */
 let root: HTMLElement, pinLayer: HTMLElement, dock: HTMLElement, panelHost: HTMLElement, overlay: HTMLElement, hoverBox: HTMLElement, toast: HTMLElement;
-let iconSrc = "";
-let lockupSrc = "";
+/** Agency logo (vector, true proportions). Static trusted asset, not user content. */
+function brandLogo(cls: string) {
+  const el = h("span", { class: `rv-logo ${cls}`, translate: "no" });
+  el.innerHTML = logoSvg;
+  return el;
+}
 
 /* ------------------------------------------------------------ focus */
 const byKey = (key: string) => root.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
@@ -397,10 +402,9 @@ function closeOverlay() {
 function brandBlock(compact = false) {
   return h(
     "a",
-    { class: "rv-brand" + (compact ? " rv-brand--compact" : ""), href: BRAND_URL, target: "_blank", rel: "noopener", title: "Koranga · Digital Performance", "data-key": "panel:brand" },
-    iconSrc ? h("img", { src: iconSrc, alt: "Koranga", width: 40, height: 40, class: "rv-brand-icon" }) : brandMark(),
-    h("span", { class: "rv-brand-text" }, h("small", {}, "Review Studio by"), h("b", {}, "koranga"), h("small", {}, "Digital Performance")),
-    h("span", { class: "rv-brand-arrow", "aria-hidden": "true" }, brandMark(14)),
+    { class: "rv-brand" + (compact ? " rv-brand--compact" : ""), href: BRAND_URL, target: "_blank", rel: "noopener", title: "Koranga · Digital Performance", "data-key": "panel:brand", translate: "no" },
+    h("small", { class: "rv-brand-kicker" }, "Review Studio by"),
+    brandLogo("rv-logo--foot"),
   );
 }
 
@@ -1196,8 +1200,8 @@ function renderLogin() {
     h(
       "div",
       { class: "rv-login-hero" },
-      lockupSrc ? h("img", { src: lockupSrc, alt: "Koranga · Digital Performance", width: 150, height: 160, class: "rv-login-lockup" }) : brandMark(56),
-      h("span", { class: "rv-login-kicker" }, "Review Studio"),
+      brandLogo("rv-logo--hero"),
+      h("span", { class: "rv-login-kicker", translate: "no" }, "Review Studio"),
     ),
     h("h2", { id: "rv-login-title" }, "חדר הסקירה"),
     h("p", { class: "rv-muted" }, "ישראלביץ אדריכלים · עיצוב פנים", h("br"), "הזינו שם וקוד גישה בן 6 ספרות כדי להשאיר הערות ישירות על העמוד."),
@@ -1207,7 +1211,7 @@ function renderLogin() {
     code,
     err,
     btn,
-    h("a", { class: "rv-login-foot", href: BRAND_URL, target: "_blank", rel: "noopener" }, "koranga.co.il · Digital Performance"),
+    h("a", { class: "rv-login-foot", href: BRAND_URL, target: "_blank", rel: "noopener", translate: "no" }, "koranga.co.il · Digital Performance"),
   );
   openOverlay(form);
   overlay.onclick = (e) => {
@@ -1240,7 +1244,7 @@ function maybeOnboard(next: (() => void) | null) {
     h(
       "div",
       { class: "rv-login rv-onboard", role: "dialog", "aria-modal": "true", "aria-labelledby": "rv-onboard-title" },
-      h("div", { class: "rv-login-hero" }, lockupSrc ? h("img", { src: lockupSrc, alt: "Koranga", width: 110, height: 117, class: "rv-login-lockup rv-login-lockup--sm" }) : brandMark(44)),
+      h("div", { class: "rv-login-hero" }, brandLogo("rv-logo--hero rv-logo--sm")),
       h("h2", { id: "rv-onboard-title" }, `ברוכים הבאים, ${state.me}`),
       h("p", { class: "rv-muted" }, "כך עובדים בחדר הסקירה של Koranga:"),
       h(
@@ -1251,7 +1255,7 @@ function maybeOnboard(next: (() => void) | null) {
         step("03", ICON.list, "הכול במקום אחד", "כל ההערות של הצוות והלקוח מרוכזות ב«הערות», עם סימון «טופל»."),
       ),
       start,
-      h("a", { class: "rv-login-foot", href: BRAND_URL, target: "_blank", rel: "noopener" }, "Review Studio by Koranga"),
+      h("a", { class: "rv-login-foot", href: BRAND_URL, target: "_blank", rel: "noopener", translate: "no" }, "Review Studio by Koranga"),
     ),
   );
   closeOnboarding = done;
@@ -1348,9 +1352,7 @@ function render() {
 /* -------------------------------------------------------------- mount */
 export function mountReview() {
   if (document.getElementById("rv-root")) return;
-  const boot = document.getElementById("rv-boot");
-  iconSrc = boot?.dataset.icon || "";
-  lockupSrc = boot?.dataset.lockup || "";
+
   root = h("div", { id: "rv-root", dir: "rtl", lang: "he" });
   pinLayer = h("div", { class: "rv-pins" });
   hoverBox = h("div", { class: "rv-hover", "aria-hidden": "true" });
