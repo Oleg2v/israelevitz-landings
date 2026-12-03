@@ -46,7 +46,7 @@
   --s7: calc(48px * var(--space));
   --s8: calc(64px * var(--space));
   --s9: calc(96px * var(--space));
-  --gutter: clamp(16px, 4vw, 56px);
+  --gutter: clamp(16px, 4cqi, 56px); /* follows the hero container (falls back to the viewport) */
 
   /* ---- card ---- */
   --radius: 0px;

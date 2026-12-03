@@ -103,7 +103,16 @@ const pad = (n: number) => String(n).padStart(2, "0");
     /* the stage is always dark: keep the focus ring visible whatever the palette */
     --focus: var(--on-image);
   }
+  .ha-top,
+  .ha-copy,
+  .ha-trust,
+  .ha-caption {
+    text-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.28),
+      0 6px 28px rgba(0, 0, 0, 0.38);
+  }
   .ha {
+    container-type: inline-size;
     --stage: #0d0c0b;
     position: relative;
     isolation: isolate;
@@ -148,8 +157,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
     position: absolute;
     inset: 0;
     pointer-events: none;
+    /* strong enough for white text even on bright, white-walled interiors */
     background:
-      linear-gradient(to top, var(--stage) 0%, rgba(13, 12, 11, 0.72) 22%, rgba(13, 12, 11, 0.12) 55%, rgba(13, 12, 11, 0.4) 100%);
+      linear-gradient(to bottom, rgba(13, 12, 11, 0.62) 0%, rgba(13, 12, 11, 0.2) 22%, rgba(13, 12, 11, 0) 34%),
+      linear-gradient(to top, var(--stage) 0%, rgba(13, 12, 11, 0.9) 20%, rgba(13, 12, 11, 0.66) 44%, rgba(13, 12, 11, 0.3) 64%, rgba(13, 12, 11, 0.08) 80%);
   }
 
   /* ---------- top bar ---------- */
@@ -223,7 +234,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     margin: 0;
     font-family: var(--f-display);
     font-weight: var(--w-display);
-    font-size: calc(clamp(38px, 10.6vw, 56px) * var(--display-scale));
+    font-size: calc(clamp(38px, 10.6cqi, 56px) * var(--display-scale));
     line-height: var(--lh-display);
     letter-spacing: var(--ls-display);
   }
@@ -246,7 +257,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .ha-sub {
     margin: 0;
     max-width: 34em;
-    font-size: clamp(15.5px, 1.25vw, 19px);
+    font-size: clamp(15.5px, 1.25cqi, 19px);
     line-height: 1.6;
     color: var(--on-image-2);
     animation: ha-fade 0.9s 0.35s var(--ease-out) both;
@@ -384,7 +395,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
   }
   .ha-dots {
     display: flex;
+    align-items: center;
     gap: 6px;
+    padding: 2px 6px 2px 10px;
+    border-radius: 999px;
+    background: rgba(13, 12, 11, 0.42);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     pointer-events: auto;
     direction: ltr;
   }
@@ -430,8 +447,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
     }
     .ha-scrim {
       background:
-        linear-gradient(270deg, rgba(13, 12, 11, 0.8) 0%, rgba(13, 12, 11, 0.5) 34%, rgba(13, 12, 11, 0.08) 62%, rgba(13, 12, 11, 0.22) 100%),
-        linear-gradient(to bottom, rgba(13, 12, 11, 0.45) 0%, rgba(13, 12, 11, 0) 18%, rgba(13, 12, 11, 0) 70%, rgba(13, 12, 11, 0.55) 100%);
+        linear-gradient(270deg, rgba(13, 12, 11, 0.86) 0%, rgba(13, 12, 11, 0.7) 30%, rgba(13, 12, 11, 0.4) 50%, rgba(13, 12, 11, 0.12) 66%, rgba(13, 12, 11, 0.22) 100%),
+        linear-gradient(to bottom, rgba(13, 12, 11, 0.55) 0%, rgba(13, 12, 11, 0) 20%, rgba(13, 12, 11, 0) 68%, rgba(13, 12, 11, 0.6) 100%);
     }
     .ha-top {
       position: relative;
@@ -449,12 +466,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
       grid-template-areas: "copy card" "trust card";
       row-gap: var(--s5);
       align-items: end;
-      gap: clamp(40px, 7vw, 140px);
+      gap: clamp(40px, 7cqi, 140px);
       margin: 0;
       padding: var(--s6) var(--gutter) var(--s8);
     }
     .ha-title {
-      font-size: calc(clamp(56px, 6.4vw, 104px) * var(--display-scale));
+      font-size: calc(clamp(56px, 6.4cqi, 104px) * var(--display-scale));
     }
     .ha-br {
       display: inline;

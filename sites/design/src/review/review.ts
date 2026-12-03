@@ -47,9 +47,11 @@ const variant = html.dataset.variant || "x";
 const DESIGN_LS = `rv-design:${variant}`;
 
 const PAGES = [
-  { path: "/a/", label: "A" },
-  { path: "/b/", label: "B" },
+  { path: "/a/", label: "A", name: "קולנועי" },
+  { path: "/b/", label: "B", name: "אדריכלי" },
 ];
+const LS_HELP = "rv-help-seen";
+const SS_SHARED = "rv-shared";
 /** Only these same-origin paths are ever navigated to from comment data. */
 const isKnownPage = (p: unknown): p is string => typeof p === "string" && PAGES.some((x) => x.path === p);
 const MOBILE_MQ = "(max-width: 640px)";
@@ -101,6 +103,18 @@ const OPTIONS: Record<DesignKey, { title: string; items: { v: string; l: string;
     ],
   },
 };
+
+/* --------------------------------------------------------------- presets */
+// Curated, fully thought-through combinations. Every one is checked on both variants and all screen sizes.
+type Preset = { id: string; name: string; hint: string; d: Record<"palette" | "font" | "space" | "card" | "btn", string> };
+const PRESETS: Preset[] = [
+  { id: "night", name: "גלריה לילית", hint: "כהה וקולנועי, סריף קלאסי", d: { palette: "night", font: "classic", space: "regular", card: "glass", btn: "solid" } },
+  { id: "ivory", name: "שנהב קלאסי", hint: "בהיר ושקט, סריף מעודן", d: { palette: "ivory", font: "classic", space: "regular", card: "sharp", btn: "solid" } },
+  { id: "minimal", name: "מינימל אדריכלי", hint: "קווים נקיים וכתב דק", d: { palette: "ivory", font: "modern", space: "regular", card: "sharp", btn: "solid" } },
+  { id: "stone", name: "אבן מגזינית", hint: "אפור חם, אוויר של מגזין", d: { palette: "stone", font: "editorial", space: "airy", card: "soft", btn: "outline" } },
+  { id: "sand", name: "חול חם", hint: "גוונים חמים וכתב יוקרתי", d: { palette: "sand", font: "luxe", space: "regular", card: "soft", btn: "pill" } },
+  { id: "modern", name: "עכשווי", hint: "חד, נקי ומודרני", d: { palette: "stone", font: "contemporary", space: "compact", card: "elevated", btn: "solid" } },
+];
 
 /* --------------------------------------------------------------- helpers */
 type Attrs = Record<string, string | number | boolean | null | undefined | EventListener>;
@@ -280,7 +294,10 @@ const state = {
   comments: [] as Comment[],
   loaded: false,
   commenting: false,
-  panel: null as null | "design" | "comments",
+  panel: null as null | "design" | "comments" | "send" | "help",
+  customOpen: false,
+  sendNote: "",
+  savedSig: "",
   active: null as string | null,
   draft: null as null | { anchor: string | null; x: number; y: number; doc_x: number; doc_y: number; px: number; py: number; text: string },
   loginFor: null as null | (() => void),
@@ -474,10 +491,10 @@ function buildDock() {
       "button",
       {
         type: "button",
-        class: "rv-dock-btn" + (state.panel === "design" ? " is-on" : ""),
-        "aria-pressed": String(state.panel === "design"),
+        class: "rv-dock-btn" + (state.panel === "design" || state.panel === "send" ? " is-on" : ""),
+        "aria-pressed": String(state.panel === "design" || state.panel === "send"),
         "data-key": "dock:design",
-        onclick: () => togglePanel("design"),
+        onclick: () => togglePanel(state.panel === "send" ? "send" : "design"),
       },
       svg(ICON.brush),
       h("span", { class: "rv-dock-label" }, "עיצוב"),
@@ -508,13 +525,57 @@ function buildDock() {
       h("span", { class: "rv-dock-label" }, "הערות"),
       open ? h("span", { class: "rv-badge" }, String(open)) : null,
     ),
+    h(
+      "button",
+      {
+        type: "button",
+        class: "rv-dock-btn rv-dock-btn--icon" + (state.panel === "help" ? " is-on" : ""),
+        "aria-pressed": String(state.panel === "help"),
+        "aria-label": "איך זה עובד",
+        title: "איך זה עובד",
+        "data-key": "dock:help",
+        onclick: () => togglePanel("help"),
+      },
+      h("span", { class: "rv-q", "aria-hidden": "true" }, "?"),
+    ),
   );
 }
 
 /* ------------------------------------------------------------ design panel */
+const matchPreset = (d: Partial<Design>) => PRESETS.find((p) => KEYS.every((k) => p.d[k] === d[k])) || null;
+const currentPage = () => PAGES.find((p) => p.path === pageKey()) || null;
+const paletteSw = (v: string) => OPTIONS.palette.items.find((i) => i.v === v)?.sw || ["#eee", "#111", "#888"];
+const fontFamily = (v: string) => OPTIONS.font.items.find((i) => i.v === v)?.f || "inherit";
+
+/** Tiny live mock of a style: background, headline in its font, a card and a button in its shapes. */
+function presetMock(d: Preset["d"]) {
+  const [bg, ink, accent] = paletteSw(d.palette);
+  const radius = d.card === "soft" ? 8 : d.card === "glass" ? 10 : d.card === "elevated" ? 4 : 0;
+  const btnR = d.btn === "pill" ? 999 : d.card === "soft" || d.card === "glass" ? 6 : 0;
+  const btnBg = d.btn === "outline" ? "transparent" : d.btn === "pill" ? accent : ink;
+  const btnInk = d.btn === "outline" ? ink : d.btn === "pill" ? (d.palette === "night" ? "#15130f" : "#fff") : bg;
+  return h(
+    "span",
+    { class: "rv-mock", style: `background:${bg};color:${ink}`, "aria-hidden": "true" },
+    h("span", { class: "rv-mock-title", style: `font-family:${fontFamily(d.font)}` }, "עיצוב פנים"),
+    h(
+      "span",
+      {
+        class: "rv-mock-card",
+        style: `border-radius:${radius}px;border-color:${d.card === "sharp" ? ink + "33" : "transparent"};background:${d.card === "glass" ? "rgba(255,255,255,.14)" : d.card === "soft" ? ink + "12" : d.card === "elevated" ? (d.palette === "night" ? "#1f1d1b" : "#fff") : "transparent"};box-shadow:${d.card === "elevated" ? "0 4px 10px rgba(0,0,0,.18)" : "none"}`,
+      },
+      h("i", { style: `background:${ink}22` }),
+      h("i", { style: `background:${ink}22` }),
+      h("b", { style: `border-radius:${btnR}px;background:${btnBg};color:${btnInk};border:1px solid ${d.btn === "outline" ? ink : btnBg}` }, "שליחה"),
+    ),
+  );
+}
+
 function designPanel() {
   const cur = currentDesign();
   const def = defaults();
+  const active = matchPreset(cur);
+  if (!active) state.customOpen = true;
   const section = (k: DesignKey) => {
     const o = OPTIONS[k];
     return h(
@@ -545,32 +606,92 @@ function designPanel() {
       ),
     );
   };
+  const page = currentPage();
   return h(
     "section",
-    { class: "rv-panel rv-panel--design", role: "dialog", "aria-label": "התאמת עיצוב", "data-lenis-prevent": true },
+    { class: "rv-panel rv-panel--design", role: "dialog", "aria-label": "בחירת עיצוב", "data-lenis-prevent": true },
     h(
       "header",
       { class: "rv-panel-head" },
       h(
         "div",
         {},
-        h("h2", { tabindex: -1, "data-key": "panel:design:title" }, "התאמת עיצוב"),
-        h("p", {}, "הבחירה נשמרת בדפדפן שלכם. נקודה (·) מסמנת את ברירת המחדל של הגרסה."),
+        h("h2", { tabindex: -1, "data-key": "panel:design:title" }, "בחירת עיצוב"),
+        h("p", {}, page ? `גרסה ${page.label} — ${page.name}. בחרו סגנון מוכן, והעמוד מתעדכן מיד.` : "בחרו סגנון מוכן, והעמוד מתעדכן מיד."),
       ),
       h("button", { type: "button", class: "rv-icon-btn", "aria-label": "סגירה", "data-key": "panel:close", onclick: () => closePanel() }, svg(ICON.close)),
     ),
-    h("div", { class: "rv-panel-body" }, ...KEYS.map(section)),
+    h(
+      "div",
+      { class: "rv-panel-body" },
+      h(
+        "div",
+        { class: "rv-presets", role: "list" },
+        ...PRESETS.map((p) =>
+          h(
+            "button",
+            {
+              type: "button",
+              role: "listitem",
+              class: "rv-preset" + (active?.id === p.id ? " is-on" : ""),
+              "aria-pressed": String(active?.id === p.id),
+              "data-key": `preset:${p.id}`,
+              onclick: () => {
+                applyDesign(p.d);
+                renderPanel();
+                showToast(`הוחל: ${p.name}`);
+              },
+            },
+            presetMock(p.d),
+            h("span", { class: "rv-preset-name" }, p.name),
+            h("span", { class: "rv-preset-hint" }, p.hint),
+            active?.id === p.id ? h("span", { class: "rv-preset-check", "aria-hidden": "true" }, svg(ICON.check, 14)) : null,
+          ),
+        ),
+      ),
+      h(
+        "button",
+        {
+          type: "button",
+          class: "rv-custom-toggle",
+          "aria-expanded": String(state.customOpen),
+          "data-key": "design:custom",
+          onclick: () => {
+            state.customOpen = !state.customOpen;
+            renderPanel();
+          },
+        },
+        h("span", {}, "התאמה אישית", h("small", {}, active ? "גופן, צבעים, מרווחים, כרטיסים וכפתורים" : "מותאם אישית · " + designLabel(cur))),
+        svg(ICON.chevron, 16),
+      ),
+      state.customOpen ? h("div", { class: "rv-custom" }, ...KEYS.map(section)) : null,
+    ),
     h(
       "footer",
       { class: "rv-panel-foot" },
       h(
+        "button",
+        {
+          type: "button",
+          class: "rv-btn rv-btn--block rv-btn--send",
+          "data-key": "design:send",
+          onclick: () => {
+            state.panel = "send";
+            render();
+            focusKey("panel:send:title");
+          },
+        },
+        svg(ICON.check, 18),
+        "סיימתי — שליחת הבחירה",
+      ),
+      h(
         "div",
-        { class: "rv-row" },
+        { class: "rv-row rv-row--split" },
         h(
           "button",
           {
             type: "button",
-            class: "rv-btn rv-btn--ghost",
+            class: "rv-link",
             "data-key": "design:reset",
             onclick: () => {
               try {
@@ -578,38 +699,265 @@ function designPanel() {
               } catch {}
               applyDesign(defaults(), false);
               renderPanel();
-              showToast("העיצוב אופס לברירת המחדל");
+              showToast("חזרה לעיצוב המקורי של הגרסה");
             },
           },
-          svg(ICON.reset, 16),
-          "איפוס",
+          "חזרה לעיצוב המקורי",
         ),
+        brandBlock(true),
+      ),
+    ),
+  );
+}
+
+/* ------------------------------------------------------------- send choice */
+function shareLink(d: Design) {
+  const u = new URL(pageKey(), location.origin);
+  const q = new URLSearchParams();
+  q.set("d", encodeDesign(d));
+  return `${u.href}?review&${q.toString()}`;
+}
+function choiceText(d: Design, note: string) {
+  const page = currentPage();
+  const preset = matchPreset(d);
+  const lines = [
+    "הבחירה שלי לדף הנחיתה של ישראלביץ אדריכלים:",
+    page ? `• גרסה ${page.label} — ${page.name}` : "",
+    `• סגנון: ${preset ? preset.name : "מותאם אישית"} (${designLabel(d)})`,
+    note ? `• הערה: ${note}` : "",
+    "",
+    shareLink(d),
+  ];
+  return lines.filter((l, i) => l || i === 4).join("\n");
+}
+async function saveChoice(d: Design, note: string) {
+  if (!state.me) return false;
+  const sig = JSON.stringify([pageKey(), d, note]);
+  if (state.savedSig === sig) return true;
+  const preset = matchPreset(d);
+  try {
+    const { comment } = await api<{ comment: Comment }>("/comments", {
+      method: "POST",
+      body: JSON.stringify({
+        page: pageKey(),
+        anchor: null,
+        doc_x: 0.5,
+        doc_y: 0.01,
+        vw: innerWidth,
+        device: deviceOf(),
+        design: JSON.stringify(d),
+        body: `✅ בחירת עיצוב: ${preset ? preset.name : "מותאם אישית"} (${designLabel(d)})${note ? "\n" + note : ""}`,
+      }),
+    });
+    state.comments.push(comment);
+    state.savedSig = sig;
+    renderDock();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function sendPanel() {
+  const d = currentDesign();
+  const page = currentPage();
+  const preset = matchPreset(d);
+  const note = h("textarea", { class: "rv-input", rows: 2, maxlength: 400, placeholder: "רוצים להוסיף משהו? (לא חובה)", "aria-label": "הערה לבחירה", "data-key": "send:note" }) as HTMLTextAreaElement;
+  note.value = state.sendNote;
+  note.addEventListener("input", () => (state.sendNote = note.value));
+  const status = h("p", { class: "rv-send-status", role: "status" });
+  const afterShare = async (msg: string) => {
+    showToast(msg);
+    if (state.me) {
+      const ok = await saveChoice(d, state.sendNote.trim());
+      status.textContent = ok ? "הבחירה נשמרה גם בחדר הסקירה ✓" : "";
+    }
+  };
+  const row = (k: DesignKey) =>
+    h("li", {}, h("span", {}, OPTIONS[k].title), h("b", {}, OPTIONS[k].items.find((i) => i.v === d[k])?.l || d[k]));
+  const canShare = typeof navigator.share === "function";
+  return h(
+    "section",
+    { class: "rv-panel rv-panel--design rv-panel--send", role: "dialog", "aria-label": "שליחת הבחירה", "data-lenis-prevent": true },
+    h(
+      "header",
+      { class: "rv-panel-head" },
+      h(
+        "div",
+        {},
+        h("h2", { tabindex: -1, "data-key": "panel:send:title" }, "הבחירה שלכם מוכנה"),
+        h("p", {}, "שלחו את הקישור — הוא פותח את העמוד בדיוק בעיצוב הזה."),
+      ),
+      h("button", { type: "button", class: "rv-icon-btn", "aria-label": "סגירה", "data-key": "panel:close", onclick: () => closePanel() }, svg(ICON.close)),
+    ),
+    h(
+      "div",
+      { class: "rv-panel-body" },
+      h(
+        "div",
+        { class: "rv-choice" },
+        preset ? presetMock(preset.d) : presetMock(d as Preset["d"]),
+        h(
+          "div",
+          {},
+          h("span", { class: "rv-choice-kicker" }, page ? `גרסה ${page.label} — ${page.name}` : ""),
+          h("b", { class: "rv-choice-name" }, preset ? preset.name : "סגנון מותאם אישית"),
+        ),
+      ),
+      h("ul", { class: "rv-choice-list" }, ...KEYS.map(row)),
+      note,
+    ),
+    h(
+      "footer",
+      { class: "rv-panel-foot" },
+      h(
+        "a",
+        {
+          class: "rv-btn rv-btn--block rv-btn--wa",
+          href: "#",
+          "data-key": "send:wa",
+          onclick: (e: Event) => {
+            e.preventDefault();
+            window.open(`https://wa.me/?text=${encodeURIComponent(choiceText(d, state.sendNote.trim()))}`, "_blank", "noopener");
+            afterShare("נפתח וואטסאפ — בחרו למי לשלוח");
+          },
+        },
+        svg('<path fill="currentColor" d="M19.05 4.91A9.82 9.82 0 0 0 12.04 2C6.6 2 2.17 6.43 2.17 11.87c0 1.74.46 3.45 1.32 4.95L2.09 22l5.3-1.39a9.86 9.86 0 0 0 4.65 1.18c5.44 0 9.87-4.43 9.87-9.87 0-2.64-1.03-5.12-2.87-7.01Zm-7.01 15.2a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.15.83.84-3.07-.2-.32a8.17 8.17 0 0 1-1.26-4.36c0-4.52 3.68-8.2 8.21-8.2 4.52 0 8.2 3.68 8.2 8.2 0 4.52-3.68 8.25-8.16 8.25Z"/>', 18),
+        "שליחה בוואטסאפ",
+      ),
+      h(
+        "div",
+        { class: "rv-row rv-row--equal" },
         h(
           "button",
           {
             type: "button",
-            class: "rv-btn",
-            "data-key": "design:copy",
+            class: "rv-btn rv-btn--ghost",
+            "data-key": "send:copy",
             onclick: async () => {
-              const u = new URL(location.href);
-              u.searchParams.set("d", encodeDesign(currentDesign()));
-              u.searchParams.set("review", "");
-              const link = u.toString().replace("review=&", "review&").replace(/review=$/, "review");
+              const text = choiceText(d, state.sendNote.trim());
               try {
-                await navigator.clipboard.writeText(link);
-                showToast("הקישור לעיצוב הועתק");
+                await navigator.clipboard.writeText(text);
+                afterShare("הקישור והפרטים הועתקו");
               } catch {
-                prompt("העתיקו את הקישור:", link);
+                prompt("העתיקו את הטקסט:", text);
+                afterShare("מוכן לשליחה");
               }
             },
           },
           svg(ICON.link, 16),
-          "העתקת קישור",
+          "העתקה",
         ),
+        canShare
+          ? h(
+              "button",
+              {
+                type: "button",
+                class: "rv-btn rv-btn--ghost",
+                "data-key": "send:share",
+                onclick: async () => {
+                  try {
+                    await navigator.share({ title: "בחירת עיצוב — ישראלביץ", text: choiceText(d, state.sendNote.trim()) });
+                    afterShare("נשלח");
+                  } catch {
+                    /* user cancelled */
+                  }
+                },
+              },
+              svg('<path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="1.6"/>', 16),
+              "שיתוף",
+            )
+          : null,
+        h(
+          "button",
+          {
+            type: "button",
+            class: "rv-btn rv-btn--ghost",
+            "data-key": "send:back",
+            onclick: () => {
+              state.panel = "design";
+              render();
+              focusKey("panel:design:title");
+            },
+          },
+          "חזרה לבחירה",
+        ),
+      ),
+      status,
+      brandBlock(true),
+    ),
+  );
+}
+
+/* ------------------------------------------------------------------- help */
+function helpPanel() {
+  const step = (n: string, title: string, text: string) => h("li", { class: "rv-step" }, h("span", { class: "rv-step-n" }, n), h("div", {}, h("b", {}, title), h("p", {}, text)));
+  return h(
+    "section",
+    { class: "rv-panel rv-panel--help", role: "dialog", "aria-label": "איך זה עובד", "data-lenis-prevent": true },
+    h(
+      "header",
+      { class: "rv-panel-head" },
+      h("div", {}, h("h2", { tabindex: -1, "data-key": "panel:help:title" }, "איך בוחרים עיצוב"), h("p", {}, "ארבעה צעדים, כמה דקות.")),
+      h("button", { type: "button", class: "rv-icon-btn", "aria-label": "סגירה", "data-key": "panel:close", onclick: () => closePanel() }, svg(ICON.close)),
+    ),
+    h(
+      "div",
+      { class: "rv-panel-body" },
+      h(
+        "ol",
+        { class: "rv-steps" },
+        step("01", "בוחרים גרסה", "בסרגל הכהה למטה: A — קולנועי, B — אדריכלי."),
+        step("02", "בוחרים סגנון", "«עיצוב» ← סגנון מוכן. רוצים לדייק? «התאמה אישית»: גופן, צבעים, מרווחים, כרטיסים וכפתורים."),
+        step("03", "מעירים במקום", "«הערה» ← לוחצים על המקום בעמוד וכותבים. בפעם הראשונה: שם וקוד גישה."),
+        step("04", "שולחים את הבחירה", "«עיצוב» ← «סיימתי — שליחת הבחירה» ← וואטסאפ או העתקה."),
+      ),
+    ),
+    h(
+      "footer",
+      { class: "rv-panel-foot" },
+      h(
+        "button",
+        {
+          type: "button",
+          class: "rv-btn rv-btn--block",
+          "data-key": "help:start",
+          onclick: () => {
+            state.panel = "design";
+            render();
+            focusKey("panel:design:title");
+          },
+        },
+        "יאללה, לבחירת העיצוב",
       ),
       brandBlock(true),
     ),
   );
+}
+
+/** Shown once after opening a shared design link. */
+function sharedBanner() {
+  let d: Design | null = null;
+  try {
+    d = JSON.parse(sessionStorage.getItem(SS_SHARED) || "null");
+    sessionStorage.removeItem(SS_SHARED);
+  } catch {}
+  if (!d) return;
+  const page = currentPage();
+  const preset = matchPreset(d);
+  const bar = h(
+    "div",
+    { class: "rv-shared", role: "status" },
+    brandMark(16),
+    h(
+      "span",
+      {},
+      h("b", {}, "מוצג העיצוב שנבחר: "),
+      `${page ? `גרסה ${page.label} · ` : ""}${preset ? preset.name : "מותאם אישית"} — ${designLabel(d)}`,
+    ),
+    h("button", { type: "button", class: "rv-icon-btn", "aria-label": "סגירה", onclick: () => bar.remove() }, svg(ICON.close, 16)),
+  );
+  root.append(bar);
 }
 
 /* ---------------------------------------------------------- comments */
@@ -881,7 +1229,16 @@ function renderPanel() {
     const same = !!state.panel && panelHost.dataset.kind === state.panel;
     const scrollTop = panelHost.querySelector<HTMLElement>(".rv-panel-body")?.scrollTop ?? 0;
     panelHost.replaceChildren();
-    const panel = state.panel === "design" ? designPanel() : state.panel === "comments" ? commentsPanel() : null;
+    const panel =
+      state.panel === "design"
+        ? designPanel()
+        : state.panel === "comments"
+          ? commentsPanel()
+          : state.panel === "send"
+            ? sendPanel()
+            : state.panel === "help"
+              ? helpPanel()
+              : null;
     if (panel) {
       if (same) panel.classList.add("is-static"); // a rebuild, not an opening: no entry animation
       panelHost.append(panel);
@@ -889,10 +1246,24 @@ function renderPanel() {
       if (same && body) body.scrollTop = scrollTop;
     }
     panelHost.dataset.kind = state.panel || "";
+    syncDocked();
     root.classList.toggle("has-panel", !!state.panel);
     root.dataset.panel = state.panel || "";
   });
 }
+
+/** On wide screens an open panel docks to the side and the page reflows next to it, so nothing is hidden. */
+const dockMQ = matchMedia("(min-width: 1200px)");
+function syncDocked() {
+  const docked = !!state.panel && dockMQ.matches;
+  if (html.classList.contains("rv-docked") === docked) return;
+  html.classList.toggle("rv-docked", docked);
+  setTimeout(() => {
+    (window as any).ScrollTrigger?.refresh?.();
+    dispatchEvent(new Event("resize"));
+  }, 380);
+}
+dockMQ.addEventListener?.("change", () => syncDocked());
 
 function togglePanel(p: typeof state.panel) {
   const prev = state.panel;
@@ -1413,7 +1784,16 @@ export function mountReview() {
   const hashId = location.hash.match(/^#rv-([0-9a-f-]{36})$/)?.[1] ?? null;
 
   render();
-  firstVisitHint();
+  sharedBanner();
+  let helpSeen = true;
+  try {
+    helpSeen = !!localStorage.getItem(LS_HELP);
+    localStorage.setItem(LS_HELP, "1");
+  } catch {}
+  if (!helpSeen && !state.me) {
+    state.panel = "help";
+    render();
+  } else firstVisitHint();
   if (state.me) {
     loadComments().then(() => {
       // Deep link: only act on a known thread whose page is one of ours.

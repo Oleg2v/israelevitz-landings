@@ -1115,3 +1115,292 @@ html.rv-commenting #rv-root .rv-pop * {
     width: 180px;
   }
 }
+
+/* ================= design picker: presets, custom, send, help ================= */
+#rv-root .rv-presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#rv-root .rv-preset {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 8px 8px 10px;
+  border: 1px solid var(--rv-line);
+  border-radius: 14px;
+  background: var(--rv-ink-2);
+  text-align: start;
+  transition: border-color 0.2s, transform 0.2s;
+}
+#rv-root .rv-preset:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+#rv-root .rv-preset.is-on {
+  border-color: var(--rv-brand);
+  box-shadow: 0 0 0 1px var(--rv-brand);
+}
+#rv-root .rv-preset-name {
+  margin-top: 4px;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+#rv-root .rv-preset-hint {
+  color: var(--rv-muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+#rv-root .rv-preset-check {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--rv-brand);
+  color: #111;
+}
+#rv-root .rv-mock {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 9px;
+  aspect-ratio: 16 / 10;
+  align-content: space-between;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+#rv-root .rv-mock-title {
+  font-size: 17px;
+  line-height: 1.05;
+  font-weight: 300;
+}
+#rv-root .rv-mock-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid transparent;
+}
+#rv-root .rv-mock-card i {
+  height: 7px;
+  border-radius: 2px;
+}
+#rv-root .rv-mock-card b {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  height: 15px;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+#rv-root .rv-custom-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--rv-line);
+  border-radius: 12px;
+  background: transparent;
+  text-align: start;
+}
+#rv-root .rv-custom-toggle > span {
+  display: grid;
+  gap: 2px;
+  font-weight: 600;
+}
+#rv-root .rv-custom-toggle small {
+  color: var(--rv-muted);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+#rv-root .rv-custom-toggle svg {
+  transform: rotate(-90deg);
+  transition: transform 0.25s;
+}
+#rv-root .rv-custom-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+#rv-root .rv-custom {
+  margin-top: 14px;
+}
+#rv-root .rv-btn--send {
+  gap: 9px;
+}
+#rv-root .rv-row--split {
+  justify-content: space-between;
+  align-items: flex-end;
+}
+#rv-root .rv-row--equal {
+  justify-content: stretch;
+}
+#rv-root .rv-row--equal > * {
+  flex: 1;
+}
+#rv-root .rv-btn--wa {
+  gap: 9px;
+  background: linear-gradient(180deg, #2fd16b, #22b558);
+  color: #062b14;
+  text-decoration: none;
+  box-shadow: 0 10px 30px -12px rgba(34, 181, 88, 0.7);
+}
+#rv-root .rv-btn--wa:hover {
+  background: #2fd16b;
+}
+#rv-root .rv-choice {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+#rv-root .rv-choice-kicker {
+  display: block;
+  color: var(--rv-muted);
+  font-size: 12px;
+}
+#rv-root .rv-choice-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+#rv-root .rv-choice-list {
+  display: grid;
+  gap: 0;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rv-line);
+}
+#rv-root .rv-choice-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--rv-line);
+  font-size: 13px;
+}
+#rv-root .rv-choice-list li span {
+  color: var(--rv-muted);
+}
+#rv-root .rv-send-status {
+  margin: 0;
+  min-height: 0;
+  color: var(--rv-ok);
+  font-size: 12.5px;
+}
+#rv-root .rv-send-status:empty {
+  display: none;
+}
+#rv-root .rv-panel--help .rv-steps {
+  margin: 0;
+}
+#rv-root .rv-panel--help .rv-step {
+  grid-template-columns: auto 1fr;
+}
+#rv-root .rv-dock-btn--icon {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+#rv-root .rv-q {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+#rv-root .rv-shared {
+  position: fixed;
+  z-index: 2147483000;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 14px;
+  border-radius: 14px;
+  background: var(--rv-ink);
+  border: 1px solid rgba(251, 133, 0, 0.5);
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+  font-size: 13px;
+  animation: rv-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#rv-root .rv-shared b {
+  font-weight: 600;
+}
+
+/* phones: the design sheet stays compact so the page remains visible while choosing */
+@media (max-width: 640px) {
+  #rv-root .rv-panel--design {
+    max-height: 60dvh;
+  }
+  #rv-root .rv-panel--design .rv-panel-head p {
+    display: none;
+  }
+  #rv-root .rv-panel--design .rv-panel-head {
+    padding: 14px 16px 8px;
+  }
+  #rv-root .rv-presets {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin: 0 -16px;
+    padding: 2px 16px 6px;
+    scrollbar-width: none;
+  }
+  #rv-root .rv-presets::-webkit-scrollbar {
+    display: none;
+  }
+  #rv-root .rv-preset {
+    flex: 0 0 140px;
+    scroll-snap-align: start;
+  }
+  #rv-root .rv-panel--design .rv-panel-body {
+    padding: 10px 16px;
+  }
+  #rv-root .rv-panel--design .rv-panel-foot {
+    padding: 10px 16px 12px;
+  }
+  #rv-root .rv-panel--design .rv-brand {
+    display: none;
+  }
+  #rv-root .rv-choice {
+    grid-template-columns: 110px 1fr;
+  }
+}
+
+/* docked side panel on wide screens: the page reflows beside it */
+html.rv-docked body {
+  margin-inline-end: 412px;
+}
+html body {
+  transition: margin 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  html body {
+    transition: none;
+  }
+}
+/* phones: with a sheet open, toasts move to the top so they never cover the sheet's buttons */
+@media (max-width: 640px) {
+  #rv-root.has-panel .rv-toast {
+    top: calc(14px + env(safe-area-inset-top));
+    bottom: auto;
+    transform: translate(-50%, -20px);
+  }
+  #rv-root.has-panel .rv-toast.is-on {
+    transform: translate(-50%, 0);
+  }
+}
