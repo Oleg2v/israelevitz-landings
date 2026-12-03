@@ -119,9 +119,12 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
                     <bdi>{card.name}</bdi>
                   </h3>
                   <p class="card-meta">
-                    <span>{card.place}</span>
-                    <span class="card-dot" aria-hidden="true">·</span>
-                    <span>{card.facts}</span>
+                    {[card.place, ...card.facts.split("·").map((x) => x.trim())].map((x, i) => (
+                      <>
+                        {i > 0 && <span class="card-dot" aria-hidden="true">·</span>}
+                        <span>{x}</span>
+                      </>
+                    ))}
                   </p>
                   <p class="card-line">{card.line}</p>
                 </div>
@@ -140,21 +143,17 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
   /* ---------- tabs ---------- */
   .prj-tabs {
     display: flex;
-    gap: 4px;
+    flex-wrap: wrap;
+    gap: 0 28px;
     margin-block-end: calc(28px * var(--space));
     border-bottom: 1px solid var(--line);
-    overflow-x: auto;
-    scrollbar-width: none;
   }
-  .prj-tabs::-webkit-scrollbar {
-    display: none;
-  }
+  /* label flush with the column edge; one weight in every state so labels never shift */
   .prj-tab {
     position: relative;
     flex: none;
     min-height: 48px;
-    padding: 10px 4px;
-    margin-inline-end: 24px;
+    padding: 10px 0;
     border: 0;
     background: none;
     color: var(--ink-2);
@@ -174,18 +173,20 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
     transform: scaleX(0);
     transition: transform 0.45s var(--ease-out);
   }
-  .prj-tab:hover {
-    color: var(--ink);
+  @media (hover: hover) {
+    .prj-tab:hover {
+      color: var(--ink);
+    }
   }
   .prj-tab[aria-selected="true"] {
     color: var(--ink);
-    font-weight: 500;
   }
   .prj-tab[aria-selected="true"]::after {
     transform: scaleX(1);
   }
   .prj-tab:focus-visible {
-    outline-offset: -2px;
+    outline-offset: 4px;
+    border-radius: 4px;
   }
   .prj-panel[hidden] {
     display: none;
@@ -223,8 +224,9 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
   .case-track::-webkit-scrollbar {
     display: none;
   }
+  /* the track runs to the screen edges on phones: draw the focus ring inside it */
   .case-track:focus-visible {
-    outline-offset: 4px;
+    outline-offset: -3px;
   }
   .case-slide {
     position: relative;
@@ -244,9 +246,10 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
     height: 100%;
     object-fit: cover;
   }
+  /* caption at the far (left) end: the peeking next slide never shows a cut-off chip */
   .case-cap {
     position: absolute;
-    inset-inline-start: 12px;
+    inset-inline-end: 12px;
     bottom: 12px;
     max-width: calc(100% - 24px);
     padding: 6px 10px;
@@ -285,15 +288,19 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
     width: 20px;
     height: 20px;
   }
-  .case-btn:hover:not([disabled]) {
-    background: var(--ink);
-    color: var(--bg);
+  @media (hover: hover) {
+    .case-btn:hover:not([disabled]) {
+      background: var(--ink);
+      color: var(--bg);
+    }
   }
   .case-btn[disabled] {
     opacity: 0.35;
     cursor: default;
   }
   .case-count {
+    direction: ltr; /* reads 01 / 06 like the hero counters */
+    unicode-bidi: isolate;
     margin: 0;
     font-size: 14px;
     letter-spacing: 0.06em;
@@ -312,7 +319,7 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
   .case-place {
     margin: 0;
     font-size: 14px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em; /* Hebrew: wide tracking breaks word shapes and detaches the maqaf */
     color: var(--ink-2);
   }
   .case-title {
@@ -344,6 +351,7 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
     font-size: 15.5px;
     line-height: 1.6;
     color: var(--ink-2);
+    text-wrap: pretty;
   }
   .case-points li::before {
     content: "";
@@ -364,7 +372,7 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
   }
   .case-facts dt {
     font-size: 12.5px;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.02em; /* Hebrew: wide tracking breaks word shapes and detaches the maqaf */
     color: var(--ink-2);
   }
   .case-facts dd {
@@ -425,10 +433,6 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
     aspect-ratio: 4 / 3;
     object-fit: cover;
     background: var(--bg-2);
-    transition: transform 1.2s var(--ease-out);
-  }
-  .card:hover .card-media :global(.card-img) {
-    transform: scale(1.03);
   }
   .card-body {
     display: grid;

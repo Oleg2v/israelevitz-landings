@@ -104,6 +104,9 @@ export function initProjects() {
 }
 
 /* ---------------- floating WhatsApp ---------------- */
+// Never cover a control: any link, button, field or tab under the floating button hides it.
+const CONTROL = 'a[href], button, input, select, textarea, label, [role="tab"], [tabindex]:not([tabindex="-1"])';
+
 export function initFloatingWhatsApp() {
   const wrap = document.querySelector<HTMLElement>("[data-fwa]");
   if (!wrap || !("IntersectionObserver" in window)) return;
@@ -114,14 +117,51 @@ export function initFloatingWhatsApp() {
     Boolean,
   ) as Element[];
   const visible = new Set<Element>();
+  let covering = false;
+  const apply = () => wrap.classList.toggle("is-on", visible.size === 0 && !covering);
+
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
-      wrap.classList.toggle("is-on", visible.size === 0);
+      apply();
     },
     { rootMargin: "0px 0px -15% 0px" },
   );
   blockers.forEach((el) => io.observe(el));
+
+  const overControl = () => {
+    const r = wrap.getBoundingClientRect(); // layout box, unaffected by the show/hide transform
+    if (!r.width || getComputedStyle(wrap).display === "none") return false;
+    const pts = [
+      [r.left + 6, r.top + 4],
+      [r.right - 6, r.top + 4],
+      [r.left + 6, r.bottom - 4],
+      [r.right - 6, r.bottom - 4],
+      [(r.left + r.right) / 2, (r.top + r.bottom) / 2],
+    ];
+    for (const [x, y] of pts) {
+      for (const el of document.elementsFromPoint(x, y)) {
+        if (wrap.contains(el) || el.closest("#rv-root")) continue;
+        if (el.closest(CONTROL)) return true;
+        break; // only the topmost page element under this point matters
+      }
+    }
+    return false;
+  };
+  let raf = 0;
+  const check = () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const next = overControl();
+      if (next !== covering) {
+        covering = next;
+        apply();
+      }
+    });
+  };
+  addEventListener("scroll", check, { passive: true });
+  addEventListener("resize", check, { passive: true });
+  check();
 }
 
 /* ---------------- reveals ---------------- */
@@ -138,7 +178,15 @@ export async function initReveal() {
   ScrollTrigger.batch(els, {
     start: "top 90%",
     once: true,
-    onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, overwrite: true }),
+    interval: 0.1,
+    batchMax: 4,
+    onEnter: (batch) => {
+      // After a fast fling, blocks already scrolled past appear at once; only what is on screen animates.
+      const onScreen = batch.filter((el) => el.getBoundingClientRect().bottom > 0);
+      const passed = batch.filter((el) => !onScreen.includes(el));
+      if (passed.length) gsap.set(passed, { opacity: 1, y: 0, overwrite: true });
+      gsap.to(onScreen, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, overwrite: true });
+    },
   });
   // Anything a jump (anchor link, find-in-page) skips past is shown at once.
   let pending = false;

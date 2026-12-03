@@ -96,6 +96,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 </script>
 
 <style>
+  /* night palette: the hero stage is the page colour, so there is no near-black seam below it */
+  :global([data-palette="night"]) .ha {
+    --stage: var(--bg);
+  }
   .ha-top,
   .ha-bottom,
   .ha-copy,
@@ -177,14 +181,16 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .ha-top-link {
     display: none;
     font-size: 14px;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.02em; /* Hebrew: wide tracking breaks word shapes and detaches the maqaf */
     text-decoration: none;
     padding: 8px 0;
     border-bottom: 1px solid rgba(247, 243, 236, 0.5);
     transition: border-color 0.3s var(--ease-out);
   }
-  .ha-top-link:hover {
-    border-color: var(--on-image);
+  @media (hover: hover) {
+    .ha-top-link:hover {
+      border-color: var(--on-image);
+    }
   }
   .ha-top :global(.ha-top-wa) {
     min-height: 40px;
@@ -218,7 +224,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     gap: 12px;
     margin: 0;
     font-size: 13px;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.02em; /* Hebrew: wide tracking breaks word shapes and detaches the maqaf */
     color: var(--on-image-2);
     animation: ha-fade 0.9s 0.25s var(--ease-out) both;
   }
@@ -258,6 +264,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .ha-sub {
     margin: 0;
     max-width: 34em;
+    text-wrap: balance; /* phones: the designed line break is hidden, so even the lines out */
     font-size: clamp(15.5px, 1.25cqi, 19px);
     line-height: 1.6;
     color: var(--on-image-2);
@@ -297,7 +304,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .ha-card {
     grid-area: card;
     width: 100%;
-    max-width: 560px;
     display: grid;
     gap: var(--s4);
     padding: calc(20px * var(--space)) calc(18px * var(--space));
@@ -317,9 +323,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .ha-or {
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 12px;
-    letter-spacing: 0.12em;
+    gap: 14px;
+    font-size: 13px;
+    letter-spacing: 0.02em; /* Hebrew: wide tracking breaks word shapes and detaches the maqaf */
     color: var(--ink-2);
   }
   .ha-or::before,
@@ -338,10 +344,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
     justify-content: center;
     width: 100%;
     color: var(--ink);
-    border-color: var(--line);
+    border-color: var(--field-line);
   }
-  .ha-card :global(.ha-wa:hover) {
-    border-color: var(--ink);
+  @media (hover: hover) {
+    .ha-card :global(.ha-wa:hover) {
+      border-color: var(--ink);
+    }
   }
 
   /* ---------- bottom ---------- */
@@ -375,6 +383,15 @@ const pad = (n: number) => String(n).padStart(2, "0");
     cursor: pointer;
     pointer-events: auto;
   }
+  @media (hover: hover) {
+    .ha-pause:hover {
+      background: rgba(13, 12, 11, 0.6);
+      border-color: rgba(247, 243, 236, 0.75);
+    }
+    .ha-dot:hover span {
+      background: rgba(247, 243, 236, 0.5);
+    }
+  }
   .ha-pause svg {
     width: 16px;
     height: 16px;
@@ -389,7 +406,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     gap: 14px;
     margin: 0;
     font-size: 12.5px;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.02em; /* Hebrew: wide tracking breaks word shapes and detaches the maqaf */
     color: var(--on-image-2);
   }
   .ha-count {
@@ -397,25 +414,31 @@ const pad = (n: number) => String(n).padStart(2, "0");
     color: var(--on-image);
     direction: ltr;
   }
+  /* progress runs in the reading direction (right to left); the pause circle sits concentric in the pill's end */
   .ha-dots {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 2px 6px 2px 10px;
+    padding: 4px;
+    padding-inline-start: 12px;
     border-radius: 999px;
     background: rgba(13, 12, 11, 0.42);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     pointer-events: auto;
-    direction: ltr;
   }
   .ha-dot {
     width: 34px;
-    height: 24px;
-    padding: 11px 0;
+    height: 32px;
+    padding: 15px 0;
     border: 0;
+    border-radius: 6px;
     background: none;
     cursor: pointer;
+  }
+  .ha-dot:focus-visible,
+  .ha-pause:focus-visible {
+    outline-offset: 1px;
   }
   .ha-dot span {
     position: relative;
@@ -431,6 +454,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
     background: var(--on-image);
     transform: scaleX(var(--p, 0));
     transform-origin: left;
+  }
+  :global([dir="rtl"]) .ha-dot span::after {
+    transform-origin: right;
   }
   .ha-dot[aria-pressed="true"] span::after {
     transform: scaleX(var(--p, 1));
@@ -468,9 +494,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
       align-self: center;
       grid-template-columns: minmax(0, 1fr) minmax(360px, clamp(400px, 30cqi, 470px));
       grid-template-areas: "copy card" "trust card";
-      row-gap: var(--s5);
+      grid-template-rows: minmax(0, 1fr) auto;
       align-items: end;
-      gap: clamp(40px, 7cqi, 140px);
+      column-gap: clamp(40px, 7cqi, 140px);
+      row-gap: var(--s5); /* the trust row's bottom tracks the card's bottom at every width */
       margin: 0;
       padding: var(--s6) var(--gutter) var(--s8);
     }
@@ -485,7 +512,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
       gap: var(--s4);
     }
     .ha-trust {
-      align-self: start;
+      align-self: end;
     }
     .ha-card {
       padding: calc(32px * var(--space)) calc(30px * var(--space)) calc(28px * var(--space));

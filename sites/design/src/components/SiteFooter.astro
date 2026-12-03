@@ -2,7 +2,10 @@
 import Logo from "./Logo.astro";
 import { LEGAL, STUDIO } from "../config";
 import { CONTACT } from "../data/content";
+import agencyLogo from "../review/koranga-logo.svg?raw";
 const year = new Date().getFullYear();
+// Agency credit: the wordmark follows the footer's text colour, the mark keeps its orange.
+const creditLogo = agencyLogo.replaceAll('fill="#ffffff"', 'fill="currentColor"');
 ---
 <footer class="foot" data-review-id="footer">
   <div class="wrap foot-grid">
@@ -15,7 +18,13 @@ const year = new Date().getFullYear();
       <a href={LEGAL.accessibility} target="_blank" rel="noopener">הצהרת נגישות</a>
       <a href={LEGAL.privacy} target="_blank" rel="noopener">מדיניות פרטיות</a>
     </nav>
-    <p class="foot-copy">© {year} {STUDIO.nameHe}. כל הזכויות שמורות.</p>
+    <div class="foot-bottom">
+      <p class="foot-copy">© {year} {STUDIO.nameHe}. כל הזכויות שמורות.</p>
+      <a class="foot-credit" href="https://koranga.co.il/" target="_blank" rel="noopener">
+        <span>עיצוב ופיתוח</span>
+        <span class="foot-credit-logo" dir="ltr" translate="no" set:html={creditLogo} />
+      </a>
+    </div>
   </div>
 </footer>
 
@@ -57,23 +66,67 @@ const year = new Date().getFullYear();
     text-underline-offset: 4px;
     text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   }
-  .foot-nav a:hover {
-    text-decoration-color: currentColor;
+  @media (hover: hover) {
+    .foot-nav a:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+  /* copyright and the agency credit share the bottom line */
+  .foot-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-block-start: 16px;
+    border-top: 1px solid var(--line);
   }
   .foot-copy {
     margin: 0;
     font-size: 13px;
     color: var(--ink-2);
   }
+  .foot-credit {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 13px;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .foot-credit-logo {
+    display: block;
+    flex: none;
+    width: 78px;
+    line-height: 0;
+    color: var(--ink);
+  }
+  .foot-credit-logo :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .foot-credit:focus-visible {
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+  @media (hover: hover) {
+    .foot-credit-logo {
+      transition: opacity 0.3s var(--ease-out);
+    }
+    .foot-credit:hover .foot-credit-logo {
+      opacity: 0.75;
+    }
+  }
   @container (min-width: 900px) {
     .foot-grid {
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: end;
+      align-items: last baseline; /* legal links share the address line's baseline */
     }
-    .foot-copy {
+    .foot-bottom {
       grid-column: 1 / -1;
-      padding-block-start: 20px;
-      border-top: 1px solid var(--line);
     }
   }
 </style>

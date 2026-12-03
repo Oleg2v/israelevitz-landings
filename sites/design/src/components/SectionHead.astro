@@ -31,11 +31,12 @@ const { id, num, eyebrow, title, lead, stack = false } = Astro.props;
     gap: 12px;
     margin: 0;
     font-size: 13px;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.02em; /* Hebrew: wide tracking breaks word shapes and detaches the maqaf */
     color: var(--ink-2);
   }
   .sh-num {
     font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
     color: var(--ink);
   }
   .sh-rule {
@@ -63,17 +64,22 @@ const { id, num, eyebrow, title, lead, stack = false } = Astro.props;
     text-wrap: pretty;
   }
   @container (min-width: 900px) {
+    /* title and lead start on one line, so the eyebrow keeps the same gap above the title */
     .sh--lead:not(.sh--stack) {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       column-gap: 64px;
-      align-items: end;
+      align-items: start;
     }
     .sh--lead:not(.sh--stack) .sh-eyebrow {
       grid-column: 1 / -1;
     }
     .sh--lead:not(.sh--stack) .sh-lead {
-      padding-block-end: 0.5em;
+      padding-block-start: 0.4em;
     }
+  }
+  /* a head inside a text column: the same short gap to the text in every section */
+  .sh--stack {
+    margin-block-end: calc(28px * var(--space));
   }
   .sh--stack .sh-title {
     font-size: calc(clamp(32px, 3.6cqi, 56px) * var(--display-scale));

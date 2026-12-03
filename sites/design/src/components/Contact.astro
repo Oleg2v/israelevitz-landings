@@ -52,7 +52,6 @@ import { CONTACT } from "../data/content";
   }
   .ctf-body {
     min-width: 0;
-    max-width: 620px;
   }
   .ctf-body :global(.sh) {
     margin-block-end: calc(28px * var(--space));
@@ -87,9 +86,11 @@ import { CONTACT } from "../data/content";
     width: 100%;
     border-color: var(--field-line);
   }
-  .ctf-card :global(.ctf-wa:hover) {
-    background: var(--ink);
-    color: var(--bg);
+  @media (hover: hover) {
+    .ctf-card :global(.ctf-wa:hover) {
+      background: var(--ink);
+      color: var(--bg);
+    }
   }
   .ctf-addr {
     display: flex;

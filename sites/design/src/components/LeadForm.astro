@@ -121,10 +121,12 @@ const fid = (s: string) => `${id}-${s}`;
   }
   .lead-form--inline .lf-fields {
     grid-template-columns: 1fr 1fr;
+    align-items: start; /* an error under one field must not move its neighbour */
   }
   .lf-field {
     position: relative;
     display: grid;
+    align-content: start;
     gap: 6px;
   }
   .lf-field label {
@@ -141,6 +143,8 @@ const fid = (s: string) => `${id}-${s}`;
     background: color-mix(in srgb, var(--surface) 70%, transparent);
     color: var(--ink);
     font-size: 16px;
+    -webkit-appearance: none;
+    appearance: none;
     transition:
       border-color 0.3s var(--ease-out),
       background-color 0.3s var(--ease-out);
@@ -148,26 +152,47 @@ const fid = (s: string) => `${id}-${s}`;
   .lf-field input[dir="ltr"] {
     text-align: right;
   }
-  .lf-field input:hover {
-    border-color: color-mix(in srgb, var(--ink) 40%, transparent);
+  @media (hover: hover) {
+    .lf-field input:hover {
+      border-color: color-mix(in srgb, var(--ink) 75%, transparent);
+    }
   }
+  /* one clear ring on focus (a 2px border), never border + gap + outline */
   .lf-field input:focus {
     outline: none;
     border-color: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
     background: var(--surface);
-  }
-  .lf-field input:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 1px;
   }
   .lf-field input[aria-invalid="true"] {
     border-color: var(--danger);
     box-shadow: 0 0 0 1px var(--danger);
   }
+  @media (forced-colors: active) {
+    .lf-field input:focus {
+      outline: 2px solid CanvasText;
+    }
+  }
+  /* browser autofill keeps the palette instead of a pale blue/yellow block */
+  .lf-field input:-webkit-autofill,
+  .lf-field input:-webkit-autofill:hover {
+    -webkit-text-fill-color: var(--ink);
+    caret-color: var(--ink);
+    -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
+    box-shadow: 0 0 0 1000px var(--surface) inset;
+    transition: background-color 9999s;
+  }
+  .lf-field input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--ink);
+    -webkit-box-shadow: 0 0 0 1000px var(--surface) inset, 0 0 0 1px var(--ink);
+    box-shadow: 0 0 0 1000px var(--surface) inset, 0 0 0 1px var(--ink);
+  }
   .lf-err {
     min-height: 0;
     font-size: 13px;
+    line-height: 1.4;
     color: var(--danger);
+    text-wrap: balance;
   }
   .lf-err:empty {
     display: none;
@@ -213,6 +238,11 @@ const fid = (s: string) => `${id}-${s}`;
     transform: rotate(-45deg) scale(0);
     transition: transform 0.2s var(--ease-out);
   }
+  @media (hover: hover) {
+    .lf-consent input:hover {
+      border-color: var(--ink);
+    }
+  }
   .lf-consent input:checked {
     background: var(--ink);
     border-color: var(--ink);
@@ -227,6 +257,10 @@ const fid = (s: string) => `${id}-${s}`;
     color: var(--ink);
     text-underline-offset: 3px;
   }
+  .lf-consent a:focus-visible {
+    outline-offset: 1px;
+    border-radius: 2px;
+  }
   .lf-consent .lf-err {
     grid-column: 2;
   }
@@ -234,11 +268,6 @@ const fid = (s: string) => `${id}-${s}`;
     width: 100%;
     padding-inline: 16px;
     white-space: nowrap;
-  }
-  @media (max-width: 380px) {
-    .lf-submit {
-      font-size: 15px;
-    }
   }
   .lf-status {
     margin: 0;

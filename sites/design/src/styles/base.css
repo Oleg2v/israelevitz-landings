@@ -67,7 +67,8 @@ textarea {
 }
 .skip-link {
   position: absolute;
-  inset-inline-start: 12px;
+  left: 50%; /* centred above the header, never over the logo */
+  transform: translateX(-50%);
   top: -60px;
   z-index: 100;
   padding: 10px 16px;
@@ -108,8 +109,10 @@ picture > source {
     color 0.35s var(--ease-out),
     border-color 0.35s var(--ease-out);
 }
-.btn:hover {
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .btn:hover {
+    transform: translateY(-1px);
+  }
 }
 .btn:active {
   transform: translateY(0);
@@ -119,20 +122,25 @@ picture > source {
   cursor: progress;
 }
 .btn-arrow {
+  flex: none;
   width: 18px;
   height: 18px;
   transition: transform 0.35s var(--ease-out);
 }
-.btn:hover .btn-arrow {
-  transform: translateX(-4px);
+@media (hover: hover) {
+  .btn:hover .btn-arrow {
+    transform: translateX(-4px);
+  }
 }
 
 .wa-btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  justify-content: center;
   min-height: 52px;
-  padding: 14px calc(22px * var(--space, 1));
+  /* same vertical box as .btn, so stacked or paired buttons are always the same height */
+  padding: calc(15px * var(--space, 1)) calc(22px * var(--space, 1));
   border-radius: var(--btn-radius);
   border: 1px solid currentColor;
   color: inherit;
@@ -149,8 +157,10 @@ picture > source {
   height: 20px;
   flex: none;
 }
-.wa-btn:hover {
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .wa-btn:hover {
+    transform: translateY(-1px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

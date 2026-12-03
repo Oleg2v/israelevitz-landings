@@ -47,7 +47,8 @@
   --s7: calc(48px * var(--space));
   --s8: calc(64px * var(--space));
   --s9: calc(96px * var(--space));
-  --gutter: clamp(16px, 4cqi, 56px); /* follows the hero container (falls back to the viewport) */
+  /* follows the hero container (falls back to the viewport); never under a landscape notch */
+  --gutter: max(clamp(16px, 4cqi, 56px), env(safe-area-inset-left), env(safe-area-inset-right));
 
   /* ---- card ---- */
   --radius: 0px;
@@ -65,6 +66,7 @@
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  color-scheme: light;
 }
 
 /* ---------- palettes ---------- */
@@ -90,6 +92,7 @@
   --accent-ink: #15130f;
   --focus: #efe9df;
   --danger: #ff9b8f;
+  color-scheme: dark;
 }
 [data-palette="sand"] {
   --bg: #efe6d8;
@@ -188,7 +191,7 @@
   --btn-ink: var(--accent-ink);
   --btn-border: 1px solid var(--accent);
 }
-[data-card="soft"][data-btn="solid"],
-[data-card="glass"][data-btn="solid"] {
-  --btn-radius: 12px;
+/* buttons share the fields' corner radius in every card style (sharp 0, elevated 4, soft 10, glass 12); pills stay round */
+:root:not([data-btn="pill"]) {
+  --btn-radius: var(--field-radius);
 }

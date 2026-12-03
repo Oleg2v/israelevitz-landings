@@ -17,6 +17,7 @@
   color: var(--rv-text);
   font-weight: 400;
   letter-spacing: 0;
+  color-scheme: dark;
 }
 #rv-root *,
 #rv-root *::before,
@@ -531,6 +532,9 @@
   background: #000;
   color: var(--rv-text);
   font: inherit;
+  font-size: 16px; /* below 16px iOS zooms the page on focus */
+  -webkit-appearance: none;
+  appearance: none;
   resize: vertical;
 }
 #rv-root .rv-input:focus {
@@ -1403,4 +1407,47 @@ html body {
   #rv-root.has-panel .rv-toast.is-on {
     transform: translate(-50%, 0);
   }
+}
+
+/* ---------- the review bar never hides the page ---------- */
+/* round controls keep their shape however tight the bar gets */
+#rv-root .rv-dock-mark,
+#rv-root .rv-dock-btn--icon,
+#rv-root .rv-sep,
+#rv-root .rv-seg {
+  flex: none;
+}
+@media (max-width: 380px) {
+  #rv-root .rv-dock {
+    gap: 2px;
+    padding-inline: 5px;
+  }
+  #rv-root .rv-dock-btn {
+    padding: 0 9px;
+  }
+  #rv-root .rv-sep {
+    margin: 0 2px;
+  }
+}
+/* the end of the page can always be scrolled clear of the bar */
+html:has(#rv-root) .foot::after {
+  content: "";
+  display: block;
+  height: calc(72px + env(safe-area-inset-bottom));
+}
+/* wide screens: the first screen ends above the bar, so the slideshow controls stay visible */
+@media (min-width: 1024px) {
+  html:has(#rv-root) :is(.ha, .hb) {
+    min-height: max(calc(100svh - 76px), 640px);
+  }
+}
+/* docked side panel: the bar stays inside its reserved column (icons only, like on phones) */
+html.rv-docked #rv-root .rv-dock-label {
+  display: none;
+}
+html.rv-docked #rv-root .rv-dock-btn--accent .rv-dock-label {
+  display: inline;
+}
+html.rv-docked #rv-root .rv-dock {
+  max-width: 380px;
 }

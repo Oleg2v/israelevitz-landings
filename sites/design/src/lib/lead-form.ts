@@ -87,6 +87,21 @@ function validate(form: HTMLFormElement) {
   return { ok: !first, first, name, phone };
 }
 
+// While sending, the button itself says so (no extra line pushing the card taller); screen readers
+// still hear it through the polite status region, which is visually hidden for this message only.
+function setSending(btn: HTMLButtonElement, on: boolean) {
+  const label = btn.querySelector<HTMLElement>(".lf-btn-label");
+  btn.disabled = on;
+  btn.toggleAttribute("aria-busy", on);
+  if (!label) return;
+  if (on) {
+    label.dataset.idle ??= label.textContent || "";
+    label.textContent = MSG.sending;
+  } else if (label.dataset.idle != null) {
+    label.textContent = label.dataset.idle;
+  }
+}
+
 export function initLeadForms() {
   const attribution = captureAttribution();
   // Coming back with the Back button (bfcache) must not leave a disabled "sending" form.
@@ -95,7 +110,7 @@ export function initLeadForms() {
     document.querySelectorAll<HTMLFormElement>("form.lead-form").forEach((f) => {
       const b = f.querySelector<HTMLButtonElement>(".lf-submit");
       const st = f.querySelector<HTMLElement>(".lf-status");
-      if (b) b.disabled = false;
+      if (b) setSending(b, false);
       if (st) st.textContent = "";
     });
   });
@@ -123,8 +138,11 @@ export function initLeadForms() {
         location.href = "/thank-you/";
         return;
       }
-      btn && (btn.disabled = true);
-      status && (status.textContent = MSG.sending);
+      btn && setSending(btn, true);
+      if (status) {
+        status.classList.add("sr-only");
+        status.textContent = MSG.sending;
+      }
       try {
         const res = await fetch(endpoint, {
           method: "POST",
@@ -141,15 +159,17 @@ export function initLeadForms() {
           }),
         });
         if (res.status === 429) {
+          status?.classList.remove("sr-only");
           status && (status.textContent = MSG.rateLimited);
-          btn && (btn.disabled = false);
+          btn && setSending(btn, false);
           return;
         }
         if (!res.ok) throw new Error(String(res.status));
         location.href = "/thank-you/";
       } catch {
+        status?.classList.remove("sr-only");
         status && (status.textContent = MSG.error);
-        btn && (btn.disabled = false);
+        btn && setSending(btn, false);
       }
     });
   });

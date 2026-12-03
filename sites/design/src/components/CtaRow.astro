@@ -53,19 +53,25 @@ const { text, button = "לתיאום שיחת ייעוץ", reviewId } = Astro.pr
     padding: calc(15px * var(--space, 1)) calc(28px * var(--space, 1));
     border-color: var(--field-line);
   }
-  .cta-actions :global(.cta-wa:hover) {
-    background: var(--ink);
-    color: var(--bg);
+  @media (hover: hover) {
+    .cta-actions :global(.cta-wa:hover) {
+      background: var(--ink);
+      color: var(--bg);
+    }
   }
-  @container (min-width: 760px) {
+  /* the two buttons pair up from tablet width; the sentence moves beside them only when it fits on one line */
+  @container (min-width: 560px) {
+    .cta-actions {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      justify-self: start;
+    }
+  }
+  @container (min-width: 960px) {
     .cta {
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       column-gap: 48px;
-    }
-    .cta-actions {
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(0, 1fr);
     }
   }
 </style>

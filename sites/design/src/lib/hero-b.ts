@@ -14,6 +14,7 @@ export function initHeroB() {
   const frame = root.querySelector<HTMLElement>(".hb-frame")!;
   const tabs = [...root.querySelectorAll<HTMLButtonElement>(".hb-tab")];
   const countN = root.querySelector<HTMLElement>(".hb-count-n");
+  const countT = root.querySelector<HTMLElement>(".hb-count-t");
   const capEl = root.querySelector<HTMLElement>(".hb-cap-text");
   const curtain = root.querySelector<HTMLElement>(".hb-curtain");
 
@@ -59,6 +60,7 @@ export function initHeroB() {
     tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.group === group)));
     frame.setAttribute("aria-labelledby", `hb-tab-${group}`);
     if (countN) countN.textContent = String(index + 1).padStart(2, "0");
+    if (countT) countT.textContent = String(list.length).padStart(2, "0"); // collections can differ in length
     if (capEl) capEl.textContent = list[index].caption;
 
     gsap.set(from, { opacity: 1 }); // keep the outgoing shot visible under the wipe

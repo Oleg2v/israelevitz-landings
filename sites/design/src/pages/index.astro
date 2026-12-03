@@ -85,8 +85,10 @@ const variants = [
     object-fit: cover;
     transition: transform 0.8s var(--ease-out);
   }
-  .hub-card:hover :global(img) {
-    transform: scale(1.02);
+  @media (hover: hover) {
+    .hub-card:hover :global(img) {
+      transform: scale(1.02);
+    }
   }
   .hub-key {
     position: absolute;

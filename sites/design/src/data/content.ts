@@ -194,7 +194,7 @@ export const ABOUT = {
   ],
   people: [
     { name: "דני ישראלביץ׳", role: "אדריכל, בעלים", photo: { src: founderDan, alt: "דני ישראלביץ׳", focus: "50% 30%" } as Photo },
-    { name: "הילה דינאי ישראלביץ", role: "אדריכלית, בעלים", photo: { src: founderHila, alt: "הילה דינאי ישראלביץ", focus: "50% 22%" } as Photo },
+    { name: "הילה דינאי ישראלביץ", role: "אדריכלית, בעלים", photo: { src: founderHila, alt: "הילה דינאי ישראלביץ", focus: "50% 50%" } as Photo },
   ],
   pressLabel: "פרויקטים של הסטודיו פורסמו ב־",
   press: ["The New York Times", "dwell", "ArchDaily", "Domus", "Archello", "גלובס", "TheMarker", "ynet"],
@@ -207,5 +207,5 @@ export const CONTACT = {
   title: "בואו נדבר על עיצוב הבית שלכם",
   lead: "השאירו פרטים ונחזור אליכם בהקדם, או כתבו לנו בוואטסאפ.",
   address: "ויקטור הוגו 17, יפו תל אביב",
-  photo: { src: phRoofKitchen, alt: "מטבח חוץ מתחת לפרגולה בקומת הגג של הפנטהאוז בירושלים", focus: "50% 60%" } as Photo,
+  photo: { src: phRoofKitchen, alt: "מטבח חוץ מתחת לפרגולה בקומת הגג של הפנטהאוז בירושלים", focus: "56% 62%" } as Photo,
 };

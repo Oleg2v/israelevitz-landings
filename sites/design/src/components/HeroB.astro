@@ -45,7 +45,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
             </button>
           ))
         }
-        <span class="hb-count" aria-hidden="true"><span class="hb-count-n">{pad(1)}</span> / {pad(groups[0].items.length)}</span>
+        <span class="hb-count" aria-hidden="true"><bdi dir="ltr"><span class="hb-count-n">{pad(1)}</span> / <span class="hb-count-t">{pad(groups[0].items.length)}</span></bdi></span>
       </div>
 
       <div class="hb-frame" id="hb-frame" role="tabpanel" aria-labelledby="hb-tab-penthouses">
@@ -111,9 +111,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
     color: var(--ink);
     overflow: hidden;
   }
+  /* architectural rules live in the side gutters only, never across text or controls */
   .hb-lines {
     position: absolute;
-    inset: 0 var(--gutter);
+    inset: 0 calc(var(--gutter) / 2);
     z-index: -1;
     display: none;
     justify-content: space-between;
@@ -125,6 +126,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
     opacity: 0.6;
     transform-origin: top;
     animation: hb-grow 1.6s var(--ease-io) both;
+  }
+  .hb-lines span:not(:first-child):not(:last-child) {
+    display: none;
   }
   .hb-lines span:nth-child(2) {
     animation-delay: 0.06s;
@@ -156,13 +160,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .hb-nav > a {
     display: none;
     text-decoration: none;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em; /* Hebrew: wide tracking breaks word shapes and detaches the maqaf */
   }
   .hb-nav :global(.hb-top-wa) {
-    min-height: 40px;
-    padding: 8px 14px;
+    min-height: 44px;
+    padding: 8px 16px;
     font-size: 14px;
-    border-color: var(--line);
+    border-color: var(--field-line);
   }
 
   /* ---------- grid ---------- */
@@ -192,7 +196,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .hb-eyebrow {
     margin: 0;
     font-size: 13px;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.02em; /* Hebrew: wide tracking breaks word shapes and detaches the maqaf */
     color: var(--ink-2);
     animation: hb-fade 0.9s 0.2s var(--ease-out) both;
   }
@@ -263,11 +267,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .hb-alt :global(.hb-wa) {
     min-height: 44px;
     padding: 10px 16px;
-    border-color: var(--line);
+    border-color: var(--field-line);
     color: var(--ink);
   }
-  .hb-alt :global(.hb-wa:hover) {
-    border-color: var(--ink);
+  @media (hover: hover) {
+    .hb-alt :global(.hb-wa:hover) {
+      border-color: var(--ink);
+    }
   }
 
   /* ---------- stage ---------- */
@@ -284,6 +290,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   }
   .hb-tab {
     position: relative;
+    min-height: 44px;
     padding: 12px 2px;
     margin-inline-end: 18px;
     border: 0;
@@ -298,7 +305,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     position: absolute;
     inset-inline: 0;
     bottom: -1px;
-    height: 1px;
+    height: 2px;
     background: var(--ink);
     transform: scaleX(0);
     transition: transform 0.5s var(--ease-out);
@@ -306,15 +313,24 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .hb-tab[aria-selected="true"] {
     color: var(--ink);
   }
+  @media (hover: hover) {
+    .hb-tab:hover,
+    .hb-nav > a:hover {
+      color: var(--ink);
+    }
+    .hb-nav > a:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
   .hb-tab[aria-selected="true"]::after {
     transform: scaleX(1);
   }
   .hb-count {
-    margin-inline-start: auto;
+    margin-inline-start: auto; /* resolved in the page's RTL: sits at the bar's far (left) end */
     font-size: 13px;
     color: var(--ink-2);
     font-variant-numeric: tabular-nums;
-    direction: ltr;
   }
   .hb-frame {
     position: relative;
@@ -379,8 +395,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
   :global([data-btn="pill"]) .hb-arrow {
     border-radius: 50%;
   }
-  .hb-arrow:hover {
-    transform: translateY(-1px);
+  @media (hover: hover) {
+    .hb-arrow:hover {
+      transform: translateY(-1px);
+    }
   }
   .hb-arrow svg {
     width: 20px;
@@ -389,7 +407,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .hb-caption {
     margin: 0;
     font-size: 13px;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.02em; /* Hebrew: wide tracking breaks word shapes and detaches the maqaf */
     color: var(--ink-2);
   }
 
@@ -418,6 +436,25 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
   /* ---------- mobile ---------- */
   @media (max-width: 1023px) {
+    /* every rule in the trust list has the same length */
+    .hb-trust {
+      border-top: 0;
+    }
+    .hb-trust li:first-child {
+      border-top: 1px solid var(--line);
+    }
+    /* "prefer to write?" above a full-width WhatsApp button, like the submit above it */
+    .hb-alt {
+      display: grid;
+      gap: 8px;
+    }
+    .hb-alt :global(.hb-wa) {
+      width: 100%;
+      justify-content: center;
+    }
+    .hb-form {
+      max-width: none;
+    }
     .hb-frame {
       aspect-ratio: 16 / 9;
     }

@@ -44,13 +44,15 @@ const picks = [
 // Founders' portraits (About page of the studio site), unified to black and white.
 const studioOut = new URL("../sites/design/src/assets/studio/", import.meta.url).pathname;
 mkdirSync(studioOut, { recursive: true });
+// Hila's source is a waist-up shot; it is cropped to head and shoulders so both founders read at a similar scale.
 const portraits = [
-  ["studio-founders/01.jpg", "founder-dan.jpg"],
-  ["studio-founders/02.jpg", "founder-hila.jpg"],
+  ["studio-founders/01.jpg", "founder-dan.jpg", null],
+  ["studio-founders/02.jpg", "founder-hila.jpg", { left: 226, top: 60, width: 416, height: 520 }],
 ];
-for (const [src, name] of portraits) {
-  const info = await sharp(join(raw, src))
-    .rotate()
+for (const [src, name, crop] of portraits) {
+  let img = sharp(join(raw, src)).rotate();
+  if (crop) img = sharp(await img.extract(crop).toBuffer());
+  const info = await img
     .grayscale()
     .resize({ width: 1200, withoutEnlargement: true })
     .jpeg({ quality: 88, mozjpeg: true })
