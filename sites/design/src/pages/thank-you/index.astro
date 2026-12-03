@@ -1,6 +1,6 @@
 ---
 import Landing from "../../layouts/Landing.astro";
-import Logo from "../../components/Logo.astro";
+import SystemScreen from "../../components/SystemScreen.astro";
 import WhatsAppButton from "../../components/WhatsAppButton.astro";
 import { GTAG } from "../../config";
 ---
@@ -21,54 +21,26 @@ import { GTAG } from "../../config";
       </Fragment>
     )
   }
-  <main class="ty" data-review-id="thank-you">
-    <div class="ty-frame" aria-hidden="true"></div>
-    <div class="ty-content">
-      <Logo />
-      <span class="ty-rule" aria-hidden="true"></span>
-      <h1 class="ty-title">תודה</h1>
-      <p class="ty-lead">פנייתך התקבלה</p>
-      <p class="ty-sub">נחזור אליך בהקדם</p>
-      <WhatsAppButton class="ty-wa" label="רוצים להקדים? כתבו לנו בוואטסאפ" />
-    </div>
-  </main>
+  <SystemScreen class="ty" reviewId="thank-you">
+    <h1 class="ty-title">תודה</h1>
+    <p class="ty-lead">פנייתך התקבלה</p>
+    <p class="ty-sub">נחזור אליך בהקדם</p>
+    <WhatsAppButton class="ty-wa" label="רוצים להקדים? כתבו לנו בוואטסאפ" />
+  </SystemScreen>
 </Landing>
 
 <style>
-  .ty {
-    position: relative;
-    min-height: 100svh;
-    display: grid;
-    place-items: center;
-    padding: 32px 24px;
+  :global(.sys.ty) {
     background:
       radial-gradient(120% 80% at 50% 110%, rgba(207, 176, 132, 0.12), transparent 60%),
       var(--bg);
-    color: var(--ink);
-  }
-  .ty-frame {
-    position: absolute;
-    inset: clamp(14px, 3vw, 32px);
-    border: 1px solid var(--line);
-    pointer-events: none;
-  }
-  .ty-content {
-    display: grid;
-    justify-items: center;
-    gap: 18px;
-    text-align: center;
-    animation: ty-in 1.4s var(--ease-out) both;
-  }
-  .ty-rule {
-    width: 64px;
-    height: 1px;
-    background: var(--ink-2);
   }
   .ty-title {
     margin: 0;
     font-family: var(--f-display);
     font-weight: var(--w-display);
-    font-size: calc(clamp(48px, 9vw, 96px) * var(--display-scale));
+    /* follows the height too, so short landscape phones keep the whole message on one screen */
+    font-size: calc(clamp(48px, min(9vw, 14svh), 96px) * var(--display-scale));
     line-height: 1;
   }
   .ty-lead {
@@ -81,13 +53,22 @@ import { GTAG } from "../../config";
     color: var(--ink-2);
     font-size: clamp(16px, 1.9vw, 19px);
   }
-  .ty :global(.ty-wa) {
-    border-color: var(--line);
+  /* the shared gap is 8px here (SystemScreen), so pull up less to keep the lead and this line apart */
+  @media (max-height: 500px) {
+    .ty-sub {
+      margin: -4px 0 0;
+    }
   }
-  @keyframes ty-in {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
+  /* an outline button like every other WhatsApp button (>= 3:1 border), not the faint frame colour */
+  :global(.ty) :global(.ty-wa) {
+    max-width: 100%;
+    padding-inline: 16px; /* fixed, so the one-line label fits 360px phones in every spacing */
+    border-color: var(--field-line);
+  }
+  @media (hover: hover) {
+    :global(.ty) :global(.ty-wa:hover) {
+      border-color: var(--ink);
+      background: color-mix(in srgb, var(--ink) 6%, transparent);
     }
   }
 </style>

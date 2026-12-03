@@ -152,11 +152,16 @@ const ICON = {
   desktop: '<rect x="3" y="4" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 20h6" stroke="currentColor" stroke-width="1.6"/>',
   eye: '<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   chevron: '<path d="m15 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  // The full WhatsApp glyph (bubble and handset), the same path as the site's WhatsApp buttons.
+  wa: '<path fill="currentColor" d="M19.05 4.91A9.82 9.82 0 0 0 12.04 2C6.6 2 2.17 6.43 2.17 11.87c0 1.74.46 3.45 1.32 4.95L2.09 22l5.3-1.39a9.86 9.86 0 0 0 4.65 1.18h.01c5.44 0 9.87-4.43 9.87-9.87 0-2.64-1.03-5.12-2.87-7.01Zm-7.01 15.2h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.15.83.84-3.07-.2-.32a8.17 8.17 0 0 1-1.26-4.36c0-4.52 3.68-8.2 8.21-8.2 2.19 0 4.25.86 5.8 2.41a8.15 8.15 0 0 1 2.4 5.8c0 4.52-3.68 8.2-8.15 8.24Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.79.97-.14.16-.29.18-.54.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.42h-.48c-.16 0-.43.06-.66.31-.23.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.12.16 1.73 2.64 4.2 3.7.59.25 1.05.4 1.4.52.59.19 1.13.16 1.55.1.47-.07 1.46-.6 1.66-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/>',
 };
+/** Quoted UI labels («התאמה אישית») never break across lines: the term to look for stays whole. */
+const keepQuotes = (t: string) => t.replace(/«[^»]*»/g, (q) => q.replace(/ /g, "\u00a0"));
 /** Brand mark: orange pixel arrow (agency). */
 function brandMark(size = 22) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  s.setAttribute("viewBox", "0 0 16 16");
+  // The glyph spans x 2-16 / y 0-14: a viewBox around that box centres it in round buttons.
+  s.setAttribute("viewBox", "1 -1 16 16");
   s.setAttribute("width", String(size));
   s.setAttribute("height", String(size));
   s.setAttribute("aria-hidden", "true");
@@ -301,12 +306,14 @@ const state = {
   active: null as string | null,
   draft: null as null | { anchor: string | null; x: number; y: number; doc_x: number; doc_y: number; px: number; py: number; text: string },
   loginFor: null as null | (() => void),
+  // Phones and tablets start with the bar collapsed to its round mark, so it never covers the first screen's
+  // buttons; an explicit expand/collapse choice is remembered and wins.
   collapsed: (() => {
+    let saved: string | null = null;
     try {
-      return localStorage.getItem(LS_COLLAPSED) === "1";
-    } catch {
-      return false;
-    }
+      saved = localStorage.getItem(LS_COLLAPSED);
+    } catch {}
+    return saved ? saved === "1" : matchMedia("(max-width: 1023px)").matches;
   })(),
 };
 const savePrefs = () => {
@@ -416,6 +423,30 @@ function closeOverlay() {
   else if (ret.key) focusKey(ret.key); // dock was re-rendered meanwhile
 }
 
+/** Tab and Shift+Tab stay inside an open modal dialog, and inside an open sheet on phones (it covers the page). */
+function containTab(e: KeyboardEvent) {
+  const box = !overlay.hidden ? overlay.firstElementChild : isMobile() && state.panel ? panelHost.firstElementChild : null;
+  if (!(box instanceof HTMLElement)) return;
+  const a = document.activeElement;
+  const inBox = a instanceof HTMLElement && box.contains(a);
+  if (!inBox && overlay.hidden) return; // phones: focus already left the sheet on purpose (a tap on the page)
+  const items = [...box.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])")].filter(
+    (el) => el.getClientRects().length > 0,
+  );
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  // The panel title (tabindex=-1) holds focus right after opening: it counts as the start.
+  const atStart = !inBox || a === first || (a as HTMLElement).tabIndex < 0;
+  if (e.shiftKey && atStart) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && (!inBox || a === last)) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
 function brandBlock(compact = false) {
   return h(
     "a",
@@ -440,6 +471,8 @@ function buildDock() {
   const open = threads().filter((c) => !c.resolved).length;
   const here = pageKey();
   dock.classList.toggle("is-collapsed", state.collapsed);
+  // Phones and the docked side column: round icon buttons, only the comment button keeps a visible label.
+  dock.classList.toggle("is-compact", isMobile() || (!!state.panel && dockMQ.matches));
   const mark = h(
     "button",
     {
@@ -459,6 +492,7 @@ function buildDock() {
           if (state.commenting) setCommenting(false);
         }
         render();
+        if (!state.collapsed && hintPending) firstVisitHint();
       },
     },
     brandMark(20),
@@ -493,6 +527,7 @@ function buildDock() {
         type: "button",
         class: "rv-dock-btn" + (state.panel === "design" || state.panel === "send" ? " is-on" : ""),
         "aria-pressed": String(state.panel === "design" || state.panel === "send"),
+        title: "עיצוב",
         "data-key": "dock:design",
         onclick: () => togglePanel(state.panel === "send" ? "send" : "design"),
       },
@@ -510,7 +545,9 @@ function buildDock() {
         onclick: () => requireLogin(() => setCommenting(!state.commenting)),
       },
       svg(ICON.pin),
-      h("span", { class: "rv-dock-label" }, state.commenting ? "בחרו מקום…" : "הערה"),
+      // Narrow phones have no room for the long state label: it stays the accessible name, "הערה" is shown.
+      state.commenting ? h("span", { class: "rv-dock-label rv-dock-label--long" }, "בחרו מקום…") : h("span", { class: "rv-dock-label" }, "הערה"),
+      state.commenting ? h("span", { class: "rv-dock-label--short", "aria-hidden": "true" }, "הערה") : null,
     ),
     h(
       "button",
@@ -518,6 +555,7 @@ function buildDock() {
         type: "button",
         class: "rv-dock-btn" + (state.panel === "comments" ? " is-on" : ""),
         "aria-pressed": String(state.panel === "comments"),
+        title: "הערות",
         "data-key": "dock:comments",
         onclick: () => requireLogin(() => togglePanel("comments")),
       },
@@ -575,7 +613,8 @@ function designPanel() {
   const cur = currentDesign();
   const def = defaults();
   const active = matchPreset(cur);
-  if (!active) state.customOpen = true;
+  // Opening the panel on a custom combination shows its options; after that the header toggles freely.
+  if (!active && panelHost.dataset.kind !== "design") state.customOpen = true;
   const section = (k: DesignKey) => {
     const o = OPTIONS[k];
     return h(
@@ -584,7 +623,7 @@ function designPanel() {
       h("legend", {}, o.title),
       h(
         "div",
-        { class: `rv-opts rv-opts--${k}` },
+        { class: `rv-opts rv-opts--${k}`, style: `--n:${o.items.length}` },
         ...o.items.map((it) =>
           h(
             "button",
@@ -600,7 +639,8 @@ function designPanel() {
             },
             it.sw ? h("span", { class: "rv-sw" }, ...it.sw.map((c) => h("i", { style: `background:${c}` }))) : null,
             it.f ? h("span", { class: "rv-font-sample", style: `font-family:${it.f}` }, "אבג") : null,
-            h("span", { class: "rv-opt-l" }, it.l + (def[k] === it.v ? " ·" : "")),
+            h("span", { class: "rv-opt-l" }, it.l),
+            def[k] === it.v ? h("span", { class: "rv-opt-def", title: "ברירת המחדל של הגרסה" }, h("span", { class: "rv-sr" }, "(ברירת מחדל)")) : null,
           ),
         ),
       ),
@@ -822,7 +862,7 @@ function sendPanel() {
             afterShare("נפתח וואטסאפ — בחרו למי לשלוח");
           },
         },
-        svg('<path fill="currentColor" d="M19.05 4.91A9.82 9.82 0 0 0 12.04 2C6.6 2 2.17 6.43 2.17 11.87c0 1.74.46 3.45 1.32 4.95L2.09 22l5.3-1.39a9.86 9.86 0 0 0 4.65 1.18c5.44 0 9.87-4.43 9.87-9.87 0-2.64-1.03-5.12-2.87-7.01Zm-7.01 15.2a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.15.83.84-3.07-.2-.32a8.17 8.17 0 0 1-1.26-4.36c0-4.52 3.68-8.2 8.21-8.2 4.52 0 8.2 3.68 8.2 8.2 0 4.52-3.68 8.25-8.16 8.25Z"/>', 18),
+        svg(ICON.wa, 18),
         "שליחה בוואטסאפ",
       ),
       h(
@@ -891,7 +931,7 @@ function sendPanel() {
 
 /* ------------------------------------------------------------------- help */
 function helpPanel() {
-  const step = (n: string, title: string, text: string) => h("li", { class: "rv-step" }, h("span", { class: "rv-step-n" }, n), h("div", {}, h("b", {}, title), h("p", {}, text)));
+  const step = (n: string, title: string, text: string) => h("li", { class: "rv-step" }, h("span", { class: "rv-step-n" }, n), h("div", {}, h("b", {}, title), h("p", {}, keepQuotes(text))));
   return h(
     "section",
     { class: "rv-panel rv-panel--help", role: "dialog", "aria-label": "איך זה עובד", "data-lenis-prevent": true },
@@ -924,6 +964,9 @@ function helpPanel() {
           "data-key": "help:start",
           onclick: () => {
             state.panel = "design";
+            // Starting from the guide means using the bar it describes: a bar collapsed by default opens
+            // (for this visit only; a remembered choice is not changed).
+            state.collapsed = false;
             render();
             focusKey("panel:design:title");
           },
@@ -951,13 +994,34 @@ function sharedBanner() {
     brandMark(16),
     h(
       "span",
-      {},
-      h("b", {}, "מוצג העיצוב שנבחר: "),
-      `${page ? `גרסה ${page.label} · ` : ""}${preset ? preset.name : "מותאם אישית"} — ${designLabel(d)}`,
+      { class: "rv-shared-text" },
+      h("span", {}, h("b", {}, "מוצג העיצוב שנבחר: "), `${page ? `גרסה ${page.label} · ` : ""}${preset ? preset.name : "מותאם אישית"}`),
+      // The option list gets its own line, so a separator never dangles at a line end.
+      h("small", { title: designLabel(d) }, designLabel(d)),
     ),
-    h("button", { type: "button", class: "rv-icon-btn", "aria-label": "סגירה", onclick: () => bar.remove() }, svg(ICON.close, 16)),
+    h("button", { type: "button", class: "rv-icon-btn", "aria-label": "סגירה", onclick: () => close() }, svg(ICON.close, 16)),
   );
+  // It never lies over the page header's logo or links (e.g. a phone's WhatsApp button): where it would, it
+  // moves just below the header band. Checked again whenever its width or place changes.
+  const place = () => {
+    const head = document.querySelector<HTMLElement>(".ha-top, .hb-top");
+    if (!head || !bar.isConnected) return;
+    bar.style.top = "";
+    const b = bar.getBoundingClientRect();
+    const covers = [...head.querySelectorAll("a, button")].some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top;
+    });
+    if (covers) bar.style.top = `${head.getBoundingClientRect().bottom + scrollY + 8}px`;
+  };
+  const close = () => {
+    removeEventListener("resize", place);
+    bar.remove();
+  };
+  bar.addEventListener("transitionend", place);
+  addEventListener("resize", place);
   root.append(bar);
+  place();
 }
 
 /* ---------------------------------------------------------- comments */
@@ -1057,7 +1121,13 @@ function threadCard(c: Comment, inPopover = false) {
     h(
       "header",
       { class: "rv-thread-head" },
-      h("span", { class: "rv-num" }, String(pinNumber(c))),
+      inPopover
+        ? h("span", { class: "rv-num" }, String(pinNumber(c)))
+        : h(
+            "button",
+            { type: "button", class: "rv-num", "aria-label": `הערה ${pinNumber(c)} — הצגה בעמוד`, "data-key": `thread:${c.id}:go`, onclick: () => focusThread(c) },
+            String(pinNumber(c)),
+          ),
       h(
         "span",
         { class: "rv-chips" },
@@ -1072,7 +1142,7 @@ function threadCard(c: Comment, inPopover = false) {
           "button",
           {
             type: "button",
-            class: "rv-icon-btn",
+            class: "rv-icon-btn" + (c.resolved ? " is-on" : ""),
             title: c.resolved ? "פתיחה מחדש" : "סימון כטופל",
             "aria-label": c.resolved ? "פתיחה מחדש" : "סימון כטופל",
             "data-key": key(`thread:${c.id}:resolve`),
@@ -1081,12 +1151,15 @@ function threadCard(c: Comment, inPopover = false) {
                 const { comment } = await api<{ comment: Comment }>(`/comments/${c.id}`, { method: "PATCH", body: JSON.stringify({ resolved: !c.resolved }) });
                 Object.assign(c, comment);
                 render();
+                // With the default filters a resolved thread leaves the page: say what happened.
+                showToast(c.resolved ? "סומן כטופל" : "נפתח מחדש");
+                if (!root.contains(document.activeElement)) focusKey(inPopover || !state.panel ? "dock:comments" : `panel:${state.panel}:title`);
               } catch {
                 showToast("העדכון נכשל");
               }
             },
           },
-          svg(ICON.check, 16),
+          svg(c.resolved ? ICON.reset : ICON.check, 16),
         ),
         mine
           ? h(
@@ -1220,14 +1293,16 @@ function commentsPanel() {
               h("button", { type: "button", class: "rv-btn", "data-key": "panel:add", onclick: () => setCommenting(true) }, svg(ICON.pin, 16), "הוספת הערה"),
             ),
     ),
-    h("footer", { class: "rv-panel-foot" }, h("p", { class: "rv-hint" }, "טיפ: מקש C להוספת הערה, Esc לביטול."), brandBlock(true)),
+    h("footer", { class: "rv-panel-foot" }, h("p", { class: "rv-hint rv-hint--keys" }, "טיפ: מקש C להוספת הערה, Esc לביטול."), brandBlock(true)),
   );
 }
 
+let bodyObserver = { disconnect() {} } as Pick<ResizeObserver, "disconnect">;
 function renderPanel() {
   keepFocus(() => {
     const same = !!state.panel && panelHost.dataset.kind === state.panel;
     const scrollTop = panelHost.querySelector<HTMLElement>(".rv-panel-body")?.scrollTop ?? 0;
+    const presetsLeft = panelHost.querySelector<HTMLElement>(".rv-presets")?.scrollLeft ?? 0;
     panelHost.replaceChildren();
     const panel =
       state.panel === "design"
@@ -1244,12 +1319,36 @@ function renderPanel() {
       panelHost.append(panel);
       const body = panel.querySelector<HTMLElement>(".rv-panel-body");
       if (same && body) body.scrollTop = scrollTop;
+      const presets = panel.querySelector<HTMLElement>(".rv-presets");
+      if (presets) {
+        if (same) presets.scrollLeft = presetsLeft; // choosing a style never jumps the carousel back to the start
+        revealChosen(presets);
+      }
+      if (body) {
+        // A fade at the bottom edge while more content waits below (review.css: .is-more).
+        const more = () => body.classList.toggle("is-more", body.scrollTop + body.clientHeight < body.scrollHeight - 2);
+        body.addEventListener("scroll", more, { passive: true });
+        bodyObserver.disconnect();
+        const ro = new ResizeObserver(more);
+        ro.observe(body);
+        bodyObserver = ro;
+      }
     }
     panelHost.dataset.kind = state.panel || "";
     syncDocked();
     root.classList.toggle("has-panel", !!state.panel);
     root.dataset.panel = state.panel || "";
   });
+}
+
+/** Phones: the preset carousel scrolls the chosen style fully into view (16px from the sheet edge). */
+function revealChosen(list: HTMLElement) {
+  const card = list.querySelector<HTMLElement>(".rv-preset.is-on");
+  if (!card || list.scrollWidth <= list.clientWidth) return;
+  const l = list.getBoundingClientRect();
+  const c = card.getBoundingClientRect();
+  const dx = c.left < l.left + 16 ? c.left - l.left - 16 : c.right > l.right - 16 ? c.right - l.right + 16 : 0;
+  if (dx) list.scrollLeft += dx;
 }
 
 /** On wide screens an open panel docks to the side and the page reflows next to it, so nothing is hidden. */
@@ -1263,7 +1362,11 @@ function syncDocked() {
     dispatchEvent(new Event("resize"));
   }, 380);
 }
-dockMQ.addEventListener?.("change", () => syncDocked());
+dockMQ.addEventListener?.("change", () => {
+  syncDocked();
+  if (dock) renderDock();
+});
+matchMedia(MOBILE_MQ).addEventListener?.("change", () => dock && renderDock());
 
 function togglePanel(p: typeof state.panel) {
   const prev = state.panel;
@@ -1313,6 +1416,11 @@ function pathBetween(ancestor: Element, el: Element) {
   return parts.length ? "> " + parts.join(" > ") : "";
 }
 const docSize = () => ({ w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight });
+/** Anchor-less points are stored across the page column (the body box), so docking the side panel never moves them. */
+function pageColumn() {
+  const b = document.body.getBoundingClientRect();
+  return b.width ? { x: b.left + scrollX, w: b.width } : { x: 0, w: docSize().w };
+}
 
 function pinPos(c: Comment): { left: number; top: number; exact: boolean } | null {
   if (c.anchor) {
@@ -1325,10 +1433,56 @@ function pinPos(c: Comment): { left: number; top: number; exact: boolean } | nul
     } catch {}
   }
   if (c.doc_x != null && c.doc_y != null) {
-    const d = docSize();
-    return { left: c.doc_x * d.w, top: c.doc_y * d.h, exact: false };
+    const col = pageColumn();
+    return { left: col.x + c.doc_x * col.w, top: c.doc_y * docSize().h, exact: false };
   }
   return null;
+}
+
+/* Pin geometry: a 30px drop whose pointed corner sits on the point. It grows to the right of the point,
+   or to the left when that would leave the viewport. Popovers centre on the drop, not on the point. */
+const PIN = 30;
+const pinFlips = (left: number) => left + PIN > scrollX + document.documentElement.clientWidth - 4;
+const pinCentre = (left: number) => (pinFlips(left) ? left - PIN / 2 : left + PIN / 2);
+
+/** The part of the viewport a popover may use: never under the dock, a side panel or a bottom sheet. */
+function freeArea() {
+  const vw = document.documentElement.clientWidth;
+  const a = { x0: 12, x1: vw - 12, y0: 12, y1: innerHeight - 12 };
+  const d = dock.getBoundingClientRect();
+  if (d.height) a.y1 = Math.min(a.y1, d.top - 10);
+  const p = panelHost.querySelector(".rv-panel")?.getBoundingClientRect();
+  if (p && p.height) {
+    if (p.width > vw * 0.6) a.y1 = Math.min(a.y1, p.top - 10); // phone sheet
+    else if (p.left > vw / 2) a.x1 = Math.min(a.x1, p.left - 12);
+    else a.x0 = Math.max(a.x0, p.right + 12);
+  }
+  return a;
+}
+/** Place a popover under its pin, or above it when there is more room there; it never leaves the free area. */
+function placePop(pop: HTMLElement, left: number, top: number) {
+  const a = freeArea();
+  const w = Math.max(200, Math.min(340, a.x1 - a.x0));
+  const x = Math.max(a.x0, Math.min(pinCentre(left) - scrollX - w / 2, a.x1 - w));
+  pop.style.width = `${w}px`;
+  pop.style.left = `${x + scrollX}px`;
+  pop.style.maxHeight = "";
+  const h = pop.offsetHeight;
+  const py = top - scrollY; // the pin's point, in viewport coordinates
+  const below = py + 12; // popover top when it opens below the pin
+  const above = py - PIN - 12; // popover bottom when it opens above the pin
+  const roomBelow = a.y1 - below;
+  const roomAbove = above - a.y0;
+  let y = below;
+  // A pin outside the viewport (deep link before its scroll) keeps the default.
+  if (py >= a.y0 && py <= a.y1 + PIN && roomBelow < h) {
+    if (roomAbove >= h) y = above - h;
+    else if (roomAbove > roomBelow) {
+      pop.style.maxHeight = `${Math.max(140, roomAbove)}px`;
+      y = above - pop.offsetHeight;
+    } else pop.style.maxHeight = `${Math.max(140, roomBelow)}px`;
+  }
+  pop.style.top = `${y + scrollY}px`;
 }
 
 function renderPins() {
@@ -1343,16 +1497,26 @@ function buildPins() {
   pinLayer.replaceChildren();
   if (!state.me) return;
   const here = pageKey();
+  const placed: { left: number; top: number }[] = [];
   for (const c of threads()) {
     if (c.page !== here) continue;
     if (c.resolved && !prefs.resolved) continue;
     const pos = pinPos(c);
     if (!pos) continue;
+    // Pins on the same spot (e.g. several design choices) fan out sideways, so each one stays tappable.
+    const clash = () => placed.some((p) => Math.abs(p.left - pos.left) < PIN && Math.abs(p.top - pos.top) < PIN);
+    for (let i = 0; i < 12 && clash(); i++) pos.left += pinFlips(pos.left + PIN + 4) ? -(PIN + 4) : PIN + 4;
+    placed.push({ left: pos.left, top: pos.top });
     const pin = h(
       "button",
       {
         type: "button",
-        class: "rv-pin" + (c.resolved ? " is-resolved" : "") + (state.active === c.id ? " is-active" : "") + (pos.exact ? "" : " is-approx"),
+        class:
+          "rv-pin" +
+          (c.resolved ? " is-resolved" : "") +
+          (state.active === c.id ? " is-active" : "") +
+          (pos.exact ? "" : " is-approx") +
+          (pinFlips(pos.left) ? " is-flip" : ""),
         style: `left:${pos.left}px;top:${pos.top}px`,
         "aria-label": `הערה ${pinNumber(c)} מאת ${c.author}`,
         "aria-expanded": String(state.active === c.id),
@@ -1372,7 +1536,6 @@ function buildPins() {
         "div",
         {
           class: "rv-pop" + (same ? " is-static" : ""),
-          style: popStyle(pos.left, pos.top),
           "data-thread": c.id,
           "data-lenis-prevent": true,
           onclick: (e: Event) => e.stopPropagation(),
@@ -1380,25 +1543,20 @@ function buildPins() {
         threadCard(c, true),
       );
       pinLayer.append(pop);
+      placePop(pop, pos.left, pos.top);
       if (same) pop.scrollTop = prevPopScroll;
     }
   }
   if (state.draft) {
     const { px, py } = state.draft;
-    pinLayer.append(h("span", { class: "rv-pin rv-pin--draft", style: `left:${px}px;top:${py}px` }, h("span", {}, "+")));
-    pinLayer.append(composer(px, py, hadComposer));
+    pinLayer.append(h("span", { class: "rv-pin rv-pin--draft" + (pinFlips(px) ? " is-flip" : ""), style: `left:${px}px;top:${py}px` }, h("span", {}, "+")));
+    const box = composer(hadComposer);
+    pinLayer.append(box);
+    placePop(box, px, py);
   }
 }
 
-function popStyle(left: number, top: number) {
-  const w = Math.min(340, innerWidth - 24);
-  let x = left - w / 2;
-  x = Math.max(scrollX + 12, Math.min(x, scrollX + innerWidth - w - 12));
-  const below = top + 24;
-  return `left:${x}px;top:${below}px;width:${w}px`;
-}
-
-function composer(px: number, py: number, rebuilt = false) {
+function composer(rebuilt = false) {
   const ta = h("textarea", { class: "rv-input", rows: 3, placeholder: "מה כדאי לשנות כאן?", "aria-label": "תוכן ההערה", maxlength: 2000, "data-key": "composer:text" }) as HTMLTextAreaElement;
   ta.value = state.draft?.text || "";
   ta.addEventListener("input", () => {
@@ -1437,8 +1595,14 @@ function composer(px: number, py: number, rebuilt = false) {
   });
   const box = h(
     "div",
-    { class: "rv-pop rv-composer" + (rebuilt ? " is-static" : ""), style: popStyle(px, py), "data-lenis-prevent": true, onclick: (e: Event) => e.stopPropagation() },
-    h("div", { class: "rv-composer-head" }, avatar(state.me || "?", state.org), h("b", {}, state.me || ""), orgBadge(state.org), h("span", { class: "rv-chip" }, designLabel(currentDesign()))),
+    { class: "rv-pop rv-composer" + (rebuilt ? " is-static" : ""), "data-lenis-prevent": true, onclick: (e: Event) => e.stopPropagation() },
+    h(
+      "div",
+      { class: "rv-composer-head" },
+      avatar(state.me || "?", state.org),
+      h("span", { class: "rv-composer-who" }, h("b", { title: state.me || "" }, state.me || ""), orgBadge(state.org)),
+      h("span", { class: "rv-chip", title: designLabel(currentDesign()) }, designLabel(currentDesign())),
+    ),
     ta,
     h(
       "div",
@@ -1468,8 +1632,9 @@ function setCommenting(on: boolean) {
   if (!on) hoverBox.style.display = "none";
   root.classList.toggle("is-commenting", on);
   html.classList.toggle("rv-commenting", on);
-  // On mobile the panel is a bottom sheet that would cover the pin/composer.
-  if (on && (state.panel === "design" || isMobile())) state.panel = null;
+  // On mobile the panel is a bottom sheet that would cover the pin/composer; the floating design panel covers
+  // the page too. A docked panel sits beside the page, so it stays (closing it would reflow the page by 412px).
+  if (on && (isMobile() || (state.panel === "design" && !dockMQ.matches))) state.panel = null;
   render();
 }
 function onPointerMove(e: PointerEvent) {
@@ -1492,6 +1657,7 @@ function onClickCapture(e: MouseEvent) {
   const el = e.target as Element;
   const r = el.getBoundingClientRect();
   const d = docSize();
+  const col = pageColumn();
   // Keyboard-activated click (Enter/Space): no real pointer position, so pin the element's centre.
   const kbd = e.detail === 0 || (e.clientX === 0 && e.clientY === 0);
   const cx = kbd ? r.left + r.width / 2 : e.clientX;
@@ -1500,7 +1666,7 @@ function onClickCapture(e: MouseEvent) {
     anchor: cssPath(el),
     x: kbd || !r.width ? 0.5 : (cx - r.left) / r.width,
     y: kbd || !r.height ? 0.5 : (cy - r.top) / r.height,
-    doc_x: (cx + scrollX) / d.w,
+    doc_x: (cx + scrollX - col.x) / col.w,
     doc_y: (cy + scrollY) / d.h,
     px: cx + scrollX,
     py: cy + scrollY,
@@ -1522,9 +1688,26 @@ function renderLogin() {
     closeOverlay();
     return;
   }
-  const name = h("input", { class: "rv-input", id: "rv-login-name", autocomplete: "name", maxlength: 40, value: auth.name || "", required: true }) as HTMLInputElement;
-  const code = h("input", { class: "rv-input rv-code", id: "rv-login-code", inputmode: "numeric", autocomplete: "one-time-code", maxlength: 6, pattern: "[0-9]{6}", placeholder: "••••••", dir: "ltr", required: true }) as HTMLInputElement;
-  const err = h("p", { class: "rv-err", role: "alert" });
+  const name = h("input", { class: "rv-input", id: "rv-login-name", autocomplete: "name", maxlength: 40, value: auth.name || "", required: true, "aria-describedby": "rv-login-err" }) as HTMLInputElement;
+  const code = h("input", { class: "rv-input rv-code", id: "rv-login-code", inputmode: "numeric", autocomplete: "one-time-code", maxlength: 6, pattern: "[0-9]{6}", placeholder: "••••••", dir: "ltr", required: true, "aria-describedby": "rv-login-err" }) as HTMLInputElement;
+  const err = h("p", { class: "rv-err", id: "rv-login-err", role: "alert" });
+  /** Show a Hebrew error and mark the field it belongs to (the browser's own bubbles are off: they are English). */
+  const fail = (field: HTMLInputElement | null, msg: string) => {
+    err.textContent = msg;
+    for (const f of [name, code]) {
+      if (f === field) f.setAttribute("aria-invalid", "true");
+      else f.removeAttribute("aria-invalid");
+    }
+    field?.focus();
+  };
+  // Editing clears a stale error.
+  for (const f of [name, code])
+    f.addEventListener("input", () => {
+      if (!err.textContent) return;
+      err.textContent = "";
+      name.removeAttribute("aria-invalid");
+      code.removeAttribute("aria-invalid");
+    });
   const btn = h("button", { type: "submit", class: "rv-btn rv-btn--block" }, "כניסה לסקירה") as HTMLButtonElement;
   const close = () => {
     state.loginFor = null;
@@ -1537,12 +1720,15 @@ function renderLogin() {
       role: "dialog",
       "aria-modal": "true",
       "aria-labelledby": "rv-login-title",
+      novalidate: true,
       onsubmit: async (e: Event) => {
         e.preventDefault();
-        err.textContent = "";
+        if (!name.value.trim()) return fail(name, "נא להזין שם");
+        if (!/^[0-9]{6}$/.test(code.value.trim())) return fail(code, "נא להזין קוד גישה בן 6 ספרות");
+        fail(null, "");
         btn.disabled = true;
         try {
-          const r = await api<{ name: string; org: string; uid: string; token: string }>("/auth", { method: "POST", body: JSON.stringify({ name: name.value, code: code.value }) });
+          const r = await api<{ name: string; org: string; uid: string; token: string }>("/auth", { method: "POST", body: JSON.stringify({ name: name.value.trim(), code: code.value.trim() }) });
           auth.save(r.name, r.token, r.org, r.uid);
           state.me = r.name;
           state.org = r.org;
@@ -1551,19 +1737,18 @@ function renderLogin() {
           state.loginFor = null;
           renderLogin();
           await loadComments();
-          showToast(`שלום ${r.name} · ${orgLabel(r.org)}`);
-          maybeOnboard(next);
+          // The greeting waits for the onboarding dialog (if any), so it never covers the dialog's button.
+          maybeOnboard(() => {
+            showToast(`שלום ${r.name} · ${orgLabel(r.org)}`);
+            next?.();
+          });
         } catch (ex) {
           const why = ex instanceof ApiError ? ex : null;
-          err.textContent =
-            why?.status === 429 || why?.message === "rate_limited"
-              ? "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות"
-              : why?.message === "name_required"
-                ? "נא להזין שם"
-                : why?.message === "bad_code" || why?.status === 401
-                  ? "קוד הגישה שגוי"
-                  : "הכניסה נכשלה. נסו שוב";
           btn.disabled = false;
+          if (why?.status === 429 || why?.message === "rate_limited") fail(null, "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות");
+          else if (why?.message === "name_required") fail(name, "נא להזין שם");
+          else if (why?.message === "bad_code" || why?.status === 401) fail(code, "קוד הגישה שגוי");
+          else fail(null, "הכניסה נכשלה. נסו שוב");
         }
       },
     },
@@ -1575,7 +1760,8 @@ function renderLogin() {
       h("span", { class: "rv-login-kicker", translate: "no" }, "Review Studio"),
     ),
     h("h2", { id: "rv-login-title" }, "חדר הסקירה"),
-    h("p", { class: "rv-muted" }, "ישראלביץ אדריכלים · עיצוב פנים", h("br"), "הזינו שם וקוד גישה בן 6 ספרות כדי להשאיר הערות ישירות על העמוד."),
+    // Two block lines instead of a <br>: each balances on its own (no lone last word).
+    h("p", { class: "rv-muted" }, h("span", {}, "ישראלביץ אדריכלים · עיצוב פנים"), h("span", {}, "הזינו שם וקוד גישה בן 6 ספרות כדי להשאיר הערות ישירות על העמוד.")),
     h("label", { for: "rv-login-name" }, "שם"),
     name,
     h("label", { for: "rv-login-code" }, "קוד גישה"),
@@ -1609,12 +1795,13 @@ function maybeOnboard(next: (() => void) | null) {
     next?.();
   };
   const step = (n: string, icon: string, title: string, text: string) =>
-    h("li", { class: "rv-step" }, h("span", { class: "rv-step-n" }, n), h("span", { class: "rv-step-ico" }, svg(icon, 18)), h("div", {}, h("b", {}, title), h("p", {}, text)));
+    h("li", { class: "rv-step" }, h("span", { class: "rv-step-n" }, n), h("span", { class: "rv-step-ico" }, svg(icon, 18)), h("div", {}, h("b", {}, title), h("p", {}, keepQuotes(text))));
   const start = h("button", { type: "button", class: "rv-btn rv-btn--block", onclick: done }, "יאללה, מתחילים");
   openOverlay(
     h(
       "div",
       { class: "rv-login rv-onboard", role: "dialog", "aria-modal": "true", "aria-labelledby": "rv-onboard-title" },
+      h("button", { type: "button", class: "rv-icon-btn rv-login-close", "aria-label": "סגירה", onclick: done }, svg(ICON.close)),
       h("div", { class: "rv-login-hero" }, brandLogo("rv-logo--hero rv-logo--sm")),
       h("h2", { id: "rv-onboard-title" }, `ברוכים הבאים, ${state.me}`),
       h("p", { class: "rv-muted" }, "כך עובדים בחדר הסקירה של Koranga:"),
@@ -1633,9 +1820,16 @@ function maybeOnboard(next: (() => void) | null) {
   start.focus({ preventScroll: true });
 }
 
+/** The hint points at the bar's comment button: with the bar collapsed it waits until the bar is opened. */
+let hintPending = false;
 function firstVisitHint() {
+  hintPending = false;
   try {
     if (localStorage.getItem(LS_HINT) || state.me) return;
+    if (state.collapsed) {
+      hintPending = true;
+      return;
+    }
     localStorage.setItem(LS_HINT, "1");
   } catch {
     return;
@@ -1647,11 +1841,18 @@ function firstVisitHint() {
     h("span", {}, h("b", {}, "Koranga Review"), " · לחצו «הערה» כדי להתחיל"),
   );
   root.append(tip);
+  // On wide screens the bubble sits beside the bar (see review.css), so it needs the bar's width.
+  tip.style.setProperty("--rv-dock-w", `${dock.offsetWidth}px`);
   setTimeout(() => tip.classList.add("is-on"), 50);
-  setTimeout(() => {
+  // It may lie over page text beside the bar: it goes after a few seconds, or as soon as the page is used.
+  const hide = () => {
+    clearTimeout(timer);
+    for (const ev of ["pointerdown", "keydown", "scroll"]) removeEventListener(ev, hide, true);
     tip.classList.remove("is-on");
     setTimeout(() => tip.remove(), 400);
-  }, 6500);
+  };
+  const timer = setTimeout(hide, 6500);
+  for (const ev of ["pointerdown", "keydown", "scroll"]) addEventListener(ev, hide, { capture: true, passive: true });
 }
 
 /* --------------------------------------------------------------- data */
@@ -1759,6 +1960,7 @@ export function mountReview() {
         return;
       }
     }
+    if (e.key === "Tab") return containTab(e);
     if (!overlay.hidden) return; // no shortcuts while a modal dialog is open
     if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === "c" || e.key === "C" || e.key === "ב")) {
       requireLogin(() => setCommenting(!state.commenting));

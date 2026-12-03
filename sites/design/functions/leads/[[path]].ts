@@ -467,5 +467,5 @@ export async function onRequest({ request, env }: Ctx): Promise<Response> {
     return htmlResponse(renderDashboard(await loadDashboard(env, user, url.searchParams), nonce, PAGE_SIZE), 200, nonce);
   }
 
-  return htmlResponse(renderMessage("לא נמצא", "הדף המבוקש לא נמצא."), 404);
+  return htmlResponse(renderMessage("לא נמצא", "הדף המבוקש לא נמצא.", { href: "/leads/", label: "חזרה לפניות" }), 404);
 }

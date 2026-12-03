@@ -191,6 +191,11 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
   .prj-panel[hidden] {
     display: none;
   }
+  /* the featured case and a lone card below it share one column grid in the wide layout */
+  .prj-panel {
+    --prj-cols: minmax(0, 1.5fr) minmax(0, 1fr);
+    --prj-gap: clamp(40px, 5cqi, 80px);
+  }
   .prj-panel:not([hidden]) {
     animation: prj-in 0.6s var(--ease-out) both;
   }
@@ -382,8 +387,8 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
 
   @container (min-width: 1000px) {
     .case {
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-      column-gap: clamp(40px, 5cqi, 80px);
+      grid-template-columns: var(--prj-cols);
+      column-gap: var(--prj-gap);
       align-items: center;
     }
     .case-track {
@@ -492,6 +497,12 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
     }
     .cards--solo .card-media :global(.card-img) {
       aspect-ratio: 4 / 3;
+    }
+  }
+  @container (min-width: 1000px) {
+    .cards--solo .card {
+      grid-template-columns: var(--prj-cols);
+      column-gap: var(--prj-gap);
     }
   }
   @container (min-width: 1200px) {

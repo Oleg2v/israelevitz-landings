@@ -72,18 +72,24 @@ function setErr(form: HTMLFormElement, field: string, msg: string) {
   if (err) err.textContent = msg;
 }
 
+const FIELDS = ["name", "phone", "consent"] as const;
+type Field = (typeof FIELDS)[number];
+const isField = (k: string): k is Field => (FIELDS as readonly string[]).includes(k);
+
+/** The error message for one field ("" when its current value is valid). */
+function fieldError(form: HTMLFormElement, field: Field): string {
+  const input = form.elements.namedItem(field) as HTMLInputElement;
+  if (field === "consent") return input.checked ? "" : MSG.consent;
+  if (field === "phone") return normalizeIlPhone(input.value) ? "" : MSG.phone;
+  return input.value.trim().length >= 2 ? "" : MSG.name;
+}
+
 function validate(form: HTMLFormElement) {
   const name = (form.elements.namedItem("name") as HTMLInputElement).value.trim();
-  const phoneRaw = (form.elements.namedItem("phone") as HTMLInputElement).value;
-  const consent = (form.elements.namedItem("consent") as HTMLInputElement).checked;
-  const phone = normalizeIlPhone(phoneRaw);
-  const errors: Record<string, string> = {
-    name: name.length >= 2 ? "" : MSG.name,
-    phone: phone ? "" : MSG.phone,
-    consent: consent ? "" : MSG.consent,
-  };
+  const phone = normalizeIlPhone((form.elements.namedItem("phone") as HTMLInputElement).value);
+  const errors = Object.fromEntries(FIELDS.map((k) => [k, fieldError(form, k)])) as Record<Field, string>;
   for (const [k, v] of Object.entries(errors)) setErr(form, k, v);
-  const first = Object.keys(errors).find((k) => errors[k]);
+  const first = FIELDS.find((k) => errors[k]);
   return { ok: !first, first, name, phone };
 }
 
@@ -119,13 +125,21 @@ export function initLeadForms() {
     const status = form.querySelector<HTMLElement>(".lf-status");
     const btn = form.querySelector<HTMLButtonElement>(".lf-submit");
 
+    // A shown error stays while the value is still invalid and clears as soon as it becomes valid
+    // (no flicker or jump while typing). After the first send attempt, leaving a field re-checks it,
+    // so an invalid value never loses its message.
     form.addEventListener("input", (e) => {
       const t = e.target as HTMLInputElement;
-      if (t.getAttribute("aria-invalid") === "true") setErr(form, t.name, "");
+      if (isField(t.name) && t.getAttribute("aria-invalid") === "true" && !fieldError(form, t.name)) setErr(form, t.name, "");
+    });
+    form.addEventListener("focusout", (e) => {
+      const t = e.target as HTMLInputElement;
+      if (form.dataset.tried && isField(t.name) && t.name !== "consent") setErr(form, t.name, fieldError(form, t.name));
     });
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      form.dataset.tried = "1";
       const v = validate(form);
       if (!v.ok) {
         (form.elements.namedItem(v.first!) as HTMLInputElement)?.focus();

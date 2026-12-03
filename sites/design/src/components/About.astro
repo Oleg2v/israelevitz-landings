@@ -24,8 +24,8 @@ import { ABOUT } from "../data/content";
               <Picture
                 src={p.photo.src}
                 alt={p.photo.alt}
-                widths={[320, 480, 720]}
-                sizes="(min-width: 1000px) 22vw, 45vw"
+                widths={[320, 480, 720, 860]}
+                sizes="(min-width: 1000px) 28vw, 57vw"
                 formats={["avif", "webp"]}
                 quality={66}
                 loading="lazy"
@@ -102,6 +102,10 @@ import { ABOUT } from "../data/content";
     background: var(--bg);
     filter: grayscale(1) contrast(1.02);
   }
+  /* the founders' names stay on one line in narrow columns (360px phones), so the role lines stay level */
+  .abt-person {
+    container-type: inline-size;
+  }
   .abt-person figcaption {
     display: grid;
     gap: 2px;
@@ -109,7 +113,7 @@ import { ABOUT } from "../data/content";
   .abt-name {
     font-family: var(--f-display);
     font-weight: var(--w-display-strong);
-    font-size: calc(19px * var(--display-scale));
+    font-size: min(calc(19px * var(--display-scale)), 11.4cqi);
     line-height: 1.25;
   }
   .abt-role {
@@ -153,6 +157,7 @@ import { ABOUT } from "../data/content";
   }
   .abt-press-more p {
     margin: 0;
+    text-wrap: pretty;
     font-size: 14.5px;
     line-height: 1.6;
     color: var(--ink-2);

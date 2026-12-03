@@ -12,12 +12,19 @@
 
 <style>
   .screen {
+    /* frame inset, never under a notch, the home indicator or the rounded screen corners (physical: safe areas are physical) */
+    --frame: clamp(14px, 3vw, 32px);
+    --frame-t: max(var(--frame), env(safe-area-inset-top));
+    --frame-r: max(var(--frame), env(safe-area-inset-right));
+    --frame-b: max(var(--frame), env(safe-area-inset-bottom));
+    --frame-l: max(var(--frame), env(safe-area-inset-left));
     position: relative;
     min-height: 100vh;
     min-height: 100svh;
     display: grid;
     place-items: center;
-    padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+    /* the content always keeps clear air inside the frame */
+    padding: calc(var(--frame-t) + 24px) calc(var(--frame-r) + 24px) calc(var(--frame-b) + 24px) calc(var(--frame-l) + 24px);
     overflow: hidden;
     background:
       radial-gradient(120% 80% at 50% 110%, rgba(185, 178, 166, 0.1), transparent 60%),
@@ -26,7 +33,7 @@
   }
   .frame {
     position: absolute;
-    inset: clamp(14px, 3vw, 32px);
+    inset: var(--frame-t) var(--frame-r) var(--frame-b) var(--frame-l);
     border: 1px solid var(--c-line);
     pointer-events: none;
   }

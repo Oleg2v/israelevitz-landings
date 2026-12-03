@@ -90,9 +90,23 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 <script>
   // Motion (GSAP + Lenis) is loaded after the page has loaded so it never competes with first paint.
-  const run = () => import("../lib/hero-a").then((m) => m.initHeroA());
+  let started = false;
+  const run = () => {
+    if (started) return;
+    started = true;
+    import("../lib/hero-a").then((m) => m.initHeroA());
+  };
   if (document.readyState === "complete") setTimeout(run, 200);
   else addEventListener("load", () => setTimeout(run, 200), { once: true });
+  // A tap on a slide dot or the pause button before the slideshow is ready is remembered and
+  // replayed by initHeroA (it also loads the slideshow at once), so an early choice is never lost.
+  const ha = document.querySelector<HTMLElement>(".ha");
+  ha?.querySelector(".ha-dots")?.addEventListener("click", (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>(".ha-dot, .ha-pause");
+    if (!b || ha.dataset.ready) return;
+    ha.dataset.pending = b.dataset.i ?? "pause";
+    run();
+  });
 </script>
 
 <style>
@@ -193,7 +207,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     }
   }
   .ha-top :global(.ha-top-wa) {
-    min-height: 40px;
+    min-height: 44px; /* touch target; same as the top pill on B */
     padding: 8px 14px;
     font-size: 14px;
     border-color: rgba(247, 243, 236, 0.45);
@@ -349,6 +363,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   @media (hover: hover) {
     .ha-card :global(.ha-wa:hover) {
       border-color: var(--ink);
+      background: color-mix(in srgb, var(--ink) 6%, transparent);
     }
   }
 
@@ -370,6 +385,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     display: none;
   }
   .ha-pause {
+    position: relative;
     display: grid;
     place-items: center;
     width: 32px;
@@ -428,6 +444,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     pointer-events: auto;
   }
   .ha-dot {
+    position: relative;
     width: 34px;
     height: 32px;
     padding: 15px 0;
@@ -435,6 +452,20 @@ const pad = (n: number) => String(n).padStart(2, "0");
     border-radius: 6px;
     background: none;
     cursor: pointer;
+  }
+  /* invisible 44px-tall hit areas around the small controls; the dots' areas meet in the 6px gaps, so a tap never lands between two */
+  .ha-dot::before,
+  .ha-pause::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+  .ha-dot::before {
+    inset-inline: -3px;
+  }
+  /* the pause circle's 1px border shrinks its padding box (the pseudo's containing block) to 30px: 30 + 2 x 7 = 44 */
+  .ha-pause::before {
+    inset: -7px;
   }
   .ha-dot:focus-visible,
   .ha-pause:focus-visible {

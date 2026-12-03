@@ -8,11 +8,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
 <section class="sec sec--alt apr" aria-labelledby="apr-title" data-review-id="approach">
   <div class="wrap apr-grid">
     <figure class="apr-media" data-reveal>
+      {/* sizes: the 3:2 photo is cover-cropped into a 4:5 box (~40vw wide) at >=1000px, so it needs ~1.9x that width */}
       <Picture
         src={APPROACH.photo.src}
         alt={APPROACH.photo.alt}
-        widths={[600, 900, 1200, 1600]}
-        sizes="(min-width: 1000px) 40vw, 100vw"
+        widths={[600, 900, 1200, 1600, 2000, 2400]}
+        sizes="(min-width: 1000px) 75vw, 100vw"
         formats={["avif", "webp"]}
         quality={62}
         loading="lazy"

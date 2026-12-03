@@ -29,11 +29,12 @@ import { CONTACT } from "../data/content";
       </p>
     </div>
     <figure class="ctf-media" data-reveal>
+      {/* sizes: at >=1000px the 3:2 photo fills a tall column (~440-600 x 730-780px), so it needs ~1.5x the column height in width */}
       <Picture
         src={CONTACT.photo.src}
         alt={CONTACT.photo.alt}
-        widths={[600, 900, 1200, 1600]}
-        sizes="(min-width: 1000px) 44vw, 100vw"
+        widths={[600, 900, 1200, 1600, 2400]}
+        sizes="(min-width: 1000px) 1200px, 100vw"
         formats={["avif", "webp"]}
         quality={62}
         loading="lazy"
@@ -87,9 +88,10 @@ import { CONTACT } from "../data/content";
     border-color: var(--field-line);
   }
   @media (hover: hover) {
+    /* the secondary action stays quieter than the primary button on hover, in every button style */
     .ctf-card :global(.ctf-wa:hover) {
-      background: var(--ink);
-      color: var(--bg);
+      border-color: var(--ink);
+      background: color-mix(in srgb, var(--ink) 6%, transparent);
     }
   }
   .ctf-addr {

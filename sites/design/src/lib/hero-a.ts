@@ -40,7 +40,10 @@ export function initHeroA() {
   };
 
   // Hydrate the remaining slides after the page has loaded, so they never compete with the LCP image.
+  let hydrated = false;
   const hydrate = () => {
+    if (hydrated) return;
+    hydrated = true;
     root.querySelectorAll<HTMLTemplateElement>("template.ha-tpl").forEach((t) => {
       const node = t.content.firstElementChild as HTMLElement;
       media.insertBefore(node, media.querySelector(".ha-scrim"));
@@ -104,12 +107,12 @@ export function initHeroA() {
     runProgress();
   }
 
-  dots.forEach((d, i) =>
-    d.addEventListener("click", () => {
-      setPaused(true); // the visitor took control: stop auto-advance
-      go(i);
-    }),
-  );
+  const choose = (i: number) => {
+    setPaused(true); // the visitor took control: stop auto-advance
+    hydrate(); // a choice made before the timed start below must still switch the slide
+    go(i);
+  };
+  dots.forEach((d, i) => d.addEventListener("click", () => choose(i)));
   pauseBtn?.addEventListener("click", () => setPaused(!userPaused));
   // Never move the stage while someone is filling the form.
   const card = root.querySelector<HTMLElement>(".ha-card");
@@ -125,8 +128,13 @@ export function initHeroA() {
 
   const start = () => {
     hydrate();
-    runProgress();
+    if (!progress) runProgress(); // an early dot choice may already have started it
   };
+  // Replay a dot or pause tap made before this module had loaded (recorded by HeroA.astro).
+  const pending = root.dataset.pending;
+  delete root.dataset.pending;
+  if (pending === "pause") setPaused(true);
+  else if (pending != null && dots[Number(pending)]) choose(Number(pending));
   setTimeout(start, 900);
 
   // Pause when the hero is off screen or the tab is hidden.

@@ -1,29 +1,23 @@
 ---
 import Landing from "../layouts/Landing.astro";
-import Logo from "../components/Logo.astro";
+import SystemScreen from "../components/SystemScreen.astro";
 ---
 <Landing title="הדף לא נמצא | ישראלביץ אדריכלים" variant="404" design={{ palette: "ivory", font: "modern" }}>
-  <main class="nf">
-    <Logo />
+  <SystemScreen class="nf">
     <h1>הדף לא נמצא</h1>
-    <a class="btn" href="/">לעמוד הראשי</a>
-  </main>
+    <a class="btn nf-btn" href="/">לעמוד הראשי</a>
+  </SystemScreen>
 </Landing>
 
 <style>
-  .nf {
-    min-height: 100svh;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 24px;
-    text-align: center;
-    padding: 24px;
-  }
   h1 {
     margin: 0;
     font-family: var(--f-display);
     font-weight: var(--w-display);
     font-size: clamp(32px, 6vw, 56px);
+    line-height: 1.1;
+  }
+  .nf-btn {
+    margin-block-start: 8px;
   }
 </style>

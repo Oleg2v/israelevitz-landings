@@ -13,7 +13,7 @@ import Screen from "../components/Screen.astro";
     margin: 0;
     font-weight: 300;
     font-size: clamp(16px, 2.2vw, 21px);
-    letter-spacing: 0.08em;
+    letter-spacing: 0; /* Hebrew: tracking breaks word shapes and pushes centred lines off-centre */
     color: var(--c-paper-dim);
   }
 </style>

@@ -48,8 +48,8 @@
 /* ---------- dock ---------- */
 #rv-root .rv-dock {
   position: fixed;
-  z-index: 2147483000;
-  inset-inline-end: 16px;
+  z-index: 2147483002; /* above the panels, so an open panel's shadow never dims the bar */
+  inset-inline-end: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
   bottom: calc(16px + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
@@ -96,8 +96,10 @@
   font-size: 13px;
   transition: background-color 0.2s, color 0.2s;
 }
-#rv-root .rv-seg-btn:hover {
-  color: var(--rv-text);
+@media (hover: hover) {
+  #rv-root .rv-seg-btn:hover {
+    color: var(--rv-text);
+  }
 }
 #rv-root .rv-seg-btn.is-on {
   background: var(--rv-text);
@@ -113,10 +115,13 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
+  white-space: nowrap;
   transition: background-color 0.2s, color 0.2s;
 }
-#rv-root .rv-dock-btn:hover {
-  background: var(--rv-ink-3);
+@media (hover: hover) {
+  #rv-root .rv-dock-btn:hover {
+    background: var(--rv-ink-3);
+  }
 }
 #rv-root .rv-dock-btn.is-on {
   background: var(--rv-text);
@@ -127,8 +132,10 @@
   color: #111;
   font-weight: 600;
 }
-#rv-root .rv-dock-btn--accent:hover {
-  background: var(--rv-brand-2);
+@media (hover: hover) {
+  #rv-root .rv-dock-btn--accent:hover {
+    background: var(--rv-brand-2);
+  }
 }
 #rv-root .rv-dock-btn--accent.is-on {
   background: var(--rv-text);
@@ -152,7 +159,7 @@
 #rv-root .rv-panel {
   position: fixed;
   z-index: 2147483001;
-  inset-inline-end: 16px;
+  inset-inline-end: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
   bottom: calc(72px + env(safe-area-inset-bottom));
   width: min(380px, calc(100vw - 32px));
   max-height: min(720px, calc(100dvh - 100px));
@@ -184,6 +191,14 @@
   padding: 18px 18px 12px;
   border-bottom: 1px solid var(--rv-line);
 }
+#rv-root .rv-panel-head > div {
+  min-width: 0;
+}
+/* the close button never shrinks; its centre sits on the title's first line and its X glyph on the 18px gutter */
+#rv-root .rv-panel-head > .rv-icon-btn {
+  margin-block-start: -4px;
+  margin-inline-end: -7px;
+}
 #rv-root .rv-panel-head h2 {
   margin: 0;
   font-size: 17px;
@@ -193,6 +208,7 @@
   margin: 4px 0 0;
   color: var(--rv-muted);
   font-size: 12.5px;
+  text-wrap: pretty;
 }
 #rv-root .rv-panel-body {
   flex: 1;
@@ -201,6 +217,11 @@
   padding: 14px 18px;
   scrollbar-width: thin;
   scrollbar-color: #444 transparent;
+}
+/* more content below the fold: the last visible row fades instead of being sliced (class set in review.ts) */
+#rv-root .rv-panel-body.is-more {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
 }
 #rv-root .rv-panel-foot {
   display: grid;
@@ -215,6 +236,8 @@
   justify-content: flex-end;
 }
 #rv-root .rv-icon-btn {
+  position: relative;
+  flex: none;
   display: grid;
   place-items: center;
   width: 32px;
@@ -224,9 +247,11 @@
   background: transparent;
   color: var(--rv-muted);
 }
-#rv-root .rv-icon-btn:hover {
-  background: var(--rv-ink-3);
-  color: var(--rv-text);
+@media (hover: hover) {
+  #rv-root .rv-icon-btn:hover {
+    background: var(--rv-ink-3);
+    color: var(--rv-text);
+  }
 }
 #rv-root .rv-btn {
   display: inline-flex;
@@ -242,8 +267,10 @@
   font-weight: 600;
   transition: background-color 0.2s;
 }
-#rv-root .rv-btn:hover {
-  background: var(--rv-brand-2);
+@media (hover: hover) {
+  #rv-root .rv-btn:hover {
+    background: var(--rv-brand-2);
+  }
 }
 #rv-root .rv-btn[disabled] {
   opacity: 0.6;
@@ -252,8 +279,10 @@
   background: var(--rv-ink-3);
   color: var(--rv-text);
 }
-#rv-root .rv-btn--ghost:hover {
-  background: #2e2e2e;
+@media (hover: hover) {
+  #rv-root .rv-btn--ghost:hover {
+    background: #2e2e2e;
+  }
 }
 #rv-root .rv-btn--sm {
   height: 32px;
@@ -316,15 +345,24 @@
   font-size: 12px;
   letter-spacing: 0.04em;
 }
+/* one column per option (--n is set in review.ts), so every group fills its row and the edges line up */
 #rv-root .rv-opts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
   gap: 6px;
 }
+/* five fonts: three over two, both rows full width */
 #rv-root .rv-opts--font {
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#rv-root .rv-opts--font > :nth-child(-n + 3) {
+  grid-column: span 2;
+}
+#rv-root .rv-opts--font > :nth-child(n + 4) {
+  grid-column: span 3;
 }
 #rv-root .rv-opt {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 6px;
@@ -335,12 +373,35 @@
   font-size: 12.5px;
   transition: border-color 0.2s, background-color 0.2s;
 }
-#rv-root .rv-opt:hover {
-  border-color: rgba(255, 255, 255, 0.3);
+@media (hover: hover) {
+  #rv-root .rv-opt:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+  }
 }
 #rv-root .rv-opt.is-on {
   border-color: var(--rv-brand);
   background: rgba(251, 133, 0, 0.12);
+}
+/* the version's default value: a corner dot, so the label itself stays centred */
+#rv-root .rv-opt-def {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-end: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rv-muted);
+}
+#rv-root .rv-opt.is-on .rv-opt-def {
+  background: var(--rv-brand);
+}
+#rv-root .rv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 #rv-root .rv-sw {
   display: flex;
@@ -384,6 +445,12 @@
   color: var(--rv-muted);
   font-size: 12.5px;
 }
+@media (hover: hover) {
+  #rv-root .rv-filter:not(.is-on):hover {
+    color: var(--rv-text);
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
 #rv-root .rv-filter.is-on {
   background: var(--rv-text);
   color: var(--rv-ink);
@@ -408,12 +475,30 @@
   border: 0;
   padding: 0;
 }
-#rv-root .rv-thread:hover,
 #rv-root .rv-thread.is-active {
   border-color: rgba(251, 133, 0, 0.6);
 }
-#rv-root .rv-thread.is-resolved {
+@media (hover: hover) {
+  #rv-root .rv-thread:hover {
+    border-color: rgba(251, 133, 0, 0.6);
+  }
+}
+#rv-root .rv-thread:focus-within {
+  border-color: rgba(251, 133, 0, 0.6);
+}
+/* resolved: the content fades, the reply row and the actions stay at full strength (they still work) */
+#rv-root .rv-thread.is-resolved :is(.rv-num, .rv-msg, .rv-design-tag, .rv-chip:not(.rv-chip--ok)) {
   opacity: 0.62;
+}
+/* the number opens the thread on the page (a button in the comments list) */
+#rv-root button.rv-num {
+  border: 0;
+  padding: 0;
+}
+@media (hover: hover) {
+  #rv-root button.rv-num:hover {
+    background: var(--rv-brand-2);
+  }
 }
 #rv-root .rv-thread-head {
   display: flex;
@@ -457,6 +542,11 @@
   display: flex;
   gap: 2px;
 }
+/* resolved: the action (re-open) shows the "done" state */
+#rv-root .rv-thread-actions .rv-icon-btn.is-on {
+  color: var(--rv-ok);
+  background: rgba(60, 207, 142, 0.12);
+}
 #rv-root .rv-msg {
   display: grid;
   grid-template-columns: 28px 1fr;
@@ -464,6 +554,7 @@
 }
 #rv-root .rv-ava {
   display: grid;
+  flex: none;
   place-items: center;
   width: 28px;
   height: 28px;
@@ -514,9 +605,11 @@
   color: var(--rv-muted);
   font-size: 11.5px;
 }
-#rv-root .rv-design-tag:hover {
-  color: var(--rv-text);
-  border-color: var(--rv-brand);
+@media (hover: hover) {
+  #rv-root .rv-design-tag:hover {
+    color: var(--rv-text);
+    border-color: var(--rv-brand);
+  }
 }
 #rv-root .rv-reply {
   display: flex;
@@ -537,13 +630,24 @@
   appearance: none;
   resize: vertical;
 }
+/* no drag grip squeezed into the rounded corner: the rows attribute sets the size, long text scrolls */
+#rv-root textarea.rv-input {
+  resize: none;
+}
 #rv-root .rv-input:focus {
   outline: none;
   border-color: var(--rv-brand);
 }
+/* one line of text and the send button share one height, so their tops and bottoms line up */
 #rv-root .rv-reply-input {
-  min-height: 34px;
+  min-height: 40px;
+  padding-block: 8px;
+  line-height: 22px;
   resize: none;
+}
+#rv-root .rv-reply .rv-btn {
+  flex: none;
+  height: 40px;
 }
 #rv-root .rv-empty {
   display: grid;
@@ -584,9 +688,19 @@
   transform-origin: 0 100%;
   transition: transform 0.2s;
 }
-#rv-root .rv-pin:hover,
+/* near the viewport's right edge the drop grows to the left of its point (pins use physical document coordinates) */
+#rv-root .rv-pin.is-flip {
+  margin-left: -30px;
+  border-radius: 50% 50% 4px 50%;
+  transform-origin: 100% 100%;
+}
 #rv-root .rv-pin.is-active {
   transform: scale(1.15);
+}
+@media (hover: hover) {
+  #rv-root .rv-pin:hover {
+    transform: scale(1.15);
+  }
 }
 #rv-root .rv-pin.is-active {
   box-shadow: 0 0 0 4px rgba(251, 133, 0, 0.45), 0 6px 18px rgba(0, 0, 0, 0.35);
@@ -597,17 +711,25 @@
 #rv-root .rv-pin.is-approx {
   border-style: dashed;
 }
+/* the new point reads on light and dark pages alike; the brand halo stays when motion is reduced */
 #rv-root .rv-pin--draft {
-  background: #fff;
+  background: var(--rv-ink);
+  color: #fff;
+  border-color: var(--rv-brand);
+  box-shadow: 0 0 0 3px rgba(251, 133, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.35);
   animation: rv-pulse 1.2s infinite;
 }
 @keyframes rv-pulse {
   50% {
-    box-shadow: 0 0 0 8px rgba(251, 133, 0, 0.35);
+    box-shadow: 0 0 0 8px rgba(251, 133, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.35);
   }
 }
 #rv-root .rv-pop {
   position: absolute;
+  /* Physical document coordinates like the pins. placePop() sets the real ones; until then the box must not
+     sit at its RTL static position (left of the page), which widens a phone's layout viewport. */
+  left: 0;
+  top: 0;
   z-index: 2;
   padding: 14px;
   background: var(--rv-ink);
@@ -620,16 +742,39 @@
 }
 #rv-root .rv-composer {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* long names or labels never widen the popover */
   gap: 10px;
 }
+/* avatar | name + organisation, with the design label on its own line under the name */
 #rv-root .rv-composer-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 6px;
+}
+#rv-root .rv-composer-who {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+}
+#rv-root .rv-composer-who b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+#rv-root .rv-composer-who .rv-org {
+  flex: none;
 }
 #rv-root .rv-composer-head .rv-chip {
-  margin-inline-start: auto;
-  max-width: 55%;
+  grid-column: 2;
+  justify-self: start;
+  display: block; /* a block box, so text-overflow can add the ellipsis */
+  max-width: 100%;
+  line-height: 22px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -658,7 +803,7 @@ html.rv-commenting #rv-root .rv-pop * {
 #rv-root .rv-overlay {
   position: fixed;
   inset: 0;
-  z-index: 2147483002;
+  z-index: 2147483004;
   display: grid;
   place-items: center;
   padding: 16px;
@@ -682,6 +827,7 @@ html.rv-commenting #rv-root .rv-pop * {
 }
 #rv-root .rv-login-close {
   position: absolute;
+  z-index: 2; /* above the positioned hero block below it, so the whole button takes the click */
   top: 12px;
   inset-inline-end: 12px;
 }
@@ -702,24 +848,50 @@ html.rv-commenting #rv-root .rv-pop * {
 #rv-root .rv-muted {
   margin: 0 0 8px;
   text-align: center;
+  text-wrap: balance;
   color: var(--rv-muted);
   font-size: 13px;
+}
+#rv-root .rv-muted > span {
+  display: block;
 }
 #rv-root .rv-login label {
   margin-top: 6px;
   color: var(--rv-muted);
   font-size: 12.5px;
 }
+/* both login fields share one height */
+#rv-root .rv-login .rv-input {
+  height: 46px;
+  padding-block: 0;
+}
+/* letter-spacing also follows the last digit: the same space on the start side keeps the digits centred */
 #rv-root .rv-code {
   letter-spacing: 0.4em;
+  padding-inline-start: calc(12px + 0.4em);
   text-align: center;
   font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+#rv-root .rv-input[aria-invalid="true"] {
+  border-color: #ff8a7a;
 }
 #rv-root .rv-err {
-  min-height: 18px;
   margin: 0;
   color: #ff8a7a;
   font-size: 13px;
+}
+/* no reserved blank line above the button while there is no error */
+#rv-root .rv-err:empty {
+  display: none;
+}
+/* browser autofill keeps the dialog's black field instead of its own tint */
+#rv-root .rv-input:-webkit-autofill,
+#rv-root .rv-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--rv-text);
+  caret-color: var(--rv-text);
+  -webkit-box-shadow: 0 0 0 1000px #000 inset;
+  transition: background-color 9999s;
 }
 #rv-root .rv-login-foot {
   margin: 10px 0 0;
@@ -732,18 +904,23 @@ html.rv-commenting #rv-root .rv-pop * {
 /* ---------- toast ---------- */
 #rv-root .rv-toast {
   position: fixed;
-  z-index: 2147483003;
+  z-index: 2147483005;
   left: 50%;
   bottom: calc(80px + env(safe-area-inset-bottom));
   transform: translate(-50%, 20px);
   width: max-content;
-  max-width: calc(100vw - 32px);
+  max-width: min(440px, calc(100vw - 32px));
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: 20px; /* a pill on one line, a rounded card on two */
   text-align: center;
+  text-wrap: balance;
   background: var(--rv-text);
   color: var(--rv-ink);
   font-weight: 500;
+  /* hairline and shadow: the light toast keeps its edge on light page palettes */
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.1),
+    0 14px 34px -10px rgba(0, 0, 0, 0.5);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s, transform 0.25s;
@@ -756,18 +933,9 @@ html.rv-commenting #rv-root .rv-pop * {
 /* ---------- mobile ---------- */
 @media (max-width: 640px) {
   #rv-root .rv-dock {
-    inset-inline: 10px;
+    inset-inline: max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
     bottom: calc(10px + env(safe-area-inset-bottom));
     justify-content: space-between;
-  }
-  #rv-root .rv-dock-label {
-    display: none;
-  }
-  #rv-root .rv-dock-btn--accent .rv-dock-label {
-    display: inline;
-  }
-  #rv-root .rv-dock-btn {
-    padding: 0 11px;
   }
   #rv-root .rv-panel {
     inset-inline: 0;
@@ -775,7 +943,19 @@ html.rv-commenting #rv-root .rv-pop * {
     width: auto;
     max-height: 82dvh;
     border-radius: 22px 22px 0 0;
-    padding-bottom: env(safe-area-inset-bottom);
+  }
+  /* the home-indicator inset belongs to the footer, so its colour runs to the bottom edge */
+  #rv-root .rv-panel-foot {
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+  /* the brand sits on one row: the sheets keep their content in view */
+  #rv-root .rv-panel-foot > a.rv-brand {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+  #rv-root .rv-panel-foot .rv-logo--foot {
+    width: 92px;
   }
   #rv-root.has-panel .rv-dock {
     display: none;
@@ -799,8 +979,10 @@ html.rv-commenting #rv-root .rv-pop * {
   border-radius: 12px;
   transition: background-color 0.2s;
 }
-#rv-root a.rv-brand:hover {
-  background: rgba(251, 133, 0, 0.08);
+@media (hover: hover) {
+  #rv-root a.rv-brand:hover {
+    background: rgba(251, 133, 0, 0.08);
+  }
 }
 #rv-root .rv-brand-icon {
   width: 40px;
@@ -859,17 +1041,22 @@ html.rv-commenting #rv-root .rv-pop * {
   flex-wrap: wrap;
   gap: 6px;
 }
+/* rounded focus box with a little air around the glyphs; the negative margin keeps the layout unchanged */
 #rv-root .rv-link {
-  padding: 0;
+  padding: 2px 6px;
+  margin: -2px -6px;
   border: 0;
+  border-radius: 6px;
   background: none;
   color: var(--rv-muted);
   font-size: 12px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-#rv-root .rv-link:hover {
-  color: var(--rv-text);
+@media (hover: hover) {
+  #rv-root .rv-link:hover {
+    color: var(--rv-text);
+  }
 }
 
 /* dock mark glow */
@@ -880,7 +1067,7 @@ html.rv-commenting #rv-root .rv-pop * {
 #rv-root .rv-dock-mark::after {
   content: "";
   position: absolute;
-  inset: -3px;
+  inset: 0; /* starts on the mark's edge (it still pulses outwards), clear of the bar's border */
   border-radius: 50%;
   border: 1px solid rgba(251, 133, 0, 0.5);
   animation: rv-ring 2.8s ease-out infinite;
@@ -950,6 +1137,7 @@ html.rv-commenting #rv-root .rv-pop * {
 }
 #rv-root .rv-login-kicker {
   padding: 4px 10px;
+  padding-inline-start: calc(10px + 0.22em); /* balances the trailing letter-spacing */
   border: 1px solid rgba(251, 133, 0, 0.45);
   border-radius: 999px;
   color: var(--rv-brand-2);
@@ -963,8 +1151,10 @@ html.rv-commenting #rv-root .rv-pop * {
   color: #7a7a7a;
   text-decoration: none;
 }
-#rv-root a.rv-login-foot:hover {
-  color: var(--rv-brand-2);
+@media (hover: hover) {
+  #rv-root a.rv-login-foot:hover {
+    color: var(--rv-brand-2);
+  }
 }
 #rv-root .rv-btn--block {
   background: linear-gradient(180deg, #ff9a1f, var(--rv-brand));
@@ -987,7 +1177,10 @@ html.rv-commenting #rv-root .rv-pop * {
   border-radius: 14px;
   background: var(--rv-ink-2);
 }
+/* tabular digits and a fixed column: 01-04 all start their text at the same edge */
 #rv-root .rv-step-n {
+  min-width: 2.4ch;
+  font-variant-numeric: tabular-nums;
   color: var(--rv-brand);
   font-size: 11px;
   font-weight: 700;
@@ -1014,13 +1207,14 @@ html.rv-commenting #rv-root .rv-pop * {
   color: var(--rv-muted);
   font-size: 12.5px;
   line-height: 1.5;
+  text-wrap: pretty;
 }
 
 /* first-visit hint */
 #rv-root .rv-hint-bubble {
   position: fixed;
   z-index: 2147483000;
-  inset-inline-end: 16px;
+  inset-inline-end: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
   bottom: calc(74px + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
@@ -1034,6 +1228,7 @@ html.rv-commenting #rv-root .rv-pop * {
   opacity: 0;
   transform: translateY(8px);
   transition: opacity 0.35s, transform 0.35s;
+  pointer-events: none; /* a passing tip: taps reach the page under it (and dismiss it) */
 }
 #rv-root .rv-hint-bubble.is-on {
   opacity: 1;
@@ -1045,8 +1240,16 @@ html.rv-commenting #rv-root .rv-pop * {
 }
 @media (max-width: 640px) {
   #rv-root .rv-hint-bubble {
-    inset-inline: 10px;
+    inset-inline: max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
     bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+}
+/* wide screens: beside the bar instead of above it, so the hero's slideshow controls above the bar stay clear */
+@media (min-width: 1024px) {
+  #rv-root .rv-hint-bubble {
+    inset-inline-end: calc(max(16px, env(safe-area-inset-left), env(safe-area-inset-right)) + var(--rv-dock-w, 455px) + 10px);
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    min-height: 50px;
   }
 }
 
@@ -1058,8 +1261,10 @@ html.rv-commenting #rv-root .rv-pop * {
   cursor: pointer;
   transition: transform 0.2s;
 }
-#rv-root button.rv-dock-mark:hover {
-  transform: scale(1.06);
+@media (hover: hover) {
+  #rv-root button.rv-dock-mark:hover {
+    transform: scale(1.06);
+  }
 }
 #rv-root .rv-dock.is-collapsed {
   padding: 5px;
@@ -1067,8 +1272,7 @@ html.rv-commenting #rv-root .rv-pop * {
 }
 @media (max-width: 640px) {
   #rv-root .rv-dock.is-collapsed {
-    inset-inline: auto 10px;
-    inset-inline-start: auto;
+    inset-inline: auto max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
   }
 }
 #rv-root .rv-badge--mark {
@@ -1108,6 +1312,14 @@ html.rv-commenting #rv-root .rv-pop * {
   gap: 6px;
   direction: ltr;
 }
+/* in the grid footers the link is only as wide as the logo (end = left in RTL), so its hover/focus box fits it */
+#rv-root .rv-panel-foot > a.rv-brand {
+  justify-self: end;
+  width: max-content;
+}
+#rv-root a.rv-brand:focus-visible {
+  outline-offset: 0;
+}
 #rv-root .rv-brand-kicker {
   color: var(--rv-brand);
   font-size: 10px;
@@ -1129,20 +1341,26 @@ html.rv-commenting #rv-root .rv-pop * {
 #rv-root .rv-preset {
   position: relative;
   display: grid;
+  align-content: start; /* in a row of taller cards the text stays under the mock; the spare room goes below */
   gap: 4px;
-  padding: 8px 8px 10px;
+  padding: 8px 8px 12px;
   border: 1px solid var(--rv-line);
   border-radius: 14px;
   background: var(--rv-ink-2);
   text-align: start;
   transition: border-color 0.2s, transform 0.2s;
 }
-#rv-root .rv-preset:hover {
-  border-color: rgba(255, 255, 255, 0.3);
+@media (hover: hover) {
+  #rv-root .rv-preset:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+  }
 }
 #rv-root .rv-preset.is-on {
   border-color: var(--rv-brand);
   box-shadow: 0 0 0 1px var(--rv-brand);
+}
+#rv-root :is(.rv-preset-name, .rv-preset-hint) {
+  padding-inline: 4px;
 }
 #rv-root .rv-preset-name {
   margin-top: 4px;
@@ -1154,10 +1372,11 @@ html.rv-commenting #rv-root .rv-pop * {
   font-size: 11.5px;
   line-height: 1.35;
 }
+/* 8px inside the mock's corner (the mock starts 9px into the card) */
 #rv-root .rv-preset-check {
   position: absolute;
-  top: 12px;
-  inset-inline-end: 12px;
+  top: 16px;
+  inset-inline-end: 16px;
   display: grid;
   place-items: center;
   width: 22px;
@@ -1173,7 +1392,10 @@ html.rv-commenting #rv-root .rv-pop * {
   border-radius: 9px;
   aspect-ratio: 16 / 10;
   align-content: space-between;
-  overflow: hidden;
+  /* clip, not hidden: not a scroll container, so a narrow mock grows taller to fit its content instead of cutting
+     it; min-width:0 stops that taller minimum from also widening the card through the ratio */
+  overflow: clip;
+  min-width: 0;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 #rv-root .rv-mock-title {
@@ -1214,6 +1436,12 @@ html.rv-commenting #rv-root .rv-pop * {
   background: transparent;
   text-align: start;
 }
+@media (hover: hover) {
+  #rv-root .rv-custom-toggle:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+    background: var(--rv-ink-2);
+  }
+}
 #rv-root .rv-custom-toggle > span {
   display: grid;
   gap: 2px;
@@ -1241,11 +1469,15 @@ html.rv-commenting #rv-root .rv-pop * {
   justify-content: space-between;
   align-items: flex-end;
 }
+/* equal buttons while they fit on one line; a label that does not fit moves its button to a row of its own */
 #rv-root .rv-row--equal {
+  flex-wrap: wrap;
   justify-content: stretch;
 }
 #rv-root .rv-row--equal > * {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: max-content;
+  white-space: nowrap;
 }
 #rv-root .rv-btn--wa {
   gap: 9px;
@@ -1254,8 +1486,10 @@ html.rv-commenting #rv-root .rv-pop * {
   text-decoration: none;
   box-shadow: 0 10px 30px -12px rgba(34, 181, 88, 0.7);
 }
-#rv-root .rv-btn--wa:hover {
-  background: #2fd16b;
+@media (hover: hover) {
+  #rv-root .rv-btn--wa:hover {
+    background: #2fd16b;
+  }
 }
 #rv-root .rv-choice {
   display: grid;
@@ -1322,26 +1556,51 @@ html.rv-commenting #rv-root .rv-pop * {
   font-weight: 700;
   line-height: 1;
 }
+/* Shared-design notice: at the top of the document (it scrolls away with the page), centred in the page column,
+   as wide as its text needs. */
 #rv-root .rv-shared {
-  position: fixed;
+  position: absolute;
   z-index: 2147483000;
   top: calc(12px + env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 12px;
+  width: fit-content;
+  max-width: min(600px, calc(100% - 24px));
+  margin-inline: auto;
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: calc(100vw - 24px);
-  padding: 8px 8px 8px 14px;
+  padding-block: 8px;
+  padding-inline: 14px 6px;
   border-radius: 14px;
   background: var(--rv-ink);
   border: 1px solid rgba(251, 133, 0, 0.5);
   box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
   font-size: 13px;
   animation: rv-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: inset-inline-end 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.rv-docked #rv-root .rv-shared {
+  inset-inline-end: 424px; /* the docked panel's column plus the usual 12px */
+}
+#rv-root .rv-shared-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+#rv-root .rv-shared-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--rv-muted);
+  font-size: 12px;
 }
 #rv-root .rv-shared b {
   font-weight: 600;
+}
+#rv-root .rv-shared .rv-icon-btn {
+  flex: none;
 }
 
 /* phones: the design sheet stays compact so the page remains visible while choosing */
@@ -1355,13 +1614,15 @@ html.rv-commenting #rv-root .rv-pop * {
   #rv-root .rv-panel--design .rv-panel-head {
     padding: 14px 16px 8px;
   }
+  /* the scroller bleeds to the sheet edges; scroll-padding keeps a snapped card (border and focus ring) 16px in */
   #rv-root .rv-presets {
     display: flex;
     gap: 8px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
     margin: 0 -16px;
-    padding: 2px 16px 6px;
+    padding: 6px 16px 8px;
     scrollbar-width: none;
   }
   #rv-root .rv-presets::-webkit-scrollbar {
@@ -1375,13 +1636,26 @@ html.rv-commenting #rv-root .rv-pop * {
     padding: 10px 16px;
   }
   #rv-root .rv-panel--design .rv-panel-foot {
-    padding: 10px 16px 12px;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
   }
   #rv-root .rv-panel--design .rv-brand {
     display: none;
   }
   #rv-root .rv-choice {
     grid-template-columns: 110px 1fr;
+  }
+  /* short phones: tighter footers, so the sheets keep more room for their content */
+  @media (max-height: 760px) {
+    #rv-root .rv-panel-foot {
+      gap: 10px;
+      padding-top: 10px;
+    }
+    #rv-root .rv-panel--help .rv-panel-body {
+      padding-block: 12px;
+    }
+    #rv-root .rv-panel--help .rv-steps {
+      gap: 8px;
+    }
   }
 }
 
@@ -1408,25 +1682,163 @@ html body {
     transform: translate(-50%, 0);
   }
 }
+/* wider screens: with a panel open (floating or docked, always on the left), toasts centre in the free page area */
+@media (min-width: 641px) {
+  #rv-root.has-panel .rv-toast {
+    left: calc(50% + 206px);
+    max-width: min(440px, calc(100vw - 444px));
+  }
+}
+/* phones and tablets: once the floating WhatsApp button is showing, toasts and the hint stack above it */
+@media (max-width: 1023px) {
+  html:has(.fwa-wrap.is-on) #rv-root:not(.has-panel) .rv-toast {
+    bottom: calc(142px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 640px) {
+  html:has(.fwa-wrap.is-on) #rv-root .rv-hint-bubble {
+    bottom: calc(134px + env(safe-area-inset-bottom));
+  }
+}
 
 /* ---------- the review bar never hides the page ---------- */
-/* round controls keep their shape however tight the bar gets */
-#rv-root .rv-dock-mark,
-#rv-root .rv-dock-btn--icon,
-#rv-root .rv-sep,
-#rv-root .rv-seg {
+/* nothing in the bar shrinks: it is laid out to fit instead (see the compact bar below) */
+#rv-root .rv-dock > * {
   flex: none;
 }
-@media (max-width: 380px) {
-  #rv-root .rv-dock {
-    gap: 2px;
-    padding-inline: 5px;
+/* Compact bar (phones, and next to a docked panel): round 36px icon buttons whose labels stay as accessible
+   names, a corner count, tighter spacing. Only the comment button shows its label. */
+#rv-root .rv-dock.is-compact {
+  gap: 2px;
+  padding-inline: 5px;
+}
+#rv-root .rv-dock.is-compact .rv-sep {
+  margin: 0 2px;
+}
+#rv-root .rv-dock.is-compact .rv-dock-btn {
+  gap: 5px;
+  padding: 0 10px;
+}
+#rv-root .rv-dock.is-compact .rv-dock-btn:not(.rv-dock-btn--accent) {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+#rv-root .rv-dock.is-compact .rv-dock-btn:not(.rv-dock-btn--accent) .rv-dock-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#rv-root .rv-dock.is-compact .rv-dock-btn .rv-badge {
+  position: absolute;
+  top: -4px;
+  inset-inline-end: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 10.5px;
+  box-shadow: 0 0 0 2px var(--rv-ink);
+}
+#rv-root .rv-dock-label--short {
+  display: none;
+}
+/* narrow phones: no room for the long comment-mode label ("בחרו מקום…" stays the button's accessible name) */
+@media (max-width: 400px) {
+  #rv-root .rv-dock.is-compact .rv-dock-label--long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
-  #rv-root .rv-dock-btn {
-    padding: 0 9px;
+  #rv-root .rv-dock.is-compact .rv-dock-label--short {
+    display: inline;
   }
-  #rv-root .rv-sep {
-    margin: 0 2px;
+}
+/* focus rings sit inside the controls, so they never touch a neighbour or the bar's edge */
+#rv-root .rv-dock :focus-visible {
+  outline-offset: -2px;
+}
+/* the orange button: a dark ring set in from its edge, so an orange rim stays outside it against the dark bar */
+#rv-root .rv-dock-btn--accent:not(.is-on):focus-visible {
+  outline-color: var(--rv-ink);
+  outline-offset: -5px;
+}
+/* touch screens: 44px hit areas around the bar's controls and the pins; what you see keeps its size */
+@media (pointer: coarse) {
+  #rv-root .rv-seg-btn {
+    position: relative;
+  }
+  #rv-root .rv-dock-btn::before,
+  #rv-root .rv-dock-mark::before,
+  #rv-root .rv-seg-btn::before,
+  #rv-root .rv-pin::before {
+    content: "";
+    position: absolute;
+    inset: -4px -1px;
+  }
+  #rv-root .rv-seg-btn::before {
+    inset-block: -7px;
+  }
+  /* The bar's buttons reach into the spacing around them, so no tap between two of them is lost. Painted under
+     every visible control (z-index -1, still inside the bar), a neighbour's edge always wins over a reach. */
+  #rv-root .rv-dock > .rv-dock-btn::before,
+  #rv-root .rv-dock > .rv-dock-mark::before {
+    z-index: -1;
+    inset-inline: -5px;
+  }
+  /* A/B: the outer sides take the segment's own padding */
+  #rv-root .rv-seg-btn:first-child::before {
+    inset-inline-start: -4px;
+  }
+  #rv-root .rv-seg-btn:last-child::before {
+    inset-inline-end: -4px;
+  }
+  #rv-root .rv-pin::before {
+    inset: -7px;
+  }
+  /* panels and dialogs: close and thread actions, filters, text links */
+  #rv-root .rv-icon-btn::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+  #rv-root .rv-thread-actions {
+    gap: 8px;
+  }
+  #rv-root .rv-thread-actions .rv-icon-btn::before {
+    inset: -6px -4px;
+  }
+  #rv-root .rv-filter {
+    position: relative;
+  }
+  #rv-root .rv-filter::before {
+    content: "";
+    position: absolute;
+    inset: -8px -3px;
+  }
+  #rv-root .rv-link {
+    position: relative;
+  }
+  #rv-root .rv-link::before {
+    content: "";
+    position: absolute;
+    inset: -12px -4px;
+  }
+  #rv-root .rv-reply-input {
+    min-height: 44px;
+    padding-block: 10px;
+  }
+  #rv-root .rv-reply .rv-btn {
+    height: 44px;
+  }
+  /* no keyboard on a touch phone: the shortcut tip only takes room */
+  #rv-root .rv-hint--keys {
+    display: none;
   }
 }
 /* the end of the page can always be scrolled clear of the bar */
@@ -1441,13 +1853,13 @@ html:has(#rv-root) .foot::after {
     min-height: max(calc(100svh - 76px), 640px);
   }
 }
-/* docked side panel: the bar stays inside its reserved column (icons only, like on phones) */
-html.rv-docked #rv-root .rv-dock-label {
-  display: none;
-}
-html.rv-docked #rv-root .rv-dock-btn--accent .rv-dock-label {
-  display: inline;
-}
+/* docked side panel: the (compact) bar spans the panel's column exactly, and the panel runs the column's full
+   height, so switching panels never moves its top edge */
 html.rv-docked #rv-root .rv-dock {
-  max-width: 380px;
+  width: 380px;
+  justify-content: space-between;
+}
+html.rv-docked #rv-root .rv-panel {
+  top: calc(16px + env(safe-area-inset-top));
+  max-height: none;
 }

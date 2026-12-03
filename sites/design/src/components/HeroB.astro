@@ -273,6 +273,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   @media (hover: hover) {
     .hb-alt :global(.hb-wa:hover) {
       border-color: var(--ink);
+      background: color-mix(in srgb, var(--ink) 6%, transparent);
     }
   }
 
@@ -384,11 +385,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
     place-items: center;
     width: 44px;
     height: 44px;
+    padding: 0; /* chevron centring never depends on the UA button padding */
     border: 0;
     border-radius: var(--btn-radius);
     background: color-mix(in srgb, var(--surface) 88%, transparent);
     color: var(--ink);
     cursor: pointer;
+    -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     transition: transform 0.3s var(--ease-out);
   }
@@ -448,8 +451,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
       display: grid;
       gap: 8px;
     }
+    /* stacked under the submit: the same height as it (the shared .wa-btn box) */
     .hb-alt :global(.hb-wa) {
       width: 100%;
+      min-height: 52px;
+      padding: calc(15px * var(--space, 1)) calc(22px * var(--space, 1));
       justify-content: center;
     }
     .hb-form {

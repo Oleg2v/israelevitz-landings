@@ -9,7 +9,7 @@ import { REVIEW } from "../config";
 import logoSvg from "../review/koranga-logo.svg?raw";
 const variants = [
   { href: "/a/", key: "A", title: "כיוון A — קולנועי", text: "תמונה על כל המסך, טיפוגרפיה סריפית, טופס בכרטיס זכוכית ומעבר אוטומטי בין פרויקטים.", img: shots.houseView },
-  { href: "/b/", key: "B", title: "כיוון B — אדריכלי", text: "רשת קווים בהירה, כותרת דקה, לשוניות פנטהאוזים / בתים פרטיים וטופס בשורה אחת.", img: shots.phLiving },
+  { href: "/b/", key: "B", title: "כיוון B — אדריכלי", text: "רשת קווים בהירה, כותרת דקה, לשוניות פנטהאוזים\u00a0/ בתים פרטיים וטופס בשורה אחת.", img: shots.phLiving },
 ];
 ---
 <Landing title="סקירת מסך ראשון | ישראלביץ אדריכלים" variant="hub" design={{ palette: "ivory", font: "modern" }}>
@@ -21,7 +21,7 @@ const variants = [
       {
         variants.map((v) => (
           <a class="hub-card" href={v.href + "?review"}>
-            <Picture src={v.img.src} alt="" widths={[480, 800, 1200]} sizes="(min-width: 900px) 45vw, 100vw" formats={["avif", "webp"]} quality={60} />
+            <Picture src={v.img.src} alt="" widths={[480, 800, 1200, 1600]} sizes="(min-width: 1248px) 530px, (min-width: 900px) calc(50vw - 72px), calc(100vw - 32px)" formats={["avif", "webp"]} quality={60} />
             <span class="hub-key">{v.key}</span>
             <span class="hub-card-title">{v.title}</span>
             <span class="hub-card-text">{v.text}</span>
@@ -44,7 +44,12 @@ const variants = [
   .hub {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 28px var(--gutter) 120px;
+    padding: 28px var(--gutter) 120px; /* phones: the full-width review bar never covers the pill */
+  }
+  @media (min-width: 900px) {
+    .hub {
+      padding-bottom: 48px; /* the bar sits bottom-left here, clear of the pill: no empty scroll */
+    }
   }
   .hub-top {
     display: flex;
@@ -57,12 +62,14 @@ const variants = [
     font-weight: var(--w-display);
     font-size: clamp(32px, 5vw, 56px);
     line-height: 1.05;
+    text-wrap: balance;
   }
   .hub-lead {
     margin: 0 0 36px;
     max-width: 40em;
     color: var(--ink-2);
     line-height: 1.6;
+    text-wrap: pretty;
   }
   .hub-grid {
     display: grid;
@@ -78,6 +85,11 @@ const variants = [
     display: grid;
     gap: 8px;
     text-decoration: none;
+  }
+  /* the hover zoom stays inside the image slot */
+  .hub-card :global(picture) {
+    display: block;
+    overflow: hidden;
   }
   .hub-card :global(img) {
     width: 100%;
@@ -109,20 +121,26 @@ const variants = [
   .hub-card-text {
     color: var(--ink-2);
     line-height: 1.55;
+    text-wrap: pretty;
   }
   .hub-brand {
     display: inline-flex;
     align-items: center;
     gap: 10px;
     margin-top: 56px;
-    padding: 10px 16px;
+    /* dir=ltr: the larger inline-end padding keeps the logo's raised mark clear of the rounded end */
+    padding: 12px 26px 12px 20px;
     border-radius: 999px;
     background: #0b0b0b;
+    /* a hairline edge so the capsule still reads on the night palette */
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent);
     color: #f5f5f5;
     font-size: 13px;
     text-decoration: none;
   }
   .hub-brand-kicker {
+    /* centred on the wordmark's x-height band rather than on the whole logo box (which includes the raised mark and tagline) */
+    margin-block-start: 7px;
     color: #fb8500;
     font-size: 11px;
     letter-spacing: 0.14em;

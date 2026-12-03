@@ -62,6 +62,9 @@ const creditLogo = agencyLogo.replaceAll('fill="#ffffff"', 'fill="currentColor"'
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    /* air for the focus ring at the sides too; the negative margin keeps the text on the column edge */
+    padding-inline: 8px;
+    margin-inline: -8px;
     font-size: 14.5px;
     text-underline-offset: 4px;
     text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);

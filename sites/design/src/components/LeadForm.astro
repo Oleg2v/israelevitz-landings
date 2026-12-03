@@ -215,6 +215,7 @@ const fid = (s: string) => `${id}-${s}`;
     color: var(--ink-2);
   }
   .lf-consent input {
+    position: relative;
     appearance: none;
     -webkit-appearance: none;
     display: grid;
@@ -227,6 +228,13 @@ const fid = (s: string) => `${id}-${s}`;
     background: transparent;
     cursor: pointer;
     transition: background-color 0.2s, border-color 0.2s;
+  }
+  /* invisible 44px hit area around the 20px box (its 1.5px border leaves a 17px padding box: 17 + 2 x 13.5 = 44);
+     it stays inside the form's row gap above (>= 12px in every spacing) and only overlaps the label's own start */
+  .lf-consent input::before {
+    content: "";
+    position: absolute;
+    inset: -13.5px;
   }
   .lf-consent input::after {
     content: "";
@@ -260,6 +268,9 @@ const fid = (s: string) => `${id}-${s}`;
   .lf-consent a:focus-visible {
     outline-offset: 1px;
     border-radius: 2px;
+  }
+  .lf-consent label {
+    text-wrap: pretty;
   }
   .lf-consent .lf-err {
     grid-column: 2;

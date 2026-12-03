@@ -19,6 +19,7 @@ interface Props {
   design?: DesignDefaults;
   preload?: { href: string; type?: string; as?: string; crossorigin?: boolean; imagesrcset?: string; imagesizes?: string }[];
   themeColor?: string;
+  skipTo?: string; // the lead form's id on pages that have one; no skip link elsewhere
 }
 const {
   title,
@@ -27,6 +28,7 @@ const {
   design = {},
   preload = [],
   themeColor = "#f3efe8",
+  skipTo,
 } = Astro.props;
 const d = { palette: "ivory", font: "classic", space: "regular", card: "sharp", btn: "solid", ...design };
 ---
@@ -86,7 +88,7 @@ const d = { palette: "ivory", font: "classic", space: "regular", card: "sharp", 
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#lead">דלג לטופס יצירת קשר</a>
+    {skipTo && <a class="skip-link" href={skipTo}>דלג לטופס יצירת קשר</a>}
     <slot />
     {REVIEW && <ReviewLayer />}
   </body>

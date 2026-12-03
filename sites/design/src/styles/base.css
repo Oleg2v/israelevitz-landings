@@ -13,6 +13,8 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  /* no grey iOS tap box (it ignores rounded corners); buttons give their own :active feedback */
+  -webkit-tap-highlight-color: transparent;
 }
 html.lenis,
 html.lenis body {
@@ -27,6 +29,7 @@ html.lenis body {
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100svh; /* short pages (thank-you, 404) never scroll by the iOS toolbar height */
   background: var(--bg);
   transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out);
 }
@@ -77,7 +80,7 @@ textarea {
   text-decoration: none;
 }
 .skip-link:focus {
-  top: 12px;
+  top: calc(12px + env(safe-area-inset-top));
 }
 
 /* <picture> is often display:contents inside grids; its <source> children must never become grid items */
@@ -109,13 +112,17 @@ picture > source {
     color 0.35s var(--ease-out),
     border-color 0.35s var(--ease-out);
 }
+/* hover tints the button towards its text colour: solid gets lighter, outline gets a faint ink wash, pill a lighter accent */
 @media (hover: hover) {
   .btn:hover {
+    --_hover-fill: color-mix(in srgb, var(--btn-bg) 88%, var(--btn-ink));
     transform: translateY(-1px);
+    background: var(--_hover-fill);
   }
-}
-.btn:active {
-  transform: translateY(0);
+  /* solid and pill draw their border in the fill colour, so it follows the tint (no rim in the resting colour); outline keeps its ink border */
+  :root:not([data-btn="outline"]) .btn:hover {
+    border-color: var(--_hover-fill);
+  }
 }
 .btn[disabled] {
   opacity: 0.6;
@@ -147,8 +154,10 @@ picture > source {
   text-decoration: none;
   font-weight: 500;
   font-size: 16px;
+  letter-spacing: 0.02em; /* same type settings as .btn: the two are always paired */
   transition:
     background-color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out),
     color 0.35s var(--ease-out),
     transform 0.35s var(--ease-out);
 }
@@ -161,6 +170,11 @@ picture > source {
   .wa-btn:hover {
     transform: translateY(-1px);
   }
+}
+/* press feedback on touch too (after the hover lift, so it wins while pressed) */
+.btn:active,
+.wa-btn:active {
+  transform: translateY(1px);
 }
 
 @media (prefers-reduced-motion: reduce) {
