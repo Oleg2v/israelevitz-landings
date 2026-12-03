@@ -79,6 +79,11 @@ textarea {
   top: 12px;
 }
 
+/* <picture> is often display:contents inside grids; its <source> children must never become grid items */
+picture > source {
+  display: none;
+}
+
 /* ---------- shared UI ---------- */
 .btn {
   --_pad-y: calc(15px * var(--space, 1));

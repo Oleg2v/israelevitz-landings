@@ -37,16 +37,20 @@ const { text, button = "לתיאום שיחת ייעוץ", reviewId } = Astro.pr
     letter-spacing: var(--ls-display);
     text-wrap: balance;
   }
+  /* phones: both buttons full width, one under the other; wider: side by side, equal width and height */
   .cta-actions {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     gap: 12px;
   }
-  .cta-btn {
-    flex: 1 1 auto;
+  .cta-btn,
+  .cta-actions :global(.cta-wa) {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    white-space: nowrap;
   }
   .cta-actions :global(.cta-wa) {
-    flex: 0 0 auto;
+    padding: calc(15px * var(--space, 1)) calc(28px * var(--space, 1));
     border-color: var(--field-line);
   }
   .cta-actions :global(.cta-wa:hover) {
@@ -59,8 +63,9 @@ const { text, button = "לתיאום שיחת ייעוץ", reviewId } = Astro.pr
       align-items: center;
       column-gap: 48px;
     }
-    .cta-btn {
-      flex: 0 0 auto;
+    .cta-actions {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
     }
   }
 </style>

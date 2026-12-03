@@ -43,8 +43,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
     padding-block: calc(24px * var(--space));
     border-top: 1px solid var(--line);
   }
-  .prc-step:last-child {
-    border-bottom: 1px solid var(--line);
+  /* the call-to-action's top rule closes the last step: no second line with a gap above it */
+  .prc-steps + :global(.cta) {
+    margin-block-start: 0;
   }
   .prc-n {
     grid-row: span 2;
@@ -77,13 +78,14 @@ const pad = (n: number) => String(n).padStart(2, "0");
       grid-template-columns: repeat(4, minmax(0, 1fr));
       column-gap: clamp(24px, 3cqi, 48px);
     }
-    .prc-step,
-    .prc-step:last-child {
+    .prc-step {
       grid-template-columns: minmax(0, 1fr);
       align-content: start;
       row-gap: 14px;
       padding-block: calc(28px * var(--space)) 0;
-      border-bottom: 0;
+    }
+    .prc-steps + :global(.cta) {
+      margin-block-start: calc(clamp(48px, 6cqi, 88px) * var(--space));
     }
     .prc-n {
       grid-row: auto;

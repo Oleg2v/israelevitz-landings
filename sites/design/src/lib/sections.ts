@@ -108,7 +108,11 @@ export function initFloatingWhatsApp() {
   const wrap = document.querySelector<HTMLElement>("[data-fwa]");
   if (!wrap || !("IntersectionObserver" in window)) return;
   const hero = document.querySelector(".ha, .hb");
-  const blockers = [hero, document.getElementById("contact"), document.querySelector(".foot")].filter(Boolean) as Element[];
+  // Hidden wherever a WhatsApp button is already on screen: the hero, the call-to-action rows,
+  // the contact block and the footer.
+  const blockers = [hero, ...document.querySelectorAll(".cta"), document.getElementById("contact"), document.querySelector(".foot")].filter(
+    Boolean,
+  ) as Element[];
   const visible = new Set<Element>();
   const io = new IntersectionObserver(
     (entries) => {
