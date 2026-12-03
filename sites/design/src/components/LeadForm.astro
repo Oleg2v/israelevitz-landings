@@ -161,15 +161,13 @@ const fid = (s: string) => `${id}-${s}`;
     outline-offset: 1px;
   }
   .lf-field input[aria-invalid="true"] {
-    border-color: #b3261e;
+    border-color: var(--danger);
+    box-shadow: 0 0 0 1px var(--danger);
   }
   .lf-err {
     min-height: 0;
     font-size: 13px;
-    color: #a1281f;
-  }
-  [data-palette="night"] .lf-err {
-    color: #ff9b8f;
+    color: var(--danger);
   }
   .lf-err:empty {
     display: none;
@@ -192,10 +190,38 @@ const fid = (s: string) => `${id}-${s}`;
     color: var(--ink-2);
   }
   .lf-consent input {
+    appearance: none;
+    -webkit-appearance: none;
+    display: grid;
+    place-items: center;
     width: 20px;
     height: 20px;
     margin: 1px 0 0;
-    accent-color: var(--ink);
+    border: 1.5px solid var(--field-line);
+    border-radius: min(var(--field-radius), 5px);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  .lf-consent input::after {
+    content: "";
+    width: 10px;
+    height: 5px;
+    margin-top: -3px;
+    border-left: 2px solid var(--bg); /* physical: a check mark must not mirror in RTL */
+    border-bottom: 2px solid var(--bg);
+    transform: rotate(-45deg) scale(0);
+    transition: transform 0.2s var(--ease-out);
+  }
+  .lf-consent input:checked {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .lf-consent input:checked::after {
+    transform: rotate(-45deg) scale(1);
+  }
+  .lf-consent input[aria-invalid="true"] {
+    border-color: var(--danger);
   }
   .lf-consent a {
     color: var(--ink);
@@ -206,6 +232,13 @@ const fid = (s: string) => `${id}-${s}`;
   }
   .lf-submit {
     width: 100%;
+    padding-inline: 16px;
+    white-space: nowrap;
+  }
+  @media (max-width: 380px) {
+    .lf-submit {
+      font-size: 15px;
+    }
   }
   .lf-status {
     margin: 0;

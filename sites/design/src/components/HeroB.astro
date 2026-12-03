@@ -18,7 +18,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 ---
 <section class="hb" data-review-id="hero-b" aria-labelledby="hb-title">
   <div class="hb-lines" aria-hidden="true">
-    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
   </div>
 
   <header class="hb-top">
@@ -115,7 +115,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     position: absolute;
     inset: 0 var(--gutter);
     z-index: -1;
-    display: flex;
+    display: none;
     justify-content: space-between;
     pointer-events: none;
   }
@@ -183,6 +183,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
   }
   .hb-form {
     grid-area: form;
+    width: 100%;
+    max-width: 640px;
   }
   .hb-sub {
     grid-area: sub;
@@ -190,7 +192,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .hb-eyebrow {
     margin: 0;
     font-size: 13px;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.05em;
     color: var(--ink-2);
     animation: hb-fade 0.9s 0.2s var(--ease-out) both;
   }
@@ -209,8 +211,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .hb-title .m {
     display: block;
     overflow: hidden;
-    padding-bottom: 0.08em;
-    margin-bottom: -0.08em;
+    padding: 0.14em 0 0.1em;
+    margin: -0.14em 0 -0.1em;
   }
   .hb-title .m > span {
     display: block;
@@ -245,7 +247,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     -webkit-backdrop-filter: var(--card-blur);
     animation: hb-fade 1s 0.4s var(--ease-out) both;
   }
-  [data-card="sharp"] .hb-form {
+  :global([data-card="sharp"]) .hb-form {
     padding: 0;
     background: none;
     border: 0;
@@ -374,7 +376,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     backdrop-filter: blur(8px);
     transition: transform 0.3s var(--ease-out);
   }
-  [data-btn="pill"] .hb-arrow {
+  :global([data-btn="pill"]) .hb-arrow {
     border-radius: 50%;
   }
   .hb-arrow:hover {
@@ -461,12 +463,15 @@ const pad = (n: number) => String(n).padStart(2, "0");
       margin-top: var(--s3);
     }
     .hb-title {
-      font-size: calc(clamp(54px, 5.6cqi, 96px) * var(--display-scale));
+      font-size: calc(clamp(46px, min(5.6cqi, 9.6svh), 96px) * var(--display-scale));
     }
     .hb-frame {
       aspect-ratio: 5 / 4;
       max-height: calc(100svh - 260px);
       width: 100%;
+    }
+    .hb-lines {
+      display: flex;
     }
     .hb-trust {
       grid-template-columns: repeat(3, 1fr);

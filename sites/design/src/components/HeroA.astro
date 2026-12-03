@@ -53,7 +53,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
         <span class="m"><span>לפנטהאוזים</span></span>
         <span class="m"><span>ובתים פרטיים</span></span>
       </h1>
-      <p class="ha-sub">סביבת מגורים מדויקת, אישית ועל־זמנית.<br class="ha-br" /> אדריכלות ועיצוב פנים תחת קורת גג אחת.</p>
+      <p class="ha-sub">סביבת מגורים מדויקת, אישית ועל־זמנית.<br class="ha-br" /> אדריכלות ועיצוב&nbsp;פנים תחת קורת&nbsp;גג&nbsp;אחת.</p>
     </div>
 
     <div class="ha-card" data-review-id="hero-a-card">
@@ -218,7 +218,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     gap: 12px;
     margin: 0;
     font-size: 13px;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.06em;
     color: var(--on-image-2);
     animation: ha-fade 0.9s 0.25s var(--ease-out) both;
   }
@@ -241,8 +241,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .ha-title .m {
     display: block;
     overflow: hidden;
-    padding-bottom: 0.08em;
-    margin-bottom: -0.08em;
+    /* room for tall ascenders/marks (e.g. lamed) and descenders inside the reveal mask */
+    padding: 0.14em 0 0.1em;
+    margin: -0.14em 0 -0.1em;
   }
   .ha-title .m > span {
     display: block;
@@ -274,8 +275,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
     padding: 0;
     list-style: none;
     font-size: 13px;
+    font-weight: 400;
     letter-spacing: 0.02em;
-    color: var(--on-image-2);
+    color: var(--on-image);
     animation: ha-fade 0.9s 0.45s var(--ease-out) both;
   }
   .ha-trust li {
@@ -294,6 +296,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
   /* ---------- card ---------- */
   .ha-card {
     grid-area: card;
+    width: 100%;
+    max-width: 560px;
     display: grid;
     gap: var(--s4);
     padding: calc(20px * var(--space)) calc(18px * var(--space));
@@ -306,8 +310,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
     color: var(--ink);
     animation: ha-fade 1s 0.5s var(--ease-out) both;
   }
-  [data-card="sharp"] .ha-card,
-  [data-card="soft"] .ha-card {
+  :global([data-card="sharp"]) .ha-card,
+  :global([data-card="soft"]) .ha-card {
     background: var(--bg);
   }
   .ha-or {
@@ -462,7 +466,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     }
     .ha-grid {
       align-self: center;
-      grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
+      grid-template-columns: minmax(0, 1fr) minmax(360px, clamp(400px, 30cqi, 470px));
       grid-template-areas: "copy card" "trust card";
       row-gap: var(--s5);
       align-items: end;
@@ -471,7 +475,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
       padding: var(--s6) var(--gutter) var(--s8);
     }
     .ha-title {
-      font-size: calc(clamp(56px, 6.4cqi, 104px) * var(--display-scale));
+      /* follows width and height, so short laptop screens keep the form and controls in view */
+      font-size: calc(clamp(48px, min(6.4cqi, 11.5svh), 104px) * var(--display-scale));
     }
     .ha-br {
       display: inline;

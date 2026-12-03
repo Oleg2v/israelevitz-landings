@@ -14,7 +14,7 @@
   --bg-2: #e8e2d8;
   --surface: #fbf9f5;
   --ink: #1d1b18;
-  --ink-2: #5a554d;
+  --ink-2: #524d46;
   --line: rgba(29, 27, 24, 0.16);
   /* form field borders need >= 3:1 against the field and the page (WCAG 1.4.11) */
   --field-line: color-mix(in srgb, var(--ink) 55%, transparent);
@@ -24,6 +24,7 @@
   --on-image-2: rgba(247, 243, 236, 0.78);
   --scrim: rgba(14, 12, 10, 0.55);
   --focus: #1d1b18;
+  --danger: #a1281f;
 
   /* ---- type: classic (default) ---- */
   --f-display: "Frank Ruhl Libre Variable", "Frank Ruhl Libre", Georgia, serif;
@@ -72,7 +73,7 @@
   --bg-2: #d9d6d0;
   --surface: #f2f1ee;
   --ink: #1f2122;
-  --ink-2: #53585a;
+  --ink-2: #4a4f51;
   --line: rgba(31, 33, 34, 0.16);
   --accent: #46524d;
   --accent-ink: #ffffff;
@@ -88,13 +89,14 @@
   --accent: #cfb084;
   --accent-ink: #15130f;
   --focus: #efe9df;
+  --danger: #ff9b8f;
 }
 [data-palette="sand"] {
   --bg: #efe6d8;
   --bg-2: #e4d8c5;
   --surface: #f8f3ea;
   --ink: #2a2620;
-  --ink-2: #5d5548;
+  --ink-2: #534b3f;
   --line: rgba(42, 38, 32, 0.17);
   --accent: #5f5d3f;
   --accent-ink: #ffffff;
@@ -160,7 +162,8 @@
 [data-card="glass"] {
   --radius: 22px;
   --field-radius: 12px;
-  --card-bg: color-mix(in srgb, var(--surface) 72%, transparent);
+  /* frosted, but opaque enough that labels keep >= 4.5:1 over any photo */
+  --card-bg: color-mix(in srgb, var(--surface) 90%, transparent);
   --card-border: 1px solid color-mix(in srgb, var(--surface) 60%, transparent);
   --card-blur: blur(18px) saturate(1.2);
   --card-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.45);
