@@ -96,7 +96,12 @@ main.wrap>*,.duo>*{min-width:0}
 .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
 .field{display:grid;gap:4px;min-width:0}
 .field label{font-size:13px;color:var(--muted)}
-.field select,.field input{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--field);border-radius:10px;background:#fff;font:inherit;color:inherit}
+.field select,.field input{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--field);border-radius:10px;background-color:#fff;font:inherit;font-size:16px;line-height:1.4;color:inherit;-webkit-appearance:none;appearance:none}
+.field select{padding-inline-end:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%231b2230' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:16px 16px;background-position:left 14px center;cursor:pointer}
+.field select::-ms-expand{display:none}
+.field input[type=date]{text-align:right}
+.field input[type=date]::-webkit-date-and-time-value{text-align:right;margin:0}
+.field input[type=date]::-webkit-calendar-picker-indicator{margin-inline-start:8px;opacity:.7;cursor:pointer}
 .filter-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .filter-actions .exports{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:959px){.filters .field:nth-of-type(5){grid-column:1/-1}}
@@ -121,7 +126,7 @@ table.data .num{text-align:end;font-variant-numeric:tabular-nums;width:1%;white-
 .st-new{background:var(--new-bg);color:var(--new-ink);border-color:var(--new-line)}
 .st-talked{background:var(--talked-bg);color:var(--talked-ink);border-color:var(--talked-line)}
 .st-closed{background:var(--closed-bg);color:var(--closed-ink);border-color:var(--closed-line)}
-.note{display:block;width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--field);border-radius:10px;font:inherit;font-size:14px;line-height:1.4;resize:vertical;background:#fff;color:inherit;transition:border-color .2s,box-shadow .2s}
+.note{display:block;width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--field);border-radius:10px;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;line-height:1.4;resize:vertical;background:#fff;color:inherit;transition:border-color .2s,box-shadow .2s}
 .note.saving{border-color:#9aa3b2}
 .note.saved{border-color:var(--closed-ink);box-shadow:0 0 0 3px var(--closed-bg)}
 .note.err{border-color:#b3261e;box-shadow:0 0 0 3px #fde4e2}

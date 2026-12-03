@@ -20,7 +20,43 @@ const picks = [
   ["veil-house/10.jpg", "veil-house-evening.jpg"],
   ["page-private-house-interiors/14.jpg", "private-house-living-view.jpg"],
   ["page-private-house-interiors/16.jpg", "private-house-living-glass.jpg"],
+  // project sections
+  ["jerusalem-penthouse/06.jpg", "penthouse-jerusalem-library.jpg"],
+  ["jerusalem-penthouse/09.jpg", "penthouse-jerusalem-roof.jpg"],
+  ["jerusalem-penthouse/14.jpg", "penthouse-jerusalem-dining.jpg"],
+  ["jerusalem-penthouse/08.jpg", "penthouse-jerusalem-bedroom.jpg"],
+  ["w-apartment-tel-aviv/03.jpg", "w-apartment-kitchen.jpg"],
+  ["w-apartment-tel-aviv/09.jpg", "w-apartment-living.jpg"],
+  ["veil-house/08.jpg", "veil-house-kitchen.jpg"],
+  ["obsidian-house/26.jpg", "obsidian-house-living.jpg"],
+  ["obsidian-house/23.jpg", "obsidian-house-kitchen.jpg"],
+  ["aura-house/13.jpg", "aura-house-living.jpg"],
+  ["aura-house/14.jpg", "aura-house-kitchen.jpg"],
+  ["luma-house/17.jpg", "luma-house-kitchen.jpg"],
+  ["luma-house/34.jpg", "luma-house-living.jpg"],
+  ["mythera-house/20.jpg", "mythera-house-bedroom.jpg"],
+  ["jerusalem-penthouse/11.jpg", "penthouse-jerusalem-stone-stair.jpg"],
+  ["jerusalem-penthouse/10.jpg", "penthouse-jerusalem-roof-kitchen.jpg"],
+  ["veil-house/07.jpg", "veil-house-spiral.jpg"],
+  ["veil-house/12.jpg", "veil-house-bedroom.jpg"],
 ];
+
+// Founders' portraits (About page of the studio site), unified to black and white.
+const studioOut = new URL("../sites/design/src/assets/studio/", import.meta.url).pathname;
+mkdirSync(studioOut, { recursive: true });
+const portraits = [
+  ["studio-founders/01.jpg", "founder-dan.jpg"],
+  ["studio-founders/02.jpg", "founder-hila.jpg"],
+];
+for (const [src, name] of portraits) {
+  const info = await sharp(join(raw, src))
+    .rotate()
+    .grayscale()
+    .resize({ width: 1200, withoutEnlargement: true })
+    .jpeg({ quality: 88, mozjpeg: true })
+    .toFile(join(studioOut, name));
+  console.log(name, `${info.width}x${info.height}`, Math.round(info.size / 1024) + "KB");
+}
 
 for (const [src, name] of picks) {
   const info = await sharp(join(raw, src))

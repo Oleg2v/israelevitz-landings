@@ -1,0 +1,81 @@
+---
+interface Props {
+  id: string; // id of the heading (sections point aria-labelledby at it)
+  num?: string;
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  stack?: boolean; // always one column (used inside narrow columns)
+}
+const { id, num, eyebrow, title, lead, stack = false } = Astro.props;
+---
+<header class:list={["sh", { "sh--stack": stack, "sh--lead": !!lead }]} data-reveal>
+  <p class="sh-eyebrow">
+    {num && <span class="sh-num">{num}</span>}
+    <span class="sh-rule" aria-hidden="true"></span>
+    <span>{eyebrow}</span>
+  </p>
+  <h2 class="sh-title" id={id}>{title}</h2>
+  {lead && <p class="sh-lead">{lead}</p>}
+</header>
+
+<style>
+  .sh {
+    display: grid;
+    gap: calc(18px * var(--space));
+    margin-block-end: calc(clamp(36px, 5cqi, 72px) * var(--space));
+  }
+  .sh-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--ink-2);
+  }
+  .sh-num {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .sh-rule {
+    width: 40px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+  .sh-title {
+    margin: 0;
+    max-width: 18ch;
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: calc(clamp(34px, 4.8cqi, 70px) * var(--display-scale));
+    line-height: calc(var(--lh-display) + 0.06);
+    letter-spacing: var(--ls-display);
+    text-wrap: balance;
+  }
+  .sh-lead {
+    margin: 0;
+    max-width: 44ch;
+    font-size: clamp(16px, 1.3cqi + 11px, 19px);
+    line-height: 1.65;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  @container (min-width: 900px) {
+    .sh--lead:not(.sh--stack) {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: 64px;
+      align-items: end;
+    }
+    .sh--lead:not(.sh--stack) .sh-eyebrow {
+      grid-column: 1 / -1;
+    }
+    .sh--lead:not(.sh--stack) .sh-lead {
+      padding-block-end: 0.5em;
+    }
+  }
+  .sh--stack .sh-title {
+    font-size: calc(clamp(32px, 3.6cqi, 56px) * var(--display-scale));
+  }
+</style>

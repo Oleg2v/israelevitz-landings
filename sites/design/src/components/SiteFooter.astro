@@ -1,0 +1,79 @@
+---
+import Logo from "./Logo.astro";
+import { LEGAL, STUDIO } from "../config";
+import { CONTACT } from "../data/content";
+const year = new Date().getFullYear();
+---
+<footer class="foot" data-review-id="footer">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <Logo class="foot-logo" />
+      <p class="foot-line">{STUDIO.nameHe} · דן והילה ישראלביץ</p>
+      <p class="foot-line">{CONTACT.address}</p>
+    </div>
+    <nav class="foot-nav" aria-label="מידע משפטי">
+      <a href={LEGAL.accessibility} target="_blank" rel="noopener">הצהרת נגישות</a>
+      <a href={LEGAL.privacy} target="_blank" rel="noopener">מדיניות פרטיות</a>
+    </nav>
+    <p class="foot-copy">© {year} {STUDIO.nameHe}. כל הזכויות שמורות.</p>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    container-type: inline-size;
+    padding-block: calc(48px * var(--space)) calc(40px * var(--space));
+    background: var(--bg-2);
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+  }
+  .foot-grid {
+    display: grid;
+    gap: 24px;
+  }
+  .foot-brand {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+  }
+  .foot-brand :global(.foot-logo) {
+    margin-block-end: 12px;
+  }
+  .foot-line {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .foot-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+  }
+  .foot-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14.5px;
+    text-underline-offset: 4px;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
+  .foot-nav a:hover {
+    text-decoration-color: currentColor;
+  }
+  .foot-copy {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  @container (min-width: 900px) {
+    .foot-grid {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+    .foot-copy {
+      grid-column: 1 / -1;
+      padding-block-start: 20px;
+      border-top: 1px solid var(--line);
+    }
+  }
+</style>

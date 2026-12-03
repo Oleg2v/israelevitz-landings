@@ -158,3 +158,24 @@ textarea {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- page sections (below the hero) ---------- */
+.sec {
+  container-type: inline-size;
+  position: relative;
+  padding-block: calc(clamp(72px, 9vw, 144px) * var(--space));
+  background: var(--bg);
+  color: var(--ink);
+}
+.sec--alt {
+  background: var(--bg-2);
+}
+.wrap {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.bidi {
+  unicode-bidi: isolate;
+}

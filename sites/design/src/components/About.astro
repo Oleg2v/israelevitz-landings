@@ -1,0 +1,178 @@
+---
+import { Picture } from "astro:assets";
+import SectionHead from "./SectionHead.astro";
+import { ABOUT } from "../data/content";
+---
+<section class="sec sec--alt abt" aria-labelledby="abt-title" data-review-id="about">
+  <div class="wrap abt-grid">
+    <div class="abt-body">
+      <SectionHead id="abt-title" num="04" eyebrow={ABOUT.eyebrow} title={ABOUT.title} stack />
+      {
+        ABOUT.paragraphs.map((t) => (
+          <p class="abt-p" data-reveal>
+            {t}
+          </p>
+        ))
+      }
+    </div>
+
+    <ul class="abt-people" role="list">
+      {
+        ABOUT.people.map((p) => (
+          <li class="abt-person" data-reveal>
+            <figure>
+              <Picture
+                src={p.photo.src}
+                alt={p.photo.alt}
+                widths={[320, 480, 720]}
+                sizes="(min-width: 1000px) 22vw, 45vw"
+                formats={["avif", "webp"]}
+                quality={66}
+                loading="lazy"
+                decoding="async"
+                class="abt-img"
+                style={p.photo.focus ? `object-position:${p.photo.focus}` : undefined}
+              />
+              <figcaption>
+                <span class="abt-name">{p.name}</span>
+                <span class="abt-role">{p.role}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="wrap">
+    <div class="abt-press" data-reveal data-review-id="about-press">
+      <p class="abt-press-label">{ABOUT.pressLabel}</p>
+      <ul class="abt-press-list" role="list">
+        {ABOUT.press.map((n) => <li><bdi>{n}</bdi></li>)}
+      </ul>
+      <div class="abt-press-more">
+        <p>{ABOUT.tv}</p>
+        <p><bdi>{ABOUT.award}</bdi></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .abt-grid {
+    display: grid;
+    gap: calc(clamp(36px, 5cqi, 64px) * var(--space));
+  }
+  .abt-p {
+    margin: 0 0 calc(16px * var(--space));
+    max-width: 50ch;
+    font-size: clamp(16px, 0.6cqi + 13px, 18px);
+    line-height: 1.75;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .abt-p:first-of-type {
+    color: var(--ink);
+  }
+  .abt-people {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .abt-person figure {
+    margin: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .abt-person :global(picture) {
+    display: contents;
+  }
+  .abt-person :global(.abt-img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: var(--bg);
+    filter: grayscale(1) contrast(1.02);
+  }
+  .abt-person figcaption {
+    display: grid;
+    gap: 2px;
+  }
+  .abt-name {
+    font-family: var(--f-display);
+    font-weight: var(--w-display-strong);
+    font-size: calc(19px * var(--display-scale));
+    line-height: 1.25;
+  }
+  .abt-role {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .abt-person:nth-child(2) {
+    margin-block-start: calc(clamp(24px, 5cqi, 72px) * var(--space));
+  }
+
+  /* press */
+  .abt-press {
+    display: grid;
+    gap: calc(18px * var(--space));
+    margin-block-start: calc(clamp(56px, 7cqi, 112px) * var(--space));
+    padding-block-start: calc(28px * var(--space));
+    border-top: 1px solid var(--line);
+  }
+  .abt-press-label {
+    margin: 0;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--ink-2);
+  }
+  .abt-press-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px clamp(20px, 3cqi, 44px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .abt-press-list li {
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: calc(clamp(20px, 2.2cqi, 30px) * var(--display-scale));
+    line-height: 1.2;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+  .abt-press-more {
+    display: grid;
+    gap: 6px;
+  }
+  .abt-press-more p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  @container (min-width: 1000px) {
+    .abt-grid {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      column-gap: clamp(48px, 7cqi, 128px);
+      align-items: center;
+    }
+    .abt-people {
+      gap: 24px;
+    }
+    .abt-press {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+      column-gap: 48px;
+      align-items: baseline;
+    }
+    .abt-press-more {
+      grid-column: 2;
+    }
+  }
+</style>
