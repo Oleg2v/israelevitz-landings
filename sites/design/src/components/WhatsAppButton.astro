@@ -15,3 +15,9 @@ const { label = "דברו איתנו בוואטסאפ", class: cls = "" } = Astr
   </svg>
   <span>{label}</span>
 </a>
+
+<script>
+  // Bundled once per page however many buttons render; initTracking also guards against double init.
+  import { initTracking } from "../lib/track";
+  initTracking();
+</script>

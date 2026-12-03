@@ -202,13 +202,20 @@ export async function pruneHits(db: D1Database, force = false) {
   await db.prepare("DELETE FROM rate_hits WHERE ts < ?1").bind(Date.now() - 864e5).run();
 }
 
-/** Read a small request body as an object: JSON (any content type, e.g. sendBeacon text/plain) or form data. */
-export async function readBody(req: Request, maxBytes = 16 * 1024): Promise<{ data: Record<string, unknown>; form: boolean } | null> {
+/**
+ * Read a small request body as an object: JSON (any content type, e.g. sendBeacon text/plain) or,
+ * when `forms` is on, form data.
+ */
+export async function readBody(
+  req: Request,
+  maxBytes = 16 * 1024,
+  forms = true,
+): Promise<{ data: Record<string, unknown>; form: boolean } | null> {
   const len = Number(req.headers.get("content-length") || 0);
   if (len > maxBytes) return null;
   const ct = req.headers.get("content-type") || "";
   try {
-    if (/application\/x-www-form-urlencoded|multipart\/form-data/i.test(ct)) {
+    if (forms && /application\/x-www-form-urlencoded|multipart\/form-data/i.test(ct)) {
       const fd = await req.formData();
       const data: Record<string, unknown> = {};
       fd.forEach((v, k) => {

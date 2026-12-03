@@ -1,9 +1,10 @@
 // Lead form: validation (Israeli phone), honeypot, attribution, submit.
+import { LANDING_ID } from "../config";
 
 const ATTR_KEY = "lp-attr";
-const ATTR_FIELDS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid"] as const;
+export const ATTR_FIELDS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid"] as const;
 
-type Attribution = Partial<Record<(typeof ATTR_FIELDS)[number], string>> & { landing_page?: string; referrer?: string; first_seen?: string };
+export type Attribution = Partial<Record<(typeof ATTR_FIELDS)[number], string>> & { landing_page?: string; referrer?: string; first_seen?: string };
 
 /** Store UTM / gclid and the entry page on first visit (and refresh them when a new ad click arrives). */
 export function captureAttribution(): Attribution {
@@ -33,7 +34,15 @@ export function captureAttribution(): Attribution {
   return stored;
 }
 
-/** Normalize an Israeli phone number to local format (0XXXXXXXXX) or return null if invalid. */
+/** Attribution fields sent with a lead or a click (same shape the server stores). */
+export function attributionPayload(a: Attribution) {
+  const out: Record<string, string> = { landing_page: a.landing_page || "", referrer: a.referrer || "" };
+  for (const k of ATTR_FIELDS) out[k] = a[k] || "";
+  return out;
+}
+
+/** Normalize an Israeli phone number to local format (0XXXXXXXXX) or return null if invalid.
+ * Mirrored server-side in functions/_lib/common.ts; keep both in sync. */
 export function normalizeIlPhone(raw: string): string | null {
   // Keep digits and a leading "+" only (drops spaces, dashes, brackets, dots and invisible bidi marks).
   let p = raw.replace(/[^\d+]/g, "");
@@ -53,6 +62,7 @@ const MSG = {
   consent: "יש לאשר את מדיניות הפרטיות",
   sending: "שולח…",
   error: "משהו השתבש. נסו שוב או כתבו לנו בוואטסאפ.",
+  rateLimited: "נשלחו כבר כמה פניות. נסו שוב בעוד כמה דקות או כתבו לנו בוואטסאפ",
 };
 
 function setErr(form: HTMLFormElement, field: string, msg: string) {
@@ -120,15 +130,21 @@ export function initLeadForms() {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
+            ...attributionPayload(attribution),
             name: v.name,
             phone: v.phone,
             consent: true,
             website: honeypot,
-            landing: form.dataset.landing,
+            channel: "form",
+            landing: form.dataset.landing || LANDING_ID,
             page: location.pathname,
-            ...attribution,
           }),
         });
+        if (res.status === 429) {
+          status && (status.textContent = MSG.rateLimited);
+          btn && (btn.disabled = false);
+          return;
+        }
         if (!res.ok) throw new Error(String(res.status));
         location.href = "/thank-you/";
       } catch {
