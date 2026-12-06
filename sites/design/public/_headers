@@ -6,3 +6,6 @@
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+/panel/*
+  Cache-Control: public, max-age=31536000, immutable
