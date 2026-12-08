@@ -1,0 +1,25 @@
+{
+  "name": "@il/design",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:preview": "PUBLIC_REVIEW=1 astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/assistant": "^5.3.0",
+    "@fontsource-variable/frank-ruhl-libre": "^5.3.0",
+    "@fontsource-variable/heebo": "^5.3.0",
+    "@fontsource-variable/noto-serif-hebrew": "^5.3.0",
+    "@fontsource-variable/rubik": "^5.3.0",
+    "@fontsource/bellefair": "^5.3.0",
+    "@il/brand": "*",
+    "astro": "^7.4.14",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.30",
+    "sharp": "^0.35.6"
+  }
+}

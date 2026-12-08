@@ -1,0 +1,148 @@
+---
+import { Picture } from "astro:assets";
+import SectionHead from "./SectionHead.astro";
+import { APPROACH } from "../data/content";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+<section class="sec sec--alt apr" aria-labelledby="apr-title" data-review-id="approach">
+  <div class="wrap apr-grid">
+    <figure class="apr-media" data-reveal>
+      {/* sizes: the 3:2 photo is cover-cropped into a 4:5 box (~40vw wide) at >=1000px, so it needs ~1.9x that width */}
+      <Picture
+        src={APPROACH.photo.src}
+        alt={APPROACH.photo.alt}
+        widths={[600, 900, 1200, 1600, 2000, 2400]}
+        sizes="(min-width: 1000px) 75vw, 100vw"
+        formats={["avif", "webp"]}
+        quality={62}
+        loading="lazy"
+        decoding="async"
+        class="apr-img"
+        style={APPROACH.photo.focus ? `object-position:${APPROACH.photo.focus}` : undefined}
+      />
+    </figure>
+
+    <div class="apr-body">
+      <SectionHead id="apr-title" num="02" eyebrow={APPROACH.eyebrow} title={APPROACH.title} stack />
+      <blockquote class="apr-quote" data-reveal>
+        <p>{APPROACH.quote}</p>
+      </blockquote>
+      <p class="apr-lead" data-reveal>{APPROACH.lead}</p>
+      <ol class="apr-list" role="list">
+        {
+          APPROACH.principles.map((p, i) => (
+            <li class="apr-item" data-reveal>
+              <span class="apr-n" aria-hidden="true">{pad(i + 1)}</span>
+              <h3 class="apr-t">{p.t}</h3>
+              <p class="apr-d">{p.d}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .apr-grid {
+    display: grid;
+    gap: calc(clamp(36px, 5cqi, 64px) * var(--space));
+  }
+  .apr-media {
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+  .apr-media :global(picture) {
+    display: contents;
+  }
+  .apr-media :global(.apr-img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .apr-body {
+    min-width: 0;
+  }
+  .apr-body :global(.sh) {
+    margin-block-end: calc(28px * var(--space));
+  }
+  .apr-quote {
+    margin: 0 0 calc(18px * var(--space));
+    padding-inline-start: 20px;
+    border-inline-start: 1px solid var(--ink);
+  }
+  .apr-quote p {
+    margin: 0;
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: calc(clamp(20px, 1.9cqi, 26px) * var(--display-scale));
+    line-height: 1.45;
+    letter-spacing: var(--ls-display);
+    text-wrap: pretty;
+  }
+  .apr-lead {
+    margin: 0;
+    max-width: 52ch;
+    font-size: 16.5px;
+    line-height: 1.7;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .apr-list {
+    display: grid;
+    gap: calc(28px * var(--space)) 32px;
+    margin: calc(clamp(32px, 4cqi, 48px) * var(--space)) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .apr-item {
+    display: grid;
+    gap: 8px;
+    padding-block-start: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .apr-n {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+  }
+  .apr-t {
+    margin: 0;
+    font-family: var(--f-display);
+    font-weight: var(--w-display-strong);
+    font-size: calc(21px * var(--display-scale));
+    line-height: 1.25;
+    letter-spacing: var(--ls-display);
+  }
+  .apr-d {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  @container (min-width: 620px) {
+    .apr-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container (min-width: 1000px) {
+    .apr-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      column-gap: clamp(48px, 6cqi, 112px);
+      align-items: start;
+    }
+    .apr-media {
+      position: sticky;
+      top: 32px;
+    }
+    .apr-media :global(.apr-img) {
+      aspect-ratio: 4 / 5;
+      max-height: calc(100svh - 64px);
+    }
+  }
+</style>

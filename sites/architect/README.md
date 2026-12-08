@@ -1,4 +1,4 @@
-# Landing 2 — architecture & building permits
+# Landing 1 — interior design
 
-Reserved. Contact settings are already in `config.ts`. Will reuse `packages/brand`, the shared form/lead pipeline and the shared D1 database
-(leads carry a `landing` field), once materials are provided.
+Astro static site + Pages Functions (form endpoint, leads panel) + D1.
+Built in stage 1–2.

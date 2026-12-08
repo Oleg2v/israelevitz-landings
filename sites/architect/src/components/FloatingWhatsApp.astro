@@ -1,0 +1,74 @@
+---
+// Mobile and tablet: a WhatsApp button that appears once the hero has scrolled away and
+// steps aside while the closing form is on screen. Clicks are tracked like every WhatsApp link.
+import WhatsAppButton from "./WhatsAppButton.astro";
+---
+<div class="fwa-wrap" data-fwa>
+  <WhatsAppButton class="fwa" label="וואטסאפ" />
+</div>
+
+<style>
+  .fwa-wrap {
+    position: fixed;
+    z-index: 40;
+    inset-inline-start: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .fwa-wrap :global(.fwa) {
+    min-height: 52px;
+    padding: 12px 18px 12px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 15px;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.2),
+      0 14px 34px -10px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(24px) scale(0.96);
+    transition:
+      opacity 0.35s var(--ease-out),
+      transform 0.45s var(--ease-out),
+      visibility 0s linear 0.45s;
+    pointer-events: auto;
+  }
+  .fwa-wrap.is-on :global(.fwa) {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .fwa-wrap :global(.fwa:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+  @media (min-width: 1024px) {
+    .fwa-wrap {
+      display: none;
+    }
+  }
+  /* preview only: sit above the review toolbar */
+  :global(html:has(#rv-root)) .fwa-wrap {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+  @media (max-width: 640px) {
+    /* line up with the review bar's edge */
+    :global(html:has(#rv-root)) .fwa-wrap {
+      inset-inline-start: 10px;
+      bottom: calc(70px + env(safe-area-inset-bottom));
+    }
+  }
+  @media print {
+    .fwa-wrap {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { initFloatingWhatsApp } from "../lib/sections";
+  initFloatingWhatsApp();
+</script>

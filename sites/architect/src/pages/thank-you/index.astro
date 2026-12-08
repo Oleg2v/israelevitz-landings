@@ -1,0 +1,67 @@
+---
+import Landing from "../../layouts/Landing.astro";
+import SystemScreen from "../../components/SystemScreen.astro";
+import WhatsAppButton from "../../components/WhatsAppButton.astro";
+import { GTAG, LEAD_CONVERSION_KEY } from "../../config";
+---
+<Landing title="תודה | ישראלביץ אדריכלים" variant="thanks" gtagEager themeColor="#121110" design={{ palette: "night", font: "contemporary" }}>
+  {
+    GTAG.conversionLabel && (
+      <script
+        is:inline
+        slot="head"
+        set:html={`try{var k=${JSON.stringify(LEAD_CONVERSION_KEY)},v=sessionStorage.getItem(k);if(v){sessionStorage.removeItem(k);gtag("event","conversion",{send_to:${JSON.stringify(GTAG.conversionLabel)},transaction_id:v});}}catch(e){}`}
+      />
+    )
+  }
+  <SystemScreen class="ty" reviewId="thank-you">
+    <h1 class="ty-title">תודה</h1>
+    <p class="ty-lead">פנייתך התקבלה</p>
+    <p class="ty-sub">נחזור אליך בהקדם</p>
+    <WhatsAppButton class="ty-wa" label="רוצים להקדים? כתבו לנו בוואטסאפ" />
+  </SystemScreen>
+</Landing>
+
+<style>
+  :global(.sys.ty) {
+    background:
+      radial-gradient(120% 80% at 50% 110%, rgba(207, 176, 132, 0.12), transparent 60%),
+      var(--bg);
+  }
+  .ty-title {
+    margin: 0;
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    /* follows the height too, so short landscape phones keep the whole message on one screen */
+    font-size: calc(clamp(48px, min(9vw, 14svh), 96px) * var(--display-scale));
+    line-height: 1;
+  }
+  .ty-lead {
+    margin: 0;
+    font-size: clamp(19px, 2.4vw, 24px);
+    font-weight: 300;
+  }
+  .ty-sub {
+    margin: -8px 0 8px;
+    color: var(--ink-2);
+    font-size: clamp(16px, 1.9vw, 19px);
+  }
+  /* the shared gap is 8px here (SystemScreen), so pull up less to keep the lead and this line apart */
+  @media (max-height: 500px) {
+    .ty-sub {
+      margin: -4px 0 0;
+    }
+  }
+  /* an outline button like every other WhatsApp button (>= 3:1 border), not the faint frame colour */
+  :global(.ty) :global(.ty-wa) {
+    max-width: 100%;
+    padding-inline: 16px; /* fixed, so the one-line label fits 360px phones in every spacing */
+    border-color: var(--field-line);
+  }
+  @media (hover: hover) {
+    :global(.ty) :global(.ty-wa:hover) {
+      border-color: var(--ink);
+      background: color-mix(in srgb, var(--ink) 6%, transparent);
+    }
+  }
+</style>

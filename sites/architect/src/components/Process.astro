@@ -1,0 +1,101 @@
+---
+import SectionHead from "./SectionHead.astro";
+import CtaRow from "./CtaRow.astro";
+import { PROCESS } from "../data/content";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+<section class="sec prc" aria-labelledby="prc-title" data-review-id="process">
+  <div class="wrap">
+    <SectionHead id="prc-title" num="03" eyebrow={PROCESS.eyebrow} title={PROCESS.title} lead={PROCESS.lead} />
+    <ol class="prc-steps" role="list">
+      {
+        PROCESS.steps.map((s, i) => (
+          <li class="prc-step" data-reveal>
+            <span class="prc-n" aria-hidden="true">{pad(i + 1)}</span>
+            <h3 class="prc-t">
+              <span class="sr-only">{`שלב ${i + 1}: `}</span>
+              {s.t}
+            </h3>
+            <p class="prc-d">{s.d}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <CtaRow text="השלב הראשון הוא שיחה. נשמח להכיר." reviewId="process-cta" />
+  </div>
+</section>
+
+<style>
+  .prc-steps {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+  }
+  .prc-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 20px;
+    row-gap: 8px;
+    align-items: baseline; /* the big numeral shares the title's baseline */
+    padding-block: calc(24px * var(--space));
+    border-top: 1px solid var(--line);
+  }
+  /* the call-to-action's top rule closes the last step: no second line with a gap above it */
+  .prc-steps + :global(.cta) {
+    margin-block-start: 0;
+  }
+  .prc-d {
+    grid-column: 2;
+  }
+  .prc-n {
+    min-width: 2ch;
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: calc(clamp(34px, 4cqi, 56px) * var(--display-scale));
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--ink-2);
+  }
+  .prc-t {
+    margin: 0;
+    font-family: var(--f-display);
+    font-weight: var(--w-display-strong);
+    font-size: calc(clamp(21px, 1.8cqi, 25px) * var(--display-scale));
+    line-height: 1.2;
+    letter-spacing: var(--ls-display);
+  }
+  .prc-d {
+    margin: 0;
+    max-width: 44ch;
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  @container (min-width: 960px) {
+    .prc-steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: clamp(24px, 3cqi, 48px);
+    }
+    .prc-step {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      row-gap: 14px;
+      padding-block: calc(28px * var(--space)) 0;
+    }
+    .prc-steps + :global(.cta) {
+      margin-block-start: calc(clamp(48px, 6cqi, 88px) * var(--space));
+    }
+    .prc-d {
+      grid-column: 1;
+    }
+    .prc-n {
+      margin-block-end: calc(16px * var(--space));
+      font-size: calc(clamp(48px, 5cqi, 76px) * var(--display-scale));
+    }
+  }
+</style>

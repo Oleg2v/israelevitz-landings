@@ -1,0 +1,7 @@
+---
+// Root address: the review hub in the working (review) build, the landing itself in production.
+import { REVIEW } from "../config";
+import ReviewHub from "../components/ReviewHub.astro";
+import DesignLanding from "../components/DesignLanding.astro";
+---
+{REVIEW ? <ReviewHub /> : <DesignLanding />}

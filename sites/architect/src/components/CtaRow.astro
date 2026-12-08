@@ -1,0 +1,78 @@
+---
+import WhatsAppButton from "./WhatsAppButton.astro";
+interface Props {
+  text: string;
+  button?: string;
+  reviewId?: string;
+}
+const { text, button = "לתיאום שיחת ייעוץ", reviewId } = Astro.props;
+---
+<div class="cta" data-reveal data-review-id={reviewId}>
+  <p class="cta-text">{text}</p>
+  <div class="cta-actions">
+    <a class="btn cta-btn" href="#contact">
+      <span>{button}</span>
+      <svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+        ><path d="M19 12H5m0 0 6-6m-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg
+      >
+    </a>
+    <WhatsAppButton class="cta-wa" label="וואטסאפ" />
+  </div>
+</div>
+
+<style>
+  .cta {
+    display: grid;
+    gap: calc(20px * var(--space));
+    margin-block-start: calc(clamp(48px, 6cqi, 88px) * var(--space));
+    padding-block-start: calc(clamp(28px, 3cqi, 40px) * var(--space));
+    border-top: 1px solid var(--line);
+  }
+  .cta-text {
+    margin: 0;
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: calc(clamp(22px, 2.2cqi, 32px) * var(--display-scale));
+    line-height: 1.25;
+    letter-spacing: var(--ls-display);
+    text-wrap: balance;
+  }
+  /* phones: both buttons full width, one under the other; wider: side by side, equal width and height */
+  .cta-actions {
+    display: grid;
+    gap: 12px;
+  }
+  .cta-btn,
+  .cta-actions :global(.cta-wa) {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .cta-actions :global(.cta-wa) {
+    padding: calc(15px * var(--space, 1)) calc(28px * var(--space, 1));
+    border-color: var(--field-line);
+  }
+  @media (hover: hover) {
+    /* the secondary action stays quieter than the primary button on hover, in every button style */
+    .cta-actions :global(.cta-wa:hover) {
+      border-color: var(--ink);
+      background: color-mix(in srgb, var(--ink) 6%, transparent);
+    }
+  }
+  /* the two buttons pair up from tablet width; the sentence moves beside them only when it fits on one line */
+  @container (min-width: 560px) {
+    .cta-actions {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      justify-self: start;
+    }
+  }
+  @container (min-width: 960px) {
+    .cta {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 48px;
+    }
+  }
+</style>

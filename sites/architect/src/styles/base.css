@@ -1,0 +1,210 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-weight: var(--w-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  /* no grey iOS tap box (it ignores rounded corners); buttons give their own :active feedback */
+  -webkit-tap-highlight-color: transparent;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh; /* short pages (thank-you, 404) never scroll by the iOS toolbar height */
+  background: var(--bg);
+  transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out);
+}
+img,
+picture,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+a {
+  color: inherit;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: absolute;
+  left: 50%; /* centred above the header, never over the logo */
+  transform: translateX(-50%);
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--bg);
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: calc(12px + env(safe-area-inset-top));
+}
+
+/* <picture> is often display:contents inside grids; its <source> children must never become grid items */
+picture > source {
+  display: none;
+}
+
+/* ---------- shared UI ---------- */
+.btn {
+  --_pad-y: calc(15px * var(--space, 1));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: var(--_pad-y) calc(28px * var(--space, 1));
+  border: var(--btn-border);
+  border-radius: var(--btn-radius);
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.35s var(--ease-out),
+    background-color 0.35s var(--ease-out),
+    color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out);
+}
+/* hover tints the button towards its text colour: solid gets lighter, outline gets a faint ink wash, pill a lighter accent */
+@media (hover: hover) {
+  .btn:hover {
+    --_hover-fill: color-mix(in srgb, var(--btn-bg) 88%, var(--btn-ink));
+    transform: translateY(-1px);
+    background: var(--_hover-fill);
+  }
+  /* solid and pill draw their border in the fill colour, so it follows the tint (no rim in the resting colour); outline keeps its ink border */
+  :root:not([data-btn="outline"]) .btn:hover {
+    border-color: var(--_hover-fill);
+  }
+}
+.btn[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+.btn-arrow {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  transition: transform 0.35s var(--ease-out);
+}
+@media (hover: hover) {
+  .btn:hover .btn-arrow {
+    transform: translateX(-4px);
+  }
+}
+
+.wa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  min-height: 52px;
+  /* same vertical box as .btn, so stacked or paired buttons are always the same height */
+  padding: calc(15px * var(--space, 1)) calc(22px * var(--space, 1));
+  border-radius: var(--btn-radius);
+  border: 1px solid currentColor;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0.02em; /* same type settings as .btn: the two are always paired */
+  transition:
+    background-color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out),
+    color 0.35s var(--ease-out),
+    transform 0.35s var(--ease-out);
+}
+.wa-btn svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+@media (hover: hover) {
+  .wa-btn:hover {
+    transform: translateY(-1px);
+  }
+}
+/* press feedback on touch too (after the hover lift, so it wins while pressed) */
+.btn:active,
+.wa-btn:active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- page sections (below the hero) ---------- */
+.sec {
+  container-type: inline-size;
+  position: relative;
+  padding-block: calc(clamp(72px, 9vw, 144px) * var(--space));
+  background: var(--bg);
+  color: var(--ink);
+}
+.sec--alt {
+  background: var(--bg-2);
+}
+.wrap {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.bidi {
+  unicode-bidi: isolate;
+}
