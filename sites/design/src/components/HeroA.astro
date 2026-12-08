@@ -6,11 +6,17 @@ import LeadForm from "./LeadForm.astro";
 import WhatsAppButton from "./WhatsAppButton.astro";
 import { heroA, PHRASES, TRUST } from "../data/hero";
 
-const widths = [640, 960, 1280, 1600, 1920, 2560];
-const sizes = "100vw";
+// The client's originals are 2048 px on the long side: the largest copy is the original size,
+// and the browser is told the real displayed width, so it never picks a copy it must enlarge.
+const widths = [640, 960, 1280, 1600, 2048];
+// Phones crop a landscape photo to a short band, so it is drawn wider than the screen (up to ~1.25x);
+// on wide screens a vertical photo is shown whole at full height (~2/3 of the height wide).
+const sizesFor = (s: (typeof heroA)[number]) =>
+  s.src.height > s.src.width ? "(max-width: 1023px) 100vw, 67vh" : "(max-width: 1023px) 125vw, 100vw";
+const QUALITY = 85;
 const [first, ...rest] = heroA;
 const pad = (n: number) => String(n).padStart(2, "0");
-// Vertical photos: cropped (cover) on phones, shown whole on wide screens over a blurred fill.
+// Vertical photos: cropped (cover) on phones, shown whole on wide screens over the plain page colour.
 const portrait = (s: (typeof heroA)[number]) => s.src.height > s.src.width;
 ---
 <section class="ha" data-review-id="hero-a" aria-labelledby="ha-title">
@@ -20,9 +26,9 @@ const portrait = (s: (typeof heroA)[number]) => s.src.height > s.src.width;
         src={first.src}
         alt={first.alt}
         widths={widths}
-        sizes={sizes}
+        sizes={sizesFor(first)}
         formats={["avif", "webp"]}
-        quality={60}
+        quality={QUALITY}
         loading="eager"
         fetchpriority="high"
         decoding="async"
@@ -33,10 +39,7 @@ const portrait = (s: (typeof heroA)[number]) => s.src.height > s.src.width;
       rest.map((s, i) => (
         <template class="ha-tpl" data-i={i + 1} data-caption={s.caption}>
           <figure class:list={["ha-slide", { "is-portrait": portrait(s) }]} data-i={i + 1} style={`--obj-pos:${s.focus ?? "50% 50%"}`} aria-hidden="true">
-            <Picture src={s.src} alt={s.alt} widths={widths} sizes={sizes} formats={["avif", "webp"]} quality={58} loading="eager" decoding="async" class="ha-img" />
-            {portrait(s) && (
-              <Picture src={s.src} alt="" widths={widths} sizes={sizes} formats={["avif", "webp"]} quality={58} loading="eager" decoding="async" class="ha-fill" pictureAttributes={{ class: "ha-fill-pic", "aria-hidden": "true" }} />
-            )}
+            <Picture src={s.src} alt={s.alt} widths={widths} sizes={sizesFor(s)} formats={["avif", "webp"]} quality={QUALITY} loading="eager" decoding="async" class="ha-img" />
           </figure>
         </template>
       ))
@@ -174,9 +177,6 @@ const portrait = (s: (typeof heroA)[number]) => s.src.height > s.src.width;
     object-fit: cover;
     object-position: var(--obj-pos, 50% 50%);
     transform-origin: 50% 60%;
-  }
-  .ha-slide :global(.ha-fill-pic) {
-    display: none;
   }
   .ha-slide[data-i="0"] :global(img) {
     animation: ha-zoom 2.6s var(--ease-out) both;
@@ -533,37 +533,29 @@ const portrait = (s: (typeof heroA)[number]) => s.src.height > s.src.width;
 
   /* ---------- desktop ---------- */
   @media (min-width: 1024px) {
-    /* A vertical photo on a wide stage is shown whole (no crop, no 2x zoom), centred between the
-       form and the heading; the same photo, blurred and dimmed, fills the sides. */
-    .ha-slide.is-portrait :global(picture:not(.ha-fill-pic)) {
-      position: relative;
-      z-index: 1;
+    /* A vertical photo on a wide stage is shown whole (no crop, no enlargement), centred between
+       the form and the heading, on the plain page colour. */
+    .ha-slide.is-portrait {
+      background: var(--stage);
     }
     .ha-slide.is-portrait :global(img.ha-img) {
       object-fit: contain;
       object-position: 50% 50%;
-    }
-    .ha-slide.is-portrait :global(.ha-fill-pic) {
-      display: block;
-      position: absolute;
-      inset: 0;
-      overflow: hidden;
-    }
-    .ha-slide.is-portrait :global(img.ha-fill) {
-      object-fit: cover;
-      filter: blur(32px) brightness(0.5) saturate(0.8);
-      transform: scale(1.15);
     }
     .ha {
       display: grid;
       grid-template-rows: auto 1fr auto;
       min-height: max(100svh, 720px);
     }
+    /* Never wider or taller than the originals (2048 x 1366) allow at 100% including the slow
+       zoom: on very large screens the photo stops growing and sits centred on the page colour. */
     .ha-media {
       position: absolute;
       inset: 0;
       height: auto;
-      max-height: none;
+      max-width: 1950px;
+      max-height: 1300px;
+      margin: auto;
     }
     .ha-scrim {
       background:
@@ -638,7 +630,7 @@ const portrait = (s: (typeof heroA)[number]) => s.src.height > s.src.width;
   }
   @keyframes ha-zoom {
     from {
-      transform: scale(1.07);
+      transform: scale(1.05);
     }
   }
   @keyframes ha-draw {

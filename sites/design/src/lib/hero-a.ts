@@ -112,7 +112,7 @@ export function initHeroA() {
       gsap.set(from, { zIndex: 0 });
       const img = to.querySelector("img");
       gsap.fromTo(to, { opacity: 0 }, { opacity: 1, duration: 1.4, ease: "power2.inOut", onComplete: () => gsap.set(from, { opacity: 0 }) });
-      if (img) gsap.fromTo(img, { scale: 1.09 }, { scale: 1, duration: DURATION + 1.4, ease: "power1.out" });
+      if (img) gsap.fromTo(img, { scale: 1.05 }, { scale: 1, duration: DURATION + 1.4, ease: "power1.out" });
     }
     runProgress();
   }
