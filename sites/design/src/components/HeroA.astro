@@ -10,6 +10,8 @@ const widths = [640, 960, 1280, 1600, 1920, 2560];
 const sizes = "100vw";
 const [first, ...rest] = heroA;
 const pad = (n: number) => String(n).padStart(2, "0");
+// Vertical photos: cropped (cover) on phones, shown whole on wide screens over a blurred fill.
+const portrait = (s: (typeof heroA)[number]) => s.src.height > s.src.width;
 ---
 <section class="ha" data-review-id="hero-a" aria-labelledby="ha-title">
   <div class="ha-media" data-review-id="hero-a-media">
@@ -30,8 +32,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
     {
       rest.map((s, i) => (
         <template class="ha-tpl" data-i={i + 1} data-caption={s.caption}>
-          <figure class="ha-slide" data-i={i + 1} style={`--obj-pos:${s.focus ?? "50% 50%"}`} aria-hidden="true">
+          <figure class:list={["ha-slide", { "is-portrait": portrait(s) }]} data-i={i + 1} style={`--obj-pos:${s.focus ?? "50% 50%"}`} aria-hidden="true">
             <Picture src={s.src} alt={s.alt} widths={widths} sizes={sizes} formats={["avif", "webp"]} quality={58} loading="eager" decoding="async" class="ha-img" />
+            {portrait(s) && (
+              <Picture src={s.src} alt="" widths={widths} sizes={sizes} formats={["avif", "webp"]} quality={58} loading="eager" decoding="async" class="ha-fill" pictureAttributes={{ class: "ha-fill-pic", "aria-hidden": "true" }} />
+            )}
           </figure>
         </template>
       ))
@@ -59,7 +64,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     </div>
 
     <div class="ha-card" data-review-id="hero-a-card">
-      <LeadForm id="lead" title="בואו נדבר על עיצוב הבית שלכם" subtitle="השאירו פרטים ונחזור אליכם בהקדם" button="שלחו פרטים" />
+      <LeadForm id="lead" title="תכנון חווית המגורים שלכם מתחילה בשיחה" subtitle="השאירו פרטים ונחזור אליכם בהקדם" button="שלחו פרטים" />
       <div class="ha-or" aria-hidden="true"><span>או</span></div>
       <WhatsAppButton class="ha-wa" label="כתבו לנו בוואטסאפ" />
     </div>
@@ -169,6 +174,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
     object-fit: cover;
     object-position: var(--obj-pos, 50% 50%);
     transform-origin: 50% 60%;
+  }
+  .ha-slide :global(.ha-fill-pic) {
+    display: none;
   }
   .ha-slide[data-i="0"] :global(img) {
     animation: ha-zoom 2.6s var(--ease-out) both;
@@ -525,6 +533,27 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
   /* ---------- desktop ---------- */
   @media (min-width: 1024px) {
+    /* A vertical photo on a wide stage is shown whole (no crop, no 2x zoom), centred between the
+       form and the heading; the same photo, blurred and dimmed, fills the sides. */
+    .ha-slide.is-portrait :global(picture:not(.ha-fill-pic)) {
+      position: relative;
+      z-index: 1;
+    }
+    .ha-slide.is-portrait :global(img.ha-img) {
+      object-fit: contain;
+      object-position: 50% 50%;
+    }
+    .ha-slide.is-portrait :global(.ha-fill-pic) {
+      display: block;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .ha-slide.is-portrait :global(img.ha-fill) {
+      object-fit: cover;
+      filter: blur(32px) brightness(0.5) saturate(0.8);
+      transform: scale(1.15);
+    }
     .ha {
       display: grid;
       grid-template-rows: auto 1fr auto;
