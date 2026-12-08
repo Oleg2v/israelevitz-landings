@@ -4,7 +4,7 @@ import SystemScreen from "../../components/SystemScreen.astro";
 import WhatsAppButton from "../../components/WhatsAppButton.astro";
 import { GTAG, LEAD_CONVERSION_KEY } from "../../config";
 ---
-<Landing title="תודה | ישראלביץ אדריכלים" variant="thanks" themeColor="#121110" design={{ palette: "night", font: "contemporary" }}>
+<Landing title="תודה | ישראלביץ אדריכלים" variant="thanks" gtagEager themeColor="#121110" design={{ palette: "night", font: "contemporary" }}>
   {
     GTAG.conversionLabel && (
       <script

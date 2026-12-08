@@ -27,7 +27,10 @@
   `LEAD_EMAIL_TO=limor@israelevitz.com`; secret `RESEND_API_KEY` is a send-only key limited to the
   israelevitz.com domain (Resend, region eu-west-1). Mail goes out once the domain's DNS records
   (DKIM `resend._domainkey`, MX/TXT on `send`, CNAME `rsend`) are added at the DNS host and verified.
-- Not set yet: Google Ads tag (`PUBLIC_GTAG_*` at build time).
+- Google Ads (production build only; defaults in `src/config.ts`): account AW-18450488791,
+  lead conversion `pTyMCK_y5MMdENe78N1E` on /thank-you/ once per lead (transaction_id = lead id),
+  WhatsApp conversion `lCMbCLPU5scdENe78N1E` (1 ILS). gtag.js loads on first interaction
+  (or 3.5 s after load) on landing pages, at once on /thank-you/.
 
 ```
 # production (only on an explicit release command)

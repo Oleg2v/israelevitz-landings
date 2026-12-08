@@ -20,6 +20,7 @@ interface Props {
   preload?: { href: string; type?: string; as?: string; crossorigin?: boolean; imagesrcset?: string; imagesizes?: string }[];
   themeColor?: string;
   skipTo?: string; // the lead form's id on pages that have one; no skip link elsewhere
+  gtagEager?: boolean; // load gtag.js at once (conversion pages); otherwise on first interaction
 }
 const {
   title,
@@ -29,11 +30,21 @@ const {
   preload = [],
   themeColor = "#f3efe8",
   skipTo,
+  gtagEager = false,
 } = Astro.props;
 const d = { palette: "ivory", font: "classic", space: "regular", card: "sharp", btn: "solid", ...design };
 // Google Ads base tag: one copy per page, gtag defined globally so later scripts can call it.
+// gtag.js itself is heavy: on landing pages it loads on the first tap / scroll / key (or 3.5 s
+// after load); calls made before that wait in dataLayer. WhatsApp clicks load it at once via
+// window.__lpGtag(). Conversion pages (gtagEager) load it immediately.
+const gtagSrc = `https://www.googletagmanager.com/gtag/js?id=${GTAG.id}`;
 const gtagInit = GTAG.id
-  ? `window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",${JSON.stringify(GTAG.id)});`
+  ? `window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",${JSON.stringify(GTAG.id)});` +
+    `(function(){var on=0,ev=["pointerdown","touchstart","keydown","scroll","wheel"];function load(){if(on)return;on=1;ev.forEach(function(e){removeEventListener(e,load,true)});var s=document.createElement("script");s.async=true;s.src=${JSON.stringify(gtagSrc)};document.head.appendChild(s)}window.__lpGtag=load;` +
+    (gtagEager
+      ? `load()`
+      : `ev.forEach(function(e){addEventListener(e,load,{capture:true,passive:true,once:true})});function later(){setTimeout(load,3500)}document.readyState==="complete"?later():addEventListener("load",later,{once:true})`) +
+    `})();`
   : "";
 ---
 <!doctype html>
@@ -89,7 +100,6 @@ const gtagInit = GTAG.id
         } catch (e) {}
       </script>
     )}
-    {gtagInit && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GTAG.id}`} />}
     {gtagInit && <script is:inline set:html={gtagInit} />}
     <slot name="head" />
   </head>

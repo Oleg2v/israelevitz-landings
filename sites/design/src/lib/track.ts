@@ -26,7 +26,9 @@ function onWhatsApp(done?: () => void) {
   if (now - lastSent < 1000) return done?.(); // a double tap is one click
   lastSent = now;
   send({ ...attributionPayload(captureAttribution()), kind: "whatsapp", landing: LANDING_ID, page: location.pathname });
-  const gtag = (window as unknown as { gtag?: Gtag }).gtag;
+  const w = window as unknown as { gtag?: Gtag; __lpGtag?: () => void };
+  w.__lpGtag?.(); // make sure gtag.js is on its way before the conversion is queued
+  const gtag = w.gtag;
   if (!GTAG.waConversion || typeof gtag !== "function") return done?.();
   try {
     gtag("event", "conversion", {
