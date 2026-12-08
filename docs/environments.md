@@ -3,6 +3,7 @@
 | | Cloudflare Pages project | URL | Purpose |
 |---|---|---|---|
 | Production | `israelevitz-design` | https://israelevitz-design.pages.dev | Address given to the agency for Google Ads. Interior design landing live since 2026-12-08. |
+| Landing 2 | `israelevitz-architect` | https://preview.israelevitz-architect.pages.dev (preview branch) | Licensed-architect / permit landing. Production branch `main` not deployed yet. |
 | Working | `lp-preview-j5v1` | https://lp-preview-j5v1.pages.dev | All development and previews. Includes the review layer. |
 
 ## Working project
@@ -47,3 +48,16 @@ cd sites/design
 PUBLIC_REVIEW=1 SITE_URL=https://lp-preview-j5v1.pages.dev npx astro build
 npx wrangler pages deploy dist --project-name lp-preview-j5v1 --branch main
 ```
+
+## Landing 2 project (`israelevitz-architect`)
+
+- Production branch `main` — nothing deployed until the release command. Preview branch `preview`
+  → https://preview.israelevitz-architect.pages.dev (built with `PUBLIC_REVIEW=1`: no Google Ads tags,
+  `noindex`).
+- D1 binding `DB` → the same shared database; leads and clicks carry `landing=architect`, so the
+  leads panel of either landing shows both, with a landing filter.
+- Both production and preview env are configured: `LANDING_ID=architect`, `MAIL_PROVIDER=resend`,
+  the same `MAIL_FROM`; secrets `LEADS_SECRET`, `IP_SALT`, `LEADS_USERS`, `RESEND_API_KEY`
+  (its own send-only key limited to the mail domain).
+- `LEAD_EMAIL_TO`: production `limor@israelevitz.com`; preview `delivered@resend.dev` (Resend test inbox).
+- Google Ads: same account and conversion actions as landing 1 (production build only).
