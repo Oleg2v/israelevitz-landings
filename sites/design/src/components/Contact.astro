@@ -47,26 +47,49 @@ import { CONTACT } from "../data/content";
 </section>
 
 <style>
+  /* about 20% more compact than the other sections: padding, title, card and form */
+  .ctf {
+    padding-block: calc(clamp(58px, 7.2vw, 115px) * var(--space));
+  }
   .ctf-grid {
     display: grid;
-    gap: calc(clamp(36px, 5cqi, 64px) * var(--space));
+    gap: calc(clamp(29px, 4cqi, 51px) * var(--space));
+  }
+  .ctf-body :global(.sh--stack .sh-title) {
+    font-size: calc(clamp(27px, 2.9cqi, 45px) * var(--display-scale));
   }
   .ctf-body {
     min-width: 0;
   }
   .ctf-body :global(.sh) {
-    margin-block-end: calc(28px * var(--space));
+    margin-block-end: calc(22px * var(--space));
   }
   .ctf-card {
     display: grid;
-    gap: calc(18px * var(--space));
-    padding: calc(clamp(20px, 3cqi, 36px) * var(--space));
+    gap: calc(14px * var(--space));
+    max-width: 360px; /* the earlier card was about 450px wide */
+    padding: calc(clamp(16px, 2.4cqi, 29px) * var(--space));
     background: var(--card-bg);
     border: var(--card-border);
     border-radius: var(--radius);
     box-shadow: var(--card-shadow);
     -webkit-backdrop-filter: var(--card-blur);
     backdrop-filter: var(--card-blur);
+  }
+  /* form controls stay at the 44px touch minimum (and 16px text, so iOS does not zoom) */
+  .ctf-card :global(.lead-form) {
+    gap: calc(var(--s4) * 0.8);
+  }
+  .ctf-card :global(.lf-fields) {
+    gap: calc(var(--s3) * 0.8);
+  }
+  .ctf-card :global(.lf-field input) {
+    min-height: 44px;
+    padding: 9px 12px;
+  }
+  .ctf-card :global(.btn) {
+    min-height: 46px;
+    --_pad-y: calc(12px * var(--space, 1));
   }
   .ctf-or {
     display: flex;
@@ -98,7 +121,7 @@ import { CONTACT } from "../data/content";
     display: flex;
     align-items: center;
     gap: 8px;
-    margin: calc(20px * var(--space)) 0 0;
+    margin: calc(16px * var(--space)) 0 0;
     font-size: 14.5px;
     color: var(--ink-2);
   }
@@ -130,7 +153,7 @@ import { CONTACT } from "../data/content";
     .ctf-media :global(.ctf-img) {
       height: 100%;
       aspect-ratio: auto;
-      min-height: 560px;
+      min-height: 450px;
     }
   }
 </style>

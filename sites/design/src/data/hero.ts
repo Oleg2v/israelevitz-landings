@@ -36,10 +36,7 @@ export const shots = {
 /** Variant A: cinematic slideshow (first one is the LCP image). */
 export const heroA: Shot[] = [shots.houseView, shots.phLiving, shots.veilStair, shots.phKitchen];
 
-/** Variant B: two collections switched by tabs. */
-export const heroB = {
-  penthouses: { label: "פנטהאוזים", items: [shots.phLiving, shots.phStair, shots.phLounge, shots.phKitchen] },
-  houses: { label: "בתים פרטיים", items: [shots.houseView, shots.veilStair, shots.veilLiving, shots.houseGlass] },
-};
+/** Three lines under the hero title; on the slideshow one is shown per slide. */
+export const PHRASES = ["לכל בית יש סיפור, אנחנו מעניקים לו צורה", "כשהפרקטיות פוגשת אסתטיקה נוצרת תרבות מגורים", "החופש לחיות, היופי שבעיצוב, האיזון ביניהם"];
 
 export const TRUST = ["למעלה מ־20 שנות ניסיון", "אדריכלות ועיצוב פנים תחת קורת גג אחת", "פרויקטים שפורסמו ב־\u2068ArchDaily\u2069 וב־\u2068dwell\u2069"];

@@ -17,6 +17,15 @@ export function initHeroA() {
   const captions: string[] = [capEl?.textContent || ""];
   root.querySelectorAll<HTMLTemplateElement>("template.ha-tpl").forEach((t) => (captions[Number(t.dataset.i)] = t.dataset.caption || ""));
 
+  const phrases = [...root.querySelectorAll<HTMLElement>(".ha-phrase")];
+  let phrase = 0;
+  const nextPhrase = () => {
+    if (phrases.length < 2) return;
+    phrases[phrase].classList.remove("is-on");
+    phrase = (phrase + 1) % phrases.length;
+    phrases[phrase].classList.add("is-on");
+  };
+
   let slides: HTMLElement[] = [media.querySelector<HTMLElement>(".ha-slide")!];
   let current = 0;
   let progress: gsap.core.Tween | null = null;
@@ -84,6 +93,7 @@ export function initHeroA() {
     const to = slides[next];
     current = next;
     setDot(next);
+    nextPhrase(); // one line per slide
     if (countEl) countEl.textContent = String(next + 1).padStart(2, "0");
     if (capEl) {
       gsap.fromTo(capEl, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: reduce ? 0 : 0.6, ease: "power2.out" });
