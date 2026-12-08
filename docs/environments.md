@@ -23,10 +23,10 @@
 - D1 binding `DB` → `lp-preview-j5v1-db` (shared with the working project: the account is at
   its D1 database limit). Leads carry `landing`; test leads must be deleted after QA.
 - Pages env: `LANDING_ID=design`; secrets `LEADS_SECRET`, `IP_SALT`, `LEADS_USERS` (`owner`, `agency`).
-- Lead e-mails: `MAIL_PROVIDER=resend`, `MAIL_FROM=ישראלביץ אדריכלים <leads@israelevitz.com>`,
-  `LEAD_EMAIL_TO=limor@israelevitz.com`; secret `RESEND_API_KEY` is a send-only key limited to the
-  israelevitz.com domain (Resend, region eu-west-1). Mail goes out once the domain's DNS records
-  (DKIM `resend._domainkey`, MX/TXT on `send`, CNAME `rsend`) are added at the DNS host and verified.
+- Lead e-mails: `MAIL_PROVIDER=resend`, `MAIL_FROM=ישראלביץ אדריכלים - פניות <leads@mail.kesem3d.com>`
+  (a domain already verified in the Resend account; the client does not add DNS records),
+  `LEAD_EMAIL_TO=limor@israelevitz.com`; secret `RESEND_API_KEY` is a send-only key limited to
+  that domain.
 - Google Ads (production build only; defaults in `src/config.ts`): account AW-18450488791,
   lead conversion `pTyMCK_y5MMdENe78N1E` on /thank-you/ once per lead (transaction_id = lead id),
   WhatsApp conversion `lCMbCLPU5scdENe78N1E` (1 ILS). gtag.js loads on first interaction
