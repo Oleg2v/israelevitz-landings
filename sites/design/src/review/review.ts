@@ -1,5 +1,6 @@
 // Review layer (preview only): Koranga-branded dock, design switcher, pinned comments.
-import "./review.css";
+// Inlined and injected on mount, so the stylesheet never reaches the production build.
+import reviewCss from "./review.css?inline";
 import logoSvg from "./koranga-logo.svg?raw";
 
 /* ------------------------------------------------------------------ types */
@@ -1922,6 +1923,7 @@ function render() {
 /* -------------------------------------------------------------- mount */
 export function mountReview() {
   if (document.getElementById("rv-root")) return;
+  document.head.append(h("style", { id: "rv-style" }, reviewCss));
 
   root = h("div", { id: "rv-root", dir: "rtl", lang: "he" });
   pinLayer = h("div", { class: "rv-pins" });

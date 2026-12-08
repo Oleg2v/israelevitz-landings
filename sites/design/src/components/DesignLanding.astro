@@ -1,0 +1,27 @@
+---
+// The full interior-design landing (hero A + sections). Served at /a/ and, in the production
+// build, at the root address too.
+import Landing from "../layouts/Landing.astro";
+import Sections from "./Sections.astro";
+import SiteFooter from "./SiteFooter.astro";
+import FloatingWhatsApp from "./FloatingWhatsApp.astro";
+import HeroA from "./HeroA.astro";
+import rubikHebrew from "../assets/fonts/rubik-hebrew-wght-normal.woff2?url";
+---
+<Landing
+  title="עיצוב פנים לפנטהאוזים ובתים פרטיים | ישראלביץ אדריכלים"
+  variant="a"
+  skipTo="#lead"
+  themeColor="#0d0c0b"
+  design={{ palette: "night", font: "contemporary", space: "regular", card: "glass", btn: "solid" }}
+  preload={[
+    { href: rubikHebrew, type: "font/woff2", crossorigin: true },
+  ]}
+>
+  <main>
+    <HeroA />
+    <Sections />
+  </main>
+  <SiteFooter />
+  <FloatingWhatsApp />
+</Landing>
