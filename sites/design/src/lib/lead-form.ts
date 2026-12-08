@@ -1,5 +1,5 @@
 // Lead form: validation (Israeli phone), honeypot, attribution, submit.
-import { LANDING_ID } from "../config";
+import { LANDING_ID, LEAD_CONVERSION_KEY } from "../config";
 
 const ATTR_KEY = "lp-attr";
 export const ATTR_FIELDS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid"] as const;
@@ -179,6 +179,12 @@ export function initLeadForms() {
           return;
         }
         if (!res.ok) throw new Error(String(res.status));
+        const data = (await res.json().catch(() => ({}))) as { id?: string };
+        if (!honeypot) try {
+          // One Google Ads conversion per lead (never for a filled-in honeypot): /thank-you/ fires it once and clears the mark,
+          // so a reload or a direct visit does not count again. The lead id doubles as transaction_id.
+          sessionStorage.setItem(LEAD_CONVERSION_KEY, data.id || `t${Date.now()}`);
+        } catch {}
         location.href = "/thank-you/";
       } catch {
         status?.classList.remove("sr-only");

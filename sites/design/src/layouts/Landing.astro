@@ -2,7 +2,7 @@
 import "../styles/fonts.css";
 import "../styles/tokens.css";
 import "../styles/base.css";
-import { REVIEW } from "../config";
+import { GTAG, REVIEW } from "../config";
 import ReviewLayer from "../review/ReviewLayer.astro";
 
 export interface DesignDefaults {
@@ -31,6 +31,10 @@ const {
   skipTo,
 } = Astro.props;
 const d = { palette: "ivory", font: "classic", space: "regular", card: "sharp", btn: "solid", ...design };
+// Google Ads base tag: one copy per page, gtag defined globally so later scripts can call it.
+const gtagInit = GTAG.id
+  ? `window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",${JSON.stringify(GTAG.id)});`
+  : "";
 ---
 <!doctype html>
 <html
@@ -85,6 +89,8 @@ const d = { palette: "ivory", font: "classic", space: "regular", card: "sharp", 
         } catch (e) {}
       </script>
     )}
+    {gtagInit && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GTAG.id}`} />}
+    {gtagInit && <script is:inline set:html={gtagInit} />}
     <slot name="head" />
   </head>
   <body>

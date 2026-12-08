@@ -26,11 +26,20 @@ export const LEAD_ENDPOINT: string = import.meta.env.PUBLIC_LEAD_ENDPOINT ?? "/a
 // WhatsApp click beacon (Pages Function functions/api/track.ts). Empty = clicks are not recorded.
 export const TRACK_ENDPOINT: string = import.meta.env.PUBLIC_TRACK_ENDPOINT ?? "/api/track";
 
-// Google Ads (agency code to be provided). Empty = gtag is not loaded.
+// Google Ads (codes from the agency). Production builds only: the working (review) build never
+// loads gtag, so QA there cannot add conversions. PUBLIC_GTAG_* override the defaults.
+const ADS_ON = import.meta.env.PUBLIC_REVIEW !== "1";
 export const GTAG = {
-  id: import.meta.env.PUBLIC_GTAG_ID || "", // e.g. "AW-XXXXXXXXX"
-  conversionLabel: import.meta.env.PUBLIC_GTAG_CONVERSION || "", // e.g. "AW-XXXXXXXXX/abcDEF"
-  waConversion: import.meta.env.PUBLIC_GTAG_WA_CONVERSION || "", // WhatsApp click conversion, e.g. "AW-XXXXXXXXX/ghiJKL"
+  id: import.meta.env.PUBLIC_GTAG_ID ?? (ADS_ON ? "AW-18450488791" : ""),
+  // Lead: fired on /thank-you/ once per submitted lead.
+  conversionLabel: import.meta.env.PUBLIC_GTAG_CONVERSION ?? (ADS_ON ? "AW-18450488791/pTyMCK_y5MMdENe78N1E" : ""),
+  // WhatsApp click (value as in the agency snippet).
+  waConversion: import.meta.env.PUBLIC_GTAG_WA_CONVERSION ?? (ADS_ON ? "AW-18450488791/lCMbCLPU5scdENe78N1E" : ""),
+  waValue: 1.0,
+  currency: "ILS",
 };
+
+/** sessionStorage key: set by the form right before /thank-you/, consumed there once. */
+export const LEAD_CONVERSION_KEY = "lp-lead-conversion";
 
 export const REVIEW = import.meta.env.PUBLIC_REVIEW === "1";

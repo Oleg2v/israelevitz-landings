@@ -18,16 +18,26 @@ function send(payload: Record<string, string>) {
   } catch {}
 }
 
-function onWhatsApp() {
+type Gtag = (...args: unknown[]) => void;
+
+/** Records the click; `done` runs once the Google Ads hit is out (or at once when there is none). */
+function onWhatsApp(done?: () => void) {
   const now = Date.now();
-  if (now - lastSent < 1000) return; // a double tap is one click
+  if (now - lastSent < 1000) return done?.(); // a double tap is one click
   lastSent = now;
   send({ ...attributionPayload(captureAttribution()), kind: "whatsapp", landing: LANDING_ID, page: location.pathname });
-  const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
-  if (GTAG.waConversion && typeof gtag === "function") {
-    try {
-      gtag("event", "conversion", { send_to: GTAG.waConversion });
-    } catch {}
+  const gtag = (window as unknown as { gtag?: Gtag }).gtag;
+  if (!GTAG.waConversion || typeof gtag !== "function") return done?.();
+  try {
+    gtag("event", "conversion", {
+      send_to: GTAG.waConversion,
+      value: GTAG.waValue,
+      currency: GTAG.currency,
+      transport_type: "beacon", // survives the page being backgrounded or left
+      ...(done ? { event_callback: done } : {}),
+    });
+  } catch {
+    done?.();
   }
 }
 
@@ -38,10 +48,22 @@ export function initTracking() {
   captureAttribution(); // store UTM / gclid on arrival even if the visitor never opens the form
   const handler = (e: MouseEvent) => {
     if (e.type === "auxclick" && e.button !== 1) return; // middle click opens the link too
-    const target = e.target as Element | null;
-    if (target?.closest?.(SELECTOR)) onWhatsApp();
+    const link = (e.target as Element | null)?.closest?.(SELECTOR) as HTMLAnchorElement | null;
+    if (!link) return;
+    const sameTab = e.type === "click" && link.target !== "_blank" && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && e.button === 0;
+    if (!sameTab) return onWhatsApp(); // new tab: this page stays, the hit goes out on its own
+    // Same-tab link: hold the navigation until the conversion is sent (at most 800 ms).
+    e.preventDefault();
+    let gone = false;
+    const go = () => {
+      if (gone) return;
+      gone = true;
+      location.href = link.href;
+    };
+    setTimeout(go, 800);
+    onWhatsApp(go);
   };
-  // Capture phase and passive: runs before any other handler and never calls preventDefault.
-  document.addEventListener("click", handler, { capture: true, passive: true });
-  document.addEventListener("auxclick", handler, { capture: true, passive: true });
+  // Capture phase: runs before any other handler.
+  document.addEventListener("click", handler, { capture: true });
+  document.addEventListener("auxclick", handler, { capture: true });
 }
