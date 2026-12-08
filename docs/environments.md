@@ -2,7 +2,7 @@
 
 | | Cloudflare Pages project | URL | Purpose |
 |---|---|---|---|
-| Production | `israelevitz-design` | https://israelevitz-design.pages.dev | Address given to the agency for Google Ads. Placeholder until the release command. |
+| Production | `israelevitz-design` | https://israelevitz-design.pages.dev | Address given to the agency for Google Ads. Interior design landing live since 2026-12-08. |
 | Working | `lp-preview-j5v1` | https://lp-preview-j5v1.pages.dev | All development and previews. Includes the review layer. |
 
 ## Working project
@@ -19,6 +19,19 @@
 ## Production project
 
 - Built without `PUBLIC_REVIEW`: no review code ships. `/api/review/*` returns 404.
+- The root address serves the landing itself (`/a/` serves the same page).
+- D1 binding `DB` → `lp-preview-j5v1-db` (shared with the working project: the account is at
+  its D1 database limit). Leads carry `landing`; test leads must be deleted after QA.
+- Pages env: `LANDING_ID=design`; secrets `LEADS_SECRET`, `IP_SALT`, `LEADS_USERS` (`owner`, `agency`).
+- Not set yet: Google Ads tag (`PUBLIC_GTAG_*` at build time) and lead e-mails
+  (`MAIL_PROVIDER`, `RESEND_API_KEY`, `MAIL_FROM`, `LEAD_EMAIL_TO`).
+
+```
+# production (only on an explicit release command)
+cd sites/design
+SITE_URL=https://israelevitz-design.pages.dev npx astro build --outDir <out>
+npx wrangler pages deploy <out> --project-name israelevitz-design --branch main
+```
 
 ## Deploy
 
