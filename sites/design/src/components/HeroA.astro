@@ -6,13 +6,21 @@ import LeadForm from "./LeadForm.astro";
 import WhatsAppButton from "./WhatsAppButton.astro";
 import { heroA, PHRASES, TRUST } from "../data/hero";
 
-// The client's originals are 2048 px on the long side: the largest copy is the original size,
-// and the browser is told the real displayed width, so it never picks a copy it must enlarge.
-const widths = [640, 960, 1280, 1600, 2048];
+// Copies up to the original size (the bath original is 4620 px wide, the kitchen 2048 px): wide enough
+// for a full-width landscape photo on a 1440 px Retina screen (2880 device px). Vertical photos are drawn
+// at most ~1600 device px wide even on large Retina screens, so they stop at 2048. The browser is told
+// the real displayed width, so it never picks a copy it must enlarge when a large enough one exists.
+const LANDSCAPE_W = [640, 960, 1280, 1600, 2048, 2560, 2880, 3200];
+const PORTRAIT_W = [640, 960, 1280, 1600, 2048];
+const widthsFor = (s: (typeof heroA)[number]) => {
+  const list = (s.src.height > s.src.width ? PORTRAIT_W : LANDSCAPE_W).filter((w) => w <= s.src.width);
+  return list.length ? list : [s.src.width];
+};
 // Phones crop a landscape photo to a short band, so it is drawn wider than the screen (up to ~1.25x);
-// on wide screens a vertical photo is shown whole at full height (~2/3 of the height wide).
+// on wide screens a landscape photo covers a stage a little taller than 16:10 plus the slow zoom
+// (~1.05-1.1x the screen width); a vertical photo is shown whole at full height (~2/3 of the height wide).
 const sizesFor = (s: (typeof heroA)[number]) =>
-  s.src.height > s.src.width ? "(max-width: 1023px) 100vw, 67vh" : "(max-width: 1023px) 125vw, 100vw";
+  s.src.height > s.src.width ? "(max-width: 1023px) 100vw, 67vh" : "(max-width: 1023px) 125vw, 110vw";
 const QUALITY = 85;
 const [first, ...rest] = heroA;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -25,7 +33,7 @@ const portrait = (s: (typeof heroA)[number]) => s.src.height > s.src.width;
       <Picture
         src={first.src}
         alt={first.alt}
-        widths={widths}
+        widths={widthsFor(first)}
         sizes={sizesFor(first)}
         formats={["avif", "webp"]}
         quality={QUALITY}
@@ -39,7 +47,7 @@ const portrait = (s: (typeof heroA)[number]) => s.src.height > s.src.width;
       rest.map((s, i) => (
         <template class="ha-tpl" data-i={i + 1} data-caption={s.caption}>
           <figure class:list={["ha-slide", { "is-portrait": portrait(s) }]} data-i={i + 1} style={`--obj-pos:${s.focus ?? "50% 50%"}`} aria-hidden="true">
-            <Picture src={s.src} alt={s.alt} widths={widths} sizes={sizesFor(s)} formats={["avif", "webp"]} quality={QUALITY} loading="eager" decoding="async" class="ha-img" />
+            <Picture src={s.src} alt={s.alt} widths={widthsFor(s)} sizes={sizesFor(s)} formats={["avif", "webp"]} quality={QUALITY} loading="eager" decoding="async" class="ha-img" />
           </figure>
         </template>
       ))
@@ -152,6 +160,8 @@ const portrait = (s: (typeof heroA)[number]) => s.src.height > s.src.width;
   /* ---------- media ---------- */
   .ha-media {
     position: relative;
+    /* own stacking context: the slideshow lifts slides with z-index 0/1, the scrim stays above them */
+    isolation: isolate;
     height: 42svh;
     min-height: 290px;
     max-height: 460px;
@@ -183,6 +193,7 @@ const portrait = (s: (typeof heroA)[number]) => s.src.height > s.src.width;
   }
   .ha-scrim {
     position: absolute;
+    z-index: 2;
     inset: 0;
     pointer-events: none;
     /* strong enough for white text even on bright, white-walled interiors */
@@ -547,8 +558,8 @@ const portrait = (s: (typeof heroA)[number]) => s.src.height > s.src.width;
       grid-template-rows: auto 1fr auto;
       min-height: max(100svh, 720px);
     }
-    /* Never wider or taller than the originals (2048 x 1366) allow at 100% including the slow
-       zoom: on very large screens the photo stops growing and sits centred on the page colour. */
+    /* On very large screens the photo stops growing (the kitchen original is 2048 x 1366) and sits
+       centred on the page colour. */
     .ha-media {
       position: absolute;
       inset: 0;
