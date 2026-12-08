@@ -23,8 +23,11 @@
 - D1 binding `DB` → `lp-preview-j5v1-db` (shared with the working project: the account is at
   its D1 database limit). Leads carry `landing`; test leads must be deleted after QA.
 - Pages env: `LANDING_ID=design`; secrets `LEADS_SECRET`, `IP_SALT`, `LEADS_USERS` (`owner`, `agency`).
-- Not set yet: Google Ads tag (`PUBLIC_GTAG_*` at build time) and lead e-mails
-  (`MAIL_PROVIDER`, `RESEND_API_KEY`, `MAIL_FROM`, `LEAD_EMAIL_TO`).
+- Lead e-mails: `MAIL_PROVIDER=resend`, `MAIL_FROM=ישראלביץ אדריכלים <leads@israelevitz.com>`,
+  `LEAD_EMAIL_TO=limor@israelevitz.com`; secret `RESEND_API_KEY` is a send-only key limited to the
+  israelevitz.com domain (Resend, region eu-west-1). Mail goes out once the domain's DNS records
+  (DKIM `resend._domainkey`, MX/TXT on `send`, CNAME `rsend`) are added at the DNS host and verified.
+- Not set yet: Google Ads tag (`PUBLIC_GTAG_*` at build time).
 
 ```
 # production (only on an explicit release command)
