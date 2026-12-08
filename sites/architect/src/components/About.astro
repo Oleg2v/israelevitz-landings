@@ -6,7 +6,7 @@ import { ABOUT } from "../data/content";
 <section class="sec sec--alt abt" aria-labelledby="abt-title" data-review-id="about">
   <div class="wrap abt-grid">
     <div class="abt-body">
-      <SectionHead id="abt-title" num="04" eyebrow={ABOUT.eyebrow} title={ABOUT.title} stack />
+      <SectionHead id="abt-title" num="05" eyebrow={ABOUT.eyebrow} title={ABOUT.title} stack />
       {
         ABOUT.paragraphs.map((t) => (
           <p class="abt-p" data-reveal>
@@ -44,18 +44,6 @@ import { ABOUT } from "../data/content";
     </ul>
   </div>
 
-  <div class="wrap">
-    <div class="abt-press" data-reveal data-review-id="about-press">
-      <p class="abt-press-label">{ABOUT.pressLabel}</p>
-      <ul class="abt-press-list" role="list">
-        {ABOUT.press.map((n) => <li><bdi>{n}</bdi></li>)}
-      </ul>
-      <div class="abt-press-more">
-        <p>{ABOUT.tv}</p>
-        <p><bdi>{ABOUT.award}</bdi></p>
-      </div>
-    </div>
-  </div>
 </section>
 
 <style>
@@ -120,48 +108,6 @@ import { ABOUT } from "../data/content";
     font-size: 14px;
     color: var(--ink-2);
   }
-  /* press */
-  .abt-press {
-    display: grid;
-    gap: calc(18px * var(--space));
-    margin-block-start: calc(clamp(56px, 7cqi, 112px) * var(--space));
-    padding-block-start: calc(28px * var(--space));
-    border-top: 1px solid var(--line);
-  }
-  .abt-press-label {
-    margin: 0;
-    font-size: 13px;
-    letter-spacing: 0.02em; /* Hebrew: wide tracking breaks word shapes and detaches the maqaf */
-    color: var(--ink-2);
-  }
-  .abt-press-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    line-height: 1.6;
-    text-wrap: balance;
-  }
-  .abt-press-list li {
-    display: inline-block;
-    margin-inline-end: clamp(20px, 3cqi, 44px);
-    font-family: var(--f-display);
-    font-weight: var(--w-display);
-    font-size: calc(clamp(20px, 2.2cqi, 30px) * var(--display-scale));
-    line-height: 1.2;
-    letter-spacing: 0;
-    color: var(--ink);
-  }
-  .abt-press-more {
-    display: grid;
-    gap: 6px;
-  }
-  .abt-press-more p {
-    margin: 0;
-    text-wrap: pretty;
-    font-size: 14.5px;
-    line-height: 1.6;
-    color: var(--ink-2);
-  }
   @container (min-width: 1000px) {
     .abt-grid {
       grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
@@ -170,14 +116,6 @@ import { ABOUT } from "../data/content";
     }
     .abt-people {
       gap: 24px;
-    }
-    .abt-press {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-      column-gap: 48px;
-      align-items: baseline;
-    }
-    .abt-press-more {
-      grid-column: 2;
     }
   }
 </style>

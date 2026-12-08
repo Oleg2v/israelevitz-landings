@@ -1,5 +1,6 @@
 ---
-// Selected work: two collections (tabs), each with one featured case (swipeable gallery) and more cards.
+// Selected work: collections (tabs when there are several), each with one featured case (swipeable
+// gallery) and more cards.
 import { Picture } from "astro:assets";
 import SectionHead from "./SectionHead.astro";
 import CtaRow from "./CtaRow.astro";
@@ -9,37 +10,42 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const slideWidths = [640, 960, 1280, 1600, 2000];
 const slideSizes = "(min-width: 1100px) 56vw, 88vw";
 const cardWidths = [480, 720, 960, 1280];
-const cardSizes = "(min-width: 700px) 46vw, 80vw";
+const cardSizes = "(min-width: 1050px) 30vw, (min-width: 700px) 46vw, 80vw";
+const tabs = COLLECTIONS.length > 1;
 ---
 <section class="sec prj" id="projects" aria-labelledby="prj-title" data-review-id="projects">
   <div class="wrap">
-    <SectionHead id="prj-title" num="01" eyebrow={PROJECTS.eyebrow} title={PROJECTS.title} lead={PROJECTS.lead} />
+    <SectionHead id="prj-title" num="04" eyebrow={PROJECTS.eyebrow} title={PROJECTS.title} />
 
-    <div class="prj-tabs" role="tablist" aria-label="סוג הפרויקטים" data-tabs data-reveal>
-      {
-        COLLECTIONS.map((c, i) => (
-          <button
-            type="button"
-            class="prj-tab"
-            role="tab"
-            id={`prj-tab-${c.id}`}
-            aria-controls={`prj-panel-${c.id}`}
-            aria-selected={i === 0 ? "true" : "false"}
-            tabindex={i === 0 ? 0 : -1}
-          >
-            {c.label}
-          </button>
-        ))
-      }
-    </div>
+    {
+      tabs && (
+      <div class="prj-tabs" role="tablist" aria-label="סוג הפרויקטים" data-tabs data-reveal>
+        {
+          COLLECTIONS.map((c, i) => (
+            <button
+              type="button"
+              class="prj-tab"
+              role="tab"
+              id={`prj-tab-${c.id}`}
+              aria-controls={`prj-panel-${c.id}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+            >
+              {c.label}
+            </button>
+          ))
+        }
+      </div>
+      )
+    }
 
     {
       COLLECTIONS.map((c, i) => (
         <div
           class="prj-panel"
-          role="tabpanel"
+          role={tabs ? "tabpanel" : undefined}
           id={`prj-panel-${c.id}`}
-          aria-labelledby={`prj-tab-${c.id}`}
+          aria-labelledby={tabs ? `prj-tab-${c.id}` : undefined}
           hidden={i !== 0}
           data-review-id={`projects-${c.id}`}
         >
@@ -80,10 +86,12 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
             <div class="case-body" data-reveal>
               <p class="case-place">{c.case.place}</p>
               <h3 class="case-title" id={`case-${c.case.id}`}>{c.case.latin ? <bdi>{c.case.name}</bdi> : c.case.name}</h3>
-              <p class="case-lead">{c.case.lead}</p>
-              <ul class="case-points" role="list">
-                {c.case.points.map((t) => <li>{t}</li>)}
-              </ul>
+              {c.case.lead && <p class="case-lead">{c.case.lead}</p>}
+              {c.case.points?.length ? (
+                <ul class="case-points" role="list">
+                  {c.case.points.map((t) => <li>{t}</li>)}
+                </ul>
+              ) : null}
               <dl class="case-facts">
                 {c.case.facts.map((f) => (
                   <div>
@@ -126,7 +134,7 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
                       </>
                     ))}
                   </p>
-                  <p class="card-line">{card.line}</p>
+                  {card.line && <p class="card-line">{card.line}</p>}
                 </div>
               </li>
             ))}
@@ -135,7 +143,7 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
       ))
     }
 
-    <CtaRow text="רוצים לשמוע איך זה יכול להיראות אצלכם?" reviewId="projects-cta" />
+    <CtaRow text={PROJECTS.cta} reviewId="projects-cta" />
   </div>
 </section>
 
@@ -505,12 +513,10 @@ const cardSizes = "(min-width: 700px) 46vw, 80vw";
       column-gap: var(--prj-gap);
     }
   }
-  @container (min-width: 1200px) {
+  /* facades: three across, kept landscape so the whole house stays in the frame */
+  @container (min-width: 1000px) {
     .cards:not(.cards--solo) {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .cards:not(.cards--solo) .card-media :global(.card-img) {
-      aspect-ratio: 4 / 5;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 

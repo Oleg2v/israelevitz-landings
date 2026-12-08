@@ -1,0 +1,115 @@
+---
+// Questions and answers from the permit page. Native <details>: works without scripts, keyboard and
+// screen readers included; the first answer starts open.
+import SectionHead from "./SectionHead.astro";
+import { FAQ } from "../data/content";
+---
+<section class="sec faq" id="faq" aria-labelledby="faq-title" data-review-id="faq">
+  <div class="wrap faq-grid">
+    <SectionHead id="faq-title" num="06" eyebrow={FAQ.eyebrow} title={FAQ.title} stack />
+    <div class="faq-list">
+      {
+        FAQ.items.map((it, i) => (
+          <details class="faq-item" open={i === 0} data-reveal>
+            <summary class="faq-q">
+              <h3>{it.q}</h3>
+              <span class="faq-icon" aria-hidden="true" />
+            </summary>
+            <p class="faq-a">{it.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-grid {
+    display: grid;
+    gap: 0;
+  }
+  .faq-list {
+    border-bottom: 1px solid var(--line);
+  }
+  .faq-item {
+    border-top: 1px solid var(--line);
+  }
+  .faq-q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 48px;
+    padding-block: calc(20px * var(--space));
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq-q::-webkit-details-marker {
+    display: none;
+  }
+  .faq-q h3 {
+    margin: 0;
+    font-family: var(--f-display);
+    font-weight: var(--w-display-strong);
+    font-size: calc(clamp(19px, 1.5cqi, 23px) * var(--display-scale));
+    line-height: 1.35;
+    letter-spacing: var(--ls-display);
+    text-wrap: pretty;
+  }
+  .faq-q:focus-visible {
+    outline: 2px solid var(--focus, currentColor);
+    outline-offset: 4px;
+  }
+  /* plus that turns into a minus */
+  .faq-icon {
+    position: relative;
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+  }
+  .faq-icon::before,
+  .faq-icon::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1.5px;
+    margin-top: -0.75px;
+    background: currentColor;
+    transition: transform 0.3s var(--ease-out);
+  }
+  .faq-icon::after {
+    transform: rotate(90deg);
+  }
+  .faq-item[open] .faq-icon::after {
+    transform: rotate(0deg);
+  }
+  .faq-a {
+    margin: 0;
+    padding-block-end: calc(24px * var(--space));
+    max-width: 68ch;
+    font-size: clamp(16px, 0.5cqi + 13.5px, 17.5px);
+    line-height: 1.75;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  @media (hover: hover) {
+    .faq-q:hover h3 {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq-icon::before,
+    .faq-icon::after {
+      transition: none;
+    }
+  }
+  @container (min-width: 1000px) {
+    .faq-grid {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      column-gap: clamp(48px, 7cqi, 128px);
+      align-items: start;
+    }
+  }
+</style>

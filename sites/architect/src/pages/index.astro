@@ -1,7 +1,25 @@
 ---
-// Root address: the review hub in the working (review) build, the landing itself in production.
-import { REVIEW } from "../config";
-import ReviewHub from "../components/ReviewHub.astro";
-import DesignLanding from "../components/DesignLanding.astro";
+// Landing 2: licensed architect for building permits (אדריכל מורשה להיתר).
+import Landing from "../layouts/Landing.astro";
+import Sections from "../components/Sections.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import FloatingWhatsApp from "../components/FloatingWhatsApp.astro";
+import HeroA from "../components/HeroA.astro";
+import rubikHebrew from "../assets/fonts/rubik-hebrew-wght-normal.woff2?url";
 ---
-{REVIEW ? <ReviewHub /> : <DesignLanding />}
+<Landing
+  title="אדריכל מורשה להיתר לבניית בית פרטי | ישראלביץ אדריכלים"
+  description="היתר בנייה במסלול מהיר: ישראלביץ אדריכלים משלבים ניסיון אדריכלי של עשרות שנים והסמכה להנפקת היתרי בנייה."
+  variant="a"
+  skipTo="#lead"
+  themeColor="#0d0c0b"
+  design={{ palette: "night", font: "contemporary", space: "regular", card: "glass", btn: "solid" }}
+  preload={[{ href: rubikHebrew, type: "font/woff2", crossorigin: true }]}
+>
+  <main>
+    <HeroA />
+    <Sections />
+  </main>
+  <SiteFooter />
+  <FloatingWhatsApp />
+</Landing>

@@ -1,14 +1,13 @@
 ---
 // Centred full-screen composition shared by the system pages (thank-you, 404): inset frame, logo, short rule.
 import Logo from "./Logo.astro";
-import { REVIEW } from "../config";
 interface Props {
   class?: string;
   reviewId?: string;
 }
 const { class: cls = "", reviewId } = Astro.props;
 ---
-<main class:list={["sys", cls, { "sys--review": REVIEW }]} data-review-id={reviewId}>
+<main class:list={["sys", cls]} data-review-id={reviewId}>
   <div class="sys-frame" aria-hidden="true"></div>
   <div class="sys-content">
     <Logo />
@@ -34,10 +33,6 @@ const { class: cls = "", reviewId } = Astro.props;
     --air-block: clamp(12px, 3.5vh, 32px);
     padding: calc(var(--frame-t) + var(--air-block)) calc(var(--frame-r) + 12px) calc(var(--frame-b) + var(--air-block)) calc(var(--frame-l) + 12px);
     color: var(--ink);
-  }
-  /* preview only: the frame ends above the review bar (at most 50px tall, 10-16px off the bottom) instead of running under it */
-  .sys--review {
-    --frame-b: calc(76px + env(safe-area-inset-bottom));
   }
   .sys-frame {
     position: absolute;

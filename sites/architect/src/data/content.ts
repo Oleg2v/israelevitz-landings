@@ -1,26 +1,22 @@
-// Page content below the hero. Every fact comes from the studio's own website (israelevitz.com):
-// project pages, the penthouse and private-house design pages, the About page and the press pages.
-// Lines are condensed from the published texts; nothing here is invented.
+// Page content below the hero. Every sentence is taken word for word from the studio's permit page
+// (israelevitz.com/אדריכל-מורשה-להיתר; its blog list is left out). Project names, places, areas and
+// years come from the project pages on israelevitz.com; the photos are the studio's own.
 import type { ImageMetadata } from "astro";
-import phLiving from "../assets/projects/penthouse-jerusalem-living.jpg";
-import phLibrary from "../assets/projects/penthouse-jerusalem-library.jpg";
-import phDining from "../assets/projects/penthouse-jerusalem-dining.jpg";
-import phKitchen from "../assets/projects/penthouse-jerusalem-kitchen.jpg";
-import phRoof from "../assets/projects/penthouse-jerusalem-roof.jpg";
-import phBedroom from "../assets/projects/penthouse-jerusalem-bedroom.jpg";
-import wKitchen from "../assets/projects/w-apartment-kitchen.jpg";
-import wLiving from "../assets/projects/w-apartment-living.jpg";
-import veilLiving from "../assets/projects/veil-house-living.jpg";
-import veilKitchen from "../assets/projects/veil-house-kitchen.jpg";
-import veilEvening from "../assets/projects/veil-house-evening.jpg";
-import veilSpiral from "../assets/projects/veil-house-spiral.jpg";
-import veilBedroom from "../assets/projects/veil-house-bedroom.jpg";
-import phStoneStair from "../assets/projects/penthouse-jerusalem-stone-stair.jpg";
-import phRoofKitchen from "../assets/projects/penthouse-jerusalem-roof-kitchen.jpg";
-import obsidianLiving from "../assets/projects/obsidian-house-living.jpg";
-import auraLiving from "../assets/projects/aura-house-living.jpg";
-import lumaKitchen from "../assets/projects/luma-house-kitchen.jpg";
-import mytheraBedroom from "../assets/projects/mythera-house-bedroom.jpg";
+import atariaLawn from "../assets/projects/ataria-house-lawn.jpg";
+import monarchTrees from "../assets/projects/monarch-house-trees.jpg";
+import monarchCantilever from "../assets/projects/monarch-house-cantilever.jpg";
+import monarchPool from "../assets/projects/monarch-house-pool.jpg";
+import monarchSlope from "../assets/projects/monarch-house-slope.jpg";
+import monarchGarden from "../assets/projects/monarch-house-garden.jpg";
+import monarchSide from "../assets/projects/monarch-house-side.jpg";
+import monarchEntry from "../assets/projects/monarch-house-entry.jpg";
+import obsidianFront from "../assets/projects/obsidian-house-front.jpg";
+import gelerenterStreet from "../assets/projects/gelerenter-house-street.jpg";
+import incisionStreet from "../assets/projects/incision-house-street.jpg";
+import eaveGarden from "../assets/projects/eave-house-garden.jpg";
+import apertureStreet from "../assets/projects/aperture-house-street.jpg";
+import mrFacade from "../assets/projects/mr-house-facade.jpg";
+import veilNight from "../assets/projects/veil-house-facade-night.jpg";
 import founderDan from "../assets/studio/founder-dan.jpg";
 import founderHila from "../assets/studio/founder-hila.jpg";
 
@@ -31,8 +27,8 @@ export type Case = {
   name: string;
   latin?: boolean; // the name is in Latin script
   place: string;
-  lead: string;
-  points: string[];
+  lead?: string;
+  points?: string[];
   facts: Fact[];
   photos: Photo[];
 };
@@ -41,85 +37,81 @@ export type Card = {
   name: string;
   place: string;
   facts: string;
-  line: string;
+  line?: string;
   photos: Photo[]; // the first one leads; a lone card in a collection shows two
 };
 export type Collection = { id: string; label: string; case: Case; cards: Card[] };
 
 const M2 = "מ״ר";
 
+/** Opening section: the page's intro and its first heading. */
+export const INTRO = {
+  eyebrow: "מסלול רישוי עצמי",
+  title: "היתר בנייה במסלול מהיר",
+  quote: "הדרך להגשמת החזון האדריכלי של בית פרטי אינה חייבת להיות רצופה בתקופות המתנה ממושכות לקבלת היתר בנייה.",
+  paragraphs: [
+    "משרד ישראלביץ אדריכלים מציע ללקוחותיו אפשרות לקדם פרויקטים של בנייה פרטית במסלול רישוי עצמי, המשלב בין ניסיון אדריכלי של עשרות שנים לבין הסמכה להנפקת היתרי בנייה. השילוב מאפשר לצמצם את התלות בהליכי הרישוי הרגילים, לקצר את הדרך לתחילת הבנייה ולנהל את הפרויקט מתוך ודאות תכנונית וכלכלית גבוהה יותר.",
+    "בשונה מהליך הרישוי הרגיל, שבו הסמכות להנפקת היתר בנייה נתונה לרשות הרישוי המקומית, אדריכל מורשה להיתר הוא בעל הסמכה מיוחדת המאפשרת לו להנפיק היתרי בנייה בעצמו, בכפוף להוראות החוק ולקבלת האישורים הנדרשים. מסלול רישוי באמצעות מורשה להיתר מתאים בעיקר למבנים בייעוד מגורים, כאשר התכנון עומד בהוראות התוכנית החלה ואינו מצריך שינוי שלה, בקשת הקלות או שימוש חורג, ובכפוף ליתר תנאי המסלול.",
+  ],
+  photo: { src: atariaLawn, alt: "בית פרטי חד־קומתי עם קירות זכוכית, פרגולת בטון ומדשאה, במושב אמונים", focus: "45% 55%" } as Photo,
+};
+
+export const BENEFITS = {
+  eyebrow: "יתרונות",
+  title: "מהם היתרונות בעבודה עם אדריכל מורשה להיתר?",
+  lead: "מעבר לקיצור זמני היתר הבנייה, רישוי עצמי בבנייה מעניק לבעלי מגרשים וליזמים שורה של יתרונות בעלי משמעות לאורך הפרויקט:",
+  steps: [
+    { t: "חיסכון בזמן", d: "צמצום שלבי ההמתנה בהליכי הרישוי והתקדמות יעילה יותר לקראת הבנייה." },
+    { t: "ודאות כלכלית", d: "צמצום החשיפה להוצאות הנלוות לעיכובים, ובהן עלויות מימון, שכירות והתייקרות עלויות הביצוע." },
+    { t: "רציפות תכנונית", d: "תיאום בין הדרישות האדריכליות וההנדסיות של הפרויקט." },
+    { t: "ניצול מיטבי של זכויות הבנייה", d: "גיבוש פתרונות אדריכליים הממצים את האפשרויות הקיימות במסגרת התוכנית החלה." },
+    { t: "ניהול יעיל של הפרויקט", d: "ריכוז האחריות התכנונית והרישויית תחת קורת גג אחת." },
+  ],
+};
+
+export const STAGES = {
+  eyebrow: "מתי פונים",
+  title: "באיזה שלב ניתן לפנות למשרדנו לקבלת היתר בנייה לבית פרטי?",
+  lead: "שירותי מורשה להיתר במשרד ישראלביץ אדריכלים מתאימים ללקוחות הנמצאים בשלבים שונים של הפרויקט:",
+  steps: [
+    { t: "לפני רכישת מגרש ובחינת פוטנציאל הבנייה." },
+    { t: "לקראת תכנון בית פרטי או וילה." },
+    { t: "במסגרת פרויקט הריסת בית קיים ובניית בית חדש במקומו." },
+    { t: "במהלך תכנון אדריכלי שכבר החל." },
+    { t: "לאחר השלמת תוכניות אדריכליות." },
+    { t: "כאשר הליך קבלת היתר הבנייה מתעכב ונבחנת האפשרות לעבור למסלול רישוי עצמי." },
+  ],
+  note: "גם אם בחרתם כבר אדריכל או שאתם מחזיקים בתוכניות אדריכליות מוכנות, ניתן לפנות למשרדנו לבחינת האפשרות לקדם את היתר הבנייה באמצעות מורשה להיתר.",
+};
+
 export const PROJECTS = {
-  eyebrow: "פרויקטים נבחרים",
-  title: "בתים שתוכננו סביב האנשים שגרים בהם",
-  lead: "פנטהאוזים, דירות ובתים פרטיים שבהם האדריכלות ועיצוב הפנים תוכננו יחד, כשפה אחת לבית כולו.",
+  eyebrow: "פרויקטים",
+  title: "בתים פרטיים ווילות בהתאמה אישית",
+  cta: "השאירו פרטים לקבלת מידע נוסף ולבחינת התאמת הפרויקט שלכם למסלול רישוי עצמי.",
 };
 
 export const COLLECTIONS: Collection[] = [
   {
-    id: "penthouses",
-    label: "פנטהאוזים ודירות",
-    case: {
-      id: "jerusalem-penthouse",
-      name: "פנטהאוז דופלקס בירושלים",
-      place: "מתחם פארק המסילה, ירושלים",
-      lead: "איחדנו דירת פנטהאוז ודירה נוספת לבית רחב ידיים בן שתי קומות, עבור משפחה של תושבי חוץ: מרחב שמרגיש חי, נוח ונושם סביב השנה, ולא רק ״דירת נופש״ שמחכה לבעליה.",
-      points: [
-        "חלל ציבורי פתוח שמחבר בין המטבח, פינת האוכל והסלון",
-        "ספריית מתכת מרחפת עם קמין אתנול, שמחלקת את החלל בלי לחסום את האור והנוף",
-        "עץ אלון טבעי, אבן טאג׳ מאהל ופרקט רחב, בפלטה רגועה ועל־זמנית",
-        "קומת גג עם בריכה, מטבח חוץ ופינות ישיבה מוצלות מול נוף ירושלים",
-      ],
-      facts: [
-        { k: "סוג", v: "פנטהאוז דופלקס" },
-        { k: "היקף", v: "תכנון אדריכלי ועיצוב פנים" },
-      ],
-      photos: [
-        { src: phDining, alt: "פינת אוכל עגולה לצד גרם מדרגות מרחף עם מעקה כבלים", caption: "פינת האוכל והמדרגות" },
-        { src: phLiving, alt: "סלון הפנטהאוז: ספריית מתכת מרחפת עם קמין אתנול ויציאה למרפסת", caption: "ספריית המתכת והקמין" },
-        { src: phLibrary, alt: "ספריית נגרות כהה עד התקרה עם תאורת לד נסתרת בכל תא", caption: "חדר הלימוד" },
-        { src: phKitchen, alt: "מטבח עם אי מרכזי משיש כהה ושולחן אוכל ארוך", caption: "מטבח לאירוח" },
-        { src: phRoof, alt: "בריכה על הגג עם דק עץ וצמחייה מול נוף ירושלים", caption: "קומת הגג" },
-        { src: phBedroom, alt: "חדר שינה עם קיר מרופד, תאורה עקיפה ווילונות שקופים", caption: "חדר שינה" },
-      ],
-    },
-    cards: [
-      {
-        id: "w-apartment",
-        name: "W Apartment",
-        place: "מגדל \u2068W PRIME\u2069, תל אביב",
-        facts: `140 ${M2} · 2017`,
-        line: "דירה במגדל מגורים: קיר ארונות כהה, פרקט עץ ונוף העיר מכל חלון.",
-        photos: [
-          { src: wLiving, alt: "סלון בדירה במגדל W PRIME עם חלון רחב אל נוף תל אביב", focus: "50% 55%" },
-          { src: wKitchen, alt: "מטבח בדירה במגדל W PRIME: קיר ארונות שחור ואי מטבח", focus: "50% 55%" },
-        ],
-      },
-    ],
-  },
-  {
     id: "houses",
     label: "בתים פרטיים",
     case: {
-      id: "veil-house",
-      name: "VEIL House",
+      id: "monarch-house",
+      name: "MONARCH House",
       latin: true,
-      place: "ראשון לציון",
-      lead: "בית למשפחה עם שישה ילדים: קומת קרקע שקופה ופתוחה אל הגינה, וקומה עליונה מוגנת שבה סבכה אורגנית וחצרות פרטיות שומרות על פרטיות.",
-      points: [
-        "בטון חשוף, זכוכית, פלדה ועץ, כשפה חומרית אחת מבפנים ומבחוץ",
-        "גרם מדרגות ספירלי שיוצר מוקד פיסולי בין המפלסים",
-        "בריכת שיקוף עם עץ במרכזה, שנראית מהסלון",
-      ],
+      place: "מכבים–רעות",
       facts: [
+        { k: "שטח מגרש", v: `1,000 ${M2}` },
         { k: "שטח בנוי", v: `350 ${M2}` },
-        { k: "שנת סיום", v: "2023" },
+        { k: "שנת סיום", v: "2025" },
       ],
       photos: [
-        { src: veilKitchen, alt: "מטבח ושולחן אוכל ארוך, ומאחוריהם גרם מדרגות ספירלי", caption: "מטבח ופינת אוכל" },
-        { src: veilLiving, alt: "סלון פתוח לגינה עם שולחן זכוכית אובלי ותקרת בטון חשוף", caption: "חלל המגורים" },
-        { src: veilSpiral, alt: "מבט מלמטה אל גרם המדרגות הספירלי בתוך מסך מוטות", caption: "המדרגות הספירליות" },
-        { src: veilBedroom, alt: "חדר שינה עם קיר זכוכית, ומאחוריו הסבכה האורגנית וצמחיית החצר הפרטית", caption: "חדר שינה מול החצר הפרטית" },
-        { src: veilEvening, alt: "מבט ערב אל חלל המגורים דרך קיר זכוכית ובריכת שיקוף", caption: "בריכת השיקוף בערב" },
+        { src: monarchTrees, alt: "בית MONARCH: קומה עליונה מבטון וחזית זכוכית, מעל קומת קרקע פתוחה אל הבריכה, מבעד לעצי הגינה", focus: "60% 45%" },
+        { src: monarchCantilever, alt: "הקומה העליונה של בית MONARCH נשלחת בקונזולה מעל הבריכה וחלל הישיבה שמתחתיה", focus: "50% 40%" },
+        { src: monarchPool, alt: "קומת הקרקע של בית MONARCH פתוחה אל בריכה ארוכה, מתחת לקומה העליונה המחופה עץ", focus: "50% 55%" },
+        { src: monarchSlope, alt: "בית MONARCH על מגרש משופע, ממבט מהגינה התחתונה", focus: "40% 45%" },
+        { src: monarchGarden, alt: "בית MONARCH ממבט מהגינה: עצים, מדשאה ושתי הקומות של הבית", focus: "45% 45%" },
+        { src: monarchSide, alt: "חזית הבטון הארוכה של בית MONARCH לאורך הרחוב", focus: "60% 50%" },
+        { src: monarchEntry, alt: "שביל הכניסה לבית MONARCH בין קירות בהירים ועצים", focus: "50% 55%" },
       ],
     },
     cards: [
@@ -127,85 +119,103 @@ export const COLLECTIONS: Collection[] = [
         id: "obsidian-house",
         name: "OBSIDIAN House",
         place: "קיסריה",
-        facts: `400 ${M2} · 2022`,
-        line: "קיר עץ אגוז, אבן כהה ומתכת, בצבעוניות מונוכרומטית.",
-        photos: [{ src: obsidianLiving, alt: "סלון עם קיר עץ אגוז וספות אפורות בבית OBSIDIAN", focus: "55% 55%" }],
+        facts: `מגרש 630 ${M2} · 400 ${M2} בנוי · 2022`,
+        photos: [{ src: obsidianFront, alt: "חזית בית OBSIDIAN בקיסריה: מעטפת כהה וגאומטרית לצד קיר אבן בהיר", focus: "60% 45%" }],
       },
       {
-        id: "aura-house",
-        name: "AURA House",
-        place: "בית הכרם, ירושלים",
-        facts: `745 ${M2} · 2024`,
-        line: "אבן טבעית, משטחים מינרליים, מתכת, זכוכית ואמנות.",
-        photos: [{ src: auraLiving, alt: "חלל מגורים פתוח עם ספות בהירות, מטבח כהה ומחיצת רפפות בבית AURA", focus: "50% 55%" }],
+        id: "gelerenter-house",
+        name: "Gelerenter House",
+        place: "אירוס",
+        facts: `מגרש 500 ${M2} · 300 ${M2} בנוי · 2021`,
+        photos: [{ src: gelerenterStreet, alt: "בית Gelerenter: תיבת בטון ופלדה כהה המונחת בהסטה מעל קומת הקרקע", focus: "50% 50%" }],
       },
       {
-        id: "luma-house",
-        name: "LUMA House",
-        place: "עין איילה",
-        facts: `500 ${M2} · 2018`,
-        line: "בטון, עץ טיק וזכוכית, באור טבעי שמשתנה לאורך היום.",
-        photos: [{ src: lumaKitchen, alt: "מטבח עם אי כהה וקיר עץ, פתוח אל החצר בבית LUMA", focus: "55% 55%" }],
+        id: "incision-house",
+        name: "INCISION House",
+        place: "קיסריה",
+        facts: `מגרש 630 ${M2} · 400 ${M2} בנוי · 2022`,
+        photos: [{ src: incisionStreet, alt: "חזית בית INCISION בקיסריה: נפח כהה לצד קיר לבן מחורר, ממבט מהרחוב", focus: "45% 50%" }],
       },
       {
-        id: "mythera-house",
-        name: "MYTHERA House",
-        place: "סביון",
-        facts: `500 ${M2} · 2024`,
-        line: "אבן, זכוכית ומתכת בגוונים מאופקים, סביב חצר משפחתית.",
-        photos: [{ src: mytheraBedroom, alt: "חדר שינה עם קיר שיש בדוגמת עורקים שחור־לבן בבית MYTHERA", focus: "50% 50%" }],
+        id: "eave-house",
+        name: "EAVE House",
+        place: "עומר",
+        facts: `מגרש 600 ${M2} · 280 ${M2} בנוי · 2024`,
+        photos: [{ src: eaveGarden, alt: "בית EAVE בעומר: גג בטון משופע, חזית זכוכית, קיר אבן וחיפוי עץ, מול גינה מדברית", focus: "50% 50%" }],
+      },
+      {
+        id: "aperture-house",
+        name: "APERTURE House",
+        place: "תל אביב",
+        facts: `מגרש 566 ${M2} · 400 ${M2} בנוי · 2023`,
+        photos: [{ src: apertureStreet, alt: "חזית לבנה של בית APERTURE בתל אביב עם מסגרת פתוחה ועצים בחצר הקדמית", focus: "40% 45%" }],
+      },
+      {
+        id: "mr-house",
+        name: "MR House",
+        place: "נחלת יהודה, ראשון לציון",
+        facts: `מגרש 468 ${M2} · 300 ${M2} בנוי · 2020`,
+        photos: [{ src: mrFacade, alt: "בית MR: קומה עליונה מבטון ועץ כהה מעל קומת קרקע מזוגגת, בשעת ערב", focus: "50% 50%" }],
       },
     ],
   },
 ];
 
-export const APPROACH = {
-  eyebrow: "הגישה שלנו",
-  title: "בית שמרגיש נכון, לא רק נראה מרשים",
-  quote: "ההבדל טמון בפרטים הקטנים: גוון העץ, המרקם של האבן, התאורה שמעל פינת האוכל.",
-  lead: "המטרה אינה ליצור בתים שנראים זהים, אלא להעניק לכל בית אופי משלו, בהתאם לטעם האישי ולאורח החיים של הדיירים.",
-  photo: { src: phStoneStair, alt: "גרם מדרגות מרחף לצד קיר אבן טבעית ומעקה כבלים דקים, באור טבעי", focus: "62% 50%" } as Photo,
-  principles: [
-    { t: "אור ונוף", d: "פתחים וחלונות גבוהים שמכניסים אור טבעי ומחברים את הבית אל הנוף והסביבה." },
-    { t: "חומרים טבעיים", d: "עץ, אבן, זכוכית, מתכת ובטון. המפגש בין חומרים בעלי אופי שונה מעניק לחלל עומק." },
-    { t: "נגרות בהתאמה אישית", d: "אחסון אינטגרלי וארונות בקו אחיד שמפחיתים עומס חזותי, בלי להתפשר על נוחות." },
-    { t: "שכבות של אור", d: "פרופילים שקועים, לד נסתר ותאורה ממוקדת, שנבחרים לפי איכות האור והשימוש בחלל." },
-  ],
-};
-
-export const PROCESS = {
-  eyebrow: "תהליך העבודה",
-  title: "איך אנחנו עובדים",
-  lead: "אדריכלות ועיצוב פנים תחת קורת גג אחת: מהרעיון הראשון, דרך התכנון ועד הליווי בביצוע.",
-  steps: [
-    { t: "הקשבה", d: "מכירים אתכם: הצרכים, ההעדפות והשאיפות, איך נראה היום שלכם, האירוח והתחביבים." },
-    { t: "תפיסה עיצובית", d: "מתגבשת שפה אחת לבית כולו: חלוקת החללים, החומרים, הצבעים והתאורה." },
-    { t: "תכנון מפורט", d: "תכנון דקדקני, עד פרטי הנגרות, שמאפשר עבודה מהירה ומדויקת בשטח עם מינימום שינויים." },
-    { t: "ליווי עד המפתח", d: "ליווי מקצועי במהלך הביצוע ובבחירת חומרי הגמר, וכשנדרש גם מול הרשויות וההיתרים." },
-  ],
-};
-
 export const ABOUT = {
-  eyebrow: "הסטודיו",
-  title: "דן והילה ישראלביץ",
+  eyebrow: "המשרד",
+  title: "ישראלביץ אדריכלים משלבים ניסיון אדריכלי וסמכויות רישוי",
   paragraphs: [
-    "כבר למעלה מעשרים שנה מתכננים ויוצרים בתים פרטיים ומרחבי חיים מפנקים, מהמשרד בתל אביב.",
-    "תהליכי עבודה הדוקים מתורגמים לתכנון מקצועי ומדויק, ולרצף אחד בין האדריכלות לעיצוב הפנים, תחת קורת גג אחת, עם מענה וליווי לאורך כל הדרך.",
+    "עם עשרות שנות ניסיון בתכנון בתים פרטיים ווילות בהתאמה אישית, משרד ישראלביץ אדריכלים מביא עמו היכרות מעמיקה עם הליכי התכנון והבנייה, דרישות הרשויות והמורכבות הכרוכה בקידום פרויקטים של בנייה פרטית.",
+    "הסמכת מורשה להיתר מרחיבה את המעטפת המקצועית של המשרד ומאפשרת לחבר בין איכות אדריכלית, חשיבה יצירתית ויעילות תהליכית, מבלי להתפשר על החזון האדריכלי ועל הסטנדרטים של הפרויקט.",
   ],
   people: [
     { name: "דני ישראלביץ׳", role: "אדריכל, בעלים", photo: { src: founderDan, alt: "דני ישראלביץ׳", focus: "50% 30%" } as Photo },
     { name: "הילה דינאי ישראלביץ", role: "אדריכלית, בעלים", photo: { src: founderHila, alt: "הילה דינאי ישראלביץ", focus: "50% 50%" } as Photo },
   ],
-  pressLabel: "פרויקטים של הסטודיו פורסמו ב־",
-  press: ["The New York Times", "dwell", "ArchDaily", "Domus", "Archello", "גלובס", "TheMarker", "ynet"],
-  tv: "בטלוויזיה: ״הבתים היפים בישראל״, ״על הסט עם נועה תשבי״",
-  award: "Luxury Lifestyle Awards 2022 · Architect Studio, Israel",
+};
+
+export const FAQ = {
+  eyebrow: "שאלות נפוצות",
+  title: "שאלות ותשובות",
+  items: [
+    {
+      q: "מהו אדריכל מורשה להיתר?",
+      a: "אדריכל מורשה להיתר הוא אדריכל רשוי בעל הסמכה מיוחדת מטעם רשם המהנדסים והאדריכלים, המאפשרת לו להנפיק היתרי בנייה בפרויקטים העומדים בתנאי החוק. הסמכה זו מאפשרת לצמצם את התלות בהליכי הרישוי הרגילים ולקצר את הדרך משלב התכנון לתחילת הבנייה.",
+    },
+    {
+      q: "מי יכול להיות מורשה להיתר?",
+      a: "אדריכל רשוי העומד בדרישות החוק מבחינת ותק, ניסיון מקצועי והיקף פעילות בתחום התכנון והרישוי, וקיבל הסמכה מתאימה מטעם רשם המהנדסים והאדריכלים. לא כל אדריכל רשוי מחזיק בסמכות להנפיק היתרי בנייה באופן עצמאי.",
+    },
+    {
+      q: "כמה זמן לוקח להוציא היתר בנייה באמצעות אדריכל מורשה להיתר?",
+      a: "משך קבלת היתר הבנייה תלוי במאפייני הפרויקט, במורכבות התכנון ובאישורים הנדרשים. היתר בנייה במסלול מהיר באמצעות מורשה להיתר עשוי לקצר משמעותית את זמני הרישוי בהשוואה למסלול הרגיל, אך לא ניתן להתחייב לפרק זמן אחיד לכל פרויקט.",
+    },
+    {
+      q: "האם כל בית פרטי מתאים למסלול רישוי עצמי בבנייה?",
+      a: "לא בהכרח. המסלול מתאים בעיקר למבנים בייעוד מגורים, כאשר התכנון תואם את הוראות התוכנית החלה ואינו מצריך הקלות, שימוש חורג או שינוי של התוכנית, ובכפוף ליתר תנאי החוק. במשרד ישראלביץ אדריכלים ניתן לבחון את מאפייני הפרויקט ואת התאמתו למסלול.",
+    },
+    {
+      q: "האם ניתן לעבור למסלול רישוי עצמי כאשר היתר הבנייה מתעכב בוועדה המקומית?",
+      a: "במקרים מסוימים ניתן לבחון מעבר למסלול רישוי באמצעות מורשה להיתר, גם לאחר שהחל הליך הרישוי הרגיל. האפשרות תלויה בשלב שבו נמצא הפרויקט, במצב הבקשה להיתר ובעמידה בתנאי החוק.",
+    },
+    {
+      q: "האם היתר בנייה שהונפק על ידי מורשה להיתר שווה בתוקפו להיתר מהוועדה המקומית?",
+      a: "כן. היתר בנייה שהונפק כדין על ידי אדריכל מורשה להיתר הוא היתר בנייה בעל תוקף חוקי, בדומה להיתר שהונפק במסגרת הליך הרישוי הרגיל.",
+    },
+    {
+      q: "כיצד ניתן לבדוק אם הפרויקט שלי מתאים למסלול רישוי באמצעות מורשה להיתר?",
+      a: "בין שאתם נמצאים לפני רכישת מגרש, בשלבי תכנון בית פרטי או במהלך הליכי הרישוי, ניתן לפנות למשרד ישראלביץ אדריכלים לבחינת התאמת הפרויקט למסלול. השאירו פרטים ונשמח לבחון עמכם את האפשרויות העומדות בפניכם לקידום היתר הבנייה.",
+    },
+  ],
 };
 
 export const CONTACT = {
-  eyebrow: "שיחת ייעוץ",
-  title: "תכנון חווית המגורים שלכם מתחילה בשיחה",
-  lead: "השאירו פרטים ונחזור אליכם בהקדם, או כתבו לנו בוואטסאפ.",
+  eyebrow: "בדיקת התאמה",
+  title: "האם הפרויקט שלכם מתאים למסלול רישוי עצמי?",
+  paragraphs: [
+    "מתכננים לבנות בית פרטי, נמצאים בשלבי תכנון מתקדמים או מעוניינים לקצר את הליך קבלת היתר הבנייה?",
+    "גם אם אינכם בטוחים שהפרויקט שלכם עומד בתנאים הנדרשים למסלול רישוי באמצעות מורשה להיתר, אנו מזמינים אתכם להשאיר פרטים. צוות המשרד יבחן עמכם את מאפייני הפרויקט, את האפשרויות העומדות בפניכם ואת התאמתו למסלול.",
+  ],
   address: "ויקטור הוגו 17, תל אביב",
-  photo: { src: phRoofKitchen, alt: "מטבח חוץ מתחת לפרגולה בקומת הגג של הפנטהאוז בירושלים", focus: "56% 62%" } as Photo,
+  photo: { src: veilNight, alt: "חזית בית VEIL בראשון לציון בשעת ערב: סבכה אורגנית מוארת וקומת קרקע מזוגגת", focus: "55% 50%" } as Photo,
 };

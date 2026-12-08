@@ -1,17 +1,15 @@
 ---
 import { Picture } from "astro:assets";
 import SectionHead from "./SectionHead.astro";
-import { APPROACH } from "../data/content";
-
-const pad = (n: number) => String(n).padStart(2, "0");
+import { INTRO } from "../data/content";
 ---
-<section class="sec sec--alt apr" aria-labelledby="apr-title" data-review-id="approach">
+<section class="sec sec--alt apr" id="fast-track" aria-labelledby="apr-title" data-review-id="intro">
   <div class="wrap apr-grid">
     <figure class="apr-media" data-reveal>
       {/* sizes: the 3:2 photo is cover-cropped into a 4:5 box (~40vw wide) at >=1000px, so it needs ~1.9x that width */}
       <Picture
-        src={APPROACH.photo.src}
-        alt={APPROACH.photo.alt}
+        src={INTRO.photo.src}
+        alt={INTRO.photo.alt}
         widths={[600, 900, 1200, 1600, 2000, 2400]}
         sizes="(min-width: 1000px) 75vw, 100vw"
         formats={["avif", "webp"]}
@@ -19,32 +17,24 @@ const pad = (n: number) => String(n).padStart(2, "0");
         loading="lazy"
         decoding="async"
         class="apr-img"
-        style={APPROACH.photo.focus ? `object-position:${APPROACH.photo.focus}` : undefined}
+        style={INTRO.photo.focus ? `object-position:${INTRO.photo.focus}` : undefined}
       />
     </figure>
 
     <div class="apr-body">
-      <SectionHead id="apr-title" num="02" eyebrow={APPROACH.eyebrow} title={APPROACH.title} stack />
+      <SectionHead id="apr-title" num="01" eyebrow={INTRO.eyebrow} title={INTRO.title} stack />
       <blockquote class="apr-quote" data-reveal>
-        <p>{APPROACH.quote}</p>
+        <p>{INTRO.quote}</p>
       </blockquote>
-      <p class="apr-lead" data-reveal>{APPROACH.lead}</p>
-      <ol class="apr-list" role="list">
-        {
-          APPROACH.principles.map((p, i) => (
-            <li class="apr-item" data-reveal>
-              <span class="apr-n" aria-hidden="true">{pad(i + 1)}</span>
-              <h3 class="apr-t">{p.t}</h3>
-              <p class="apr-d">{p.d}</p>
-            </li>
-          ))
-        }
-      </ol>
+      {INTRO.paragraphs.map((t) => <p class="apr-lead" data-reveal>{t}</p>)}
     </div>
   </div>
 </section>
 
 <style>
+  .apr-lead:last-child {
+    margin-block-end: 0;
+  }
   .apr-grid {
     display: grid;
     gap: calc(clamp(36px, 5cqi, 64px) * var(--space));
@@ -84,7 +74,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     text-wrap: pretty;
   }
   .apr-lead {
-    margin: 0;
+    margin: 0 0 calc(14px * var(--space));
     max-width: 52ch;
     font-size: 16.5px;
     line-height: 1.7;

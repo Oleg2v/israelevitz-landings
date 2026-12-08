@@ -1,16 +1,20 @@
 ---
-// Everything below the hero, shared by both variants. Look and feel come from the design tokens,
-// so the review switcher restyles these sections together with the hero.
-import Projects from "./Projects.astro";
+// Everything below the hero, in the order of the permit page: the fast track, its benefits, when to
+// apply, the studio's houses, the studio, questions and answers, and the closing form.
 import Approach from "./Approach.astro";
 import Process from "./Process.astro";
+import Projects from "./Projects.astro";
 import About from "./About.astro";
+import Faq from "./Faq.astro";
 import Contact from "./Contact.astro";
+import { BENEFITS, STAGES } from "../data/content";
 ---
-<Projects />
 <Approach />
-<Process />
+<Process id="benefits" num="02" data={BENEFITS} />
+<Process id="stages" num="03" alt data={{ ...STAGES, note: undefined }} cta={STAGES.note} />
+<Projects />
 <About />
+<Faq />
 <Contact />
 
 <script>

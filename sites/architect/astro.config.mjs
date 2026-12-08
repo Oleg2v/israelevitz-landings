@@ -1,7 +1,7 @@
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  site: process.env.SITE_URL || "https://israelevitz-design.pages.dev",
+  site: process.env.SITE_URL || "https://israelevitz-architect.pages.dev",
   output: "static",
   trailingSlash: "always",
   build: { format: "directory", inlineStylesheets: "auto" },

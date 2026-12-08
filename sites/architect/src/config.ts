@@ -1,7 +1,7 @@
 // Central landing configuration. Values that differ between the working and the
 // production project come from build-time env (PUBLIC_*) or Pages env vars.
 
-export const LANDING_ID = "design"; // stored with every lead (shared DB for both landings)
+export const LANDING_ID = "architect"; // stored with every lead (shared DB for both landings)
 
 export const STUDIO = {
   nameHe: "ישראלביץ אדריכלים",
@@ -16,7 +16,7 @@ export const LEGAL = {
 };
 
 const WA_NUMBER = "972542321340";
-const WA_TEXT = "היי, הגעתי מהאתר ואשמח לשמוע על עיצוב פנים";
+const WA_TEXT = "היי, הגעתי מהאתר ואשמח לשמוע על היתר בנייה באמצעות אדריכל מורשה להיתר";
 export const WHATSAPP_URL = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(WA_TEXT)}`;
 
 // Form endpoint (Pages Function functions/api/lead.ts). Override with PUBLIC_LEAD_ENDPOINT;
@@ -26,8 +26,9 @@ export const LEAD_ENDPOINT: string = import.meta.env.PUBLIC_LEAD_ENDPOINT ?? "/a
 // WhatsApp click beacon (Pages Function functions/api/track.ts). Empty = clicks are not recorded.
 export const TRACK_ENDPOINT: string = import.meta.env.PUBLIC_TRACK_ENDPOINT ?? "/api/track";
 
-// Google Ads (codes from the agency). Production builds only: the working (review) build never
-// loads gtag, so QA there cannot add conversions. PUBLIC_GTAG_* override the defaults.
+// Google Ads (same account and conversions as landing 1, as agreed with the agency). Production
+// builds only: the preview build (PUBLIC_REVIEW=1) never loads gtag, so QA there cannot add
+// conversions. PUBLIC_GTAG_* override the defaults.
 const ADS_ON = import.meta.env.PUBLIC_REVIEW !== "1";
 export const GTAG = {
   id: import.meta.env.PUBLIC_GTAG_ID ?? (ADS_ON ? "AW-18450488791" : ""),
@@ -42,4 +43,5 @@ export const GTAG = {
 /** sessionStorage key: set by the form right before /thank-you/, consumed there once. */
 export const LEAD_CONVERSION_KEY = "lp-lead-conversion";
 
+/** Preview build: no Google Ads, a small "preview" note on system screens. */
 export const REVIEW = import.meta.env.PUBLIC_REVIEW === "1";

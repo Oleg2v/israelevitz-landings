@@ -1,28 +1,35 @@
 ---
 import SectionHead from "./SectionHead.astro";
 import CtaRow from "./CtaRow.astro";
-import { PROCESS } from "../data/content";
 
+// A numbered list section: the benefits (title + line) and the stages (title only).
+interface Props {
+  id: string;
+  num: string;
+  alt?: boolean; // the alternate section background
+  data: { eyebrow: string; title: string; lead?: string; steps: { t: string; d?: string }[]; note?: string };
+  cta?: string;
+}
+const { id, num, alt = false, data, cta } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, "0");
+const plain = data.steps.every((s) => !s.d);
 ---
-<section class="sec prc" aria-labelledby="prc-title" data-review-id="process">
+<section class:list={["sec prc", { "sec--alt": alt, "prc--plain": plain }]} id={id} aria-labelledby={`${id}-title`} data-review-id={id}>
   <div class="wrap">
-    <SectionHead id="prc-title" num="03" eyebrow={PROCESS.eyebrow} title={PROCESS.title} lead={PROCESS.lead} />
+    <SectionHead id={`${id}-title`} num={num} eyebrow={data.eyebrow} title={data.title} lead={data.lead} />
     <ol class="prc-steps" role="list">
       {
-        PROCESS.steps.map((s, i) => (
+        data.steps.map((s, i) => (
           <li class="prc-step" data-reveal>
             <span class="prc-n" aria-hidden="true">{pad(i + 1)}</span>
-            <h3 class="prc-t">
-              <span class="sr-only">{`שלב ${i + 1}: `}</span>
-              {s.t}
-            </h3>
-            <p class="prc-d">{s.d}</p>
+            {s.d ? <h3 class="prc-t">{s.t}</h3> : <p class="prc-t">{s.t}</p>}
+            {s.d && <p class="prc-d">{s.d}</p>}
           </li>
         ))
       }
     </ol>
-    <CtaRow text="השלב הראשון הוא שיחה. נשמח להכיר." reviewId="process-cta" />
+    {data.note && <p class="prc-note" data-reveal>{data.note}</p>}
+    {cta && <CtaRow text={cta} reviewId={`${id}-cta`} />}
   </div>
 </section>
 
@@ -76,9 +83,32 @@ const pad = (n: number) => String(n).padStart(2, "0");
     color: var(--ink-2);
     text-wrap: pretty;
   }
+  /* stages are one sentence each: body-size text instead of a display title */
+  .prc--plain .prc-t {
+    font-family: var(--f-body);
+    font-weight: 400;
+    font-size: clamp(17px, 0.5cqi + 14px, 19px);
+    line-height: 1.55;
+    letter-spacing: 0;
+    text-wrap: pretty;
+  }
+  .prc-note {
+    margin: calc(clamp(28px, 3cqi, 44px) * var(--space)) 0 0;
+    padding-block-start: calc(22px * var(--space));
+    max-width: 62ch;
+    border-top: 1px solid var(--line);
+    font-size: clamp(16px, 0.6cqi + 13px, 18px);
+    line-height: 1.7;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .prc-note + :global(.cta) {
+    margin-block-start: calc(clamp(28px, 3cqi, 44px) * var(--space));
+  }
   @container (min-width: 960px) {
     .prc-steps {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: calc(clamp(28px, 3cqi, 44px) * var(--space));
       column-gap: clamp(24px, 3cqi, 48px);
     }
     .prc-step {
