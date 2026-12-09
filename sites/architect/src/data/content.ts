@@ -1,5 +1,6 @@
-// Page content below the hero. Every sentence is taken word for word from the studio's permit page
-// (israelevitz.com/אדריכל-מורשה-להיתר; its blog list is left out). Project names, places, areas and
+// Page content below the hero. Sentences come word for word from the studio's permit page
+// (israelevitz.com/אדריכל-מורשה-להיתר; its blog list is left out), except the headings and lines the
+// agency rewrote (benefits and stages titles, stages note, projects CTA, about title, contact title). Project names, places, areas and
 // years come from the project pages on israelevitz.com; the photos are the studio's own.
 import type { ImageMetadata } from "astro";
 import atariaLawn from "../assets/projects/ataria-house-lawn.jpg";
@@ -17,6 +18,9 @@ import eaveGarden from "../assets/projects/eave-house-garden.jpg";
 import apertureStreet from "../assets/projects/aperture-house-street.jpg";
 import mrFacade from "../assets/projects/mr-house-facade.jpg";
 import veilNight from "../assets/projects/veil-house-facade-night.jpg";
+import atariaVineyard from "../assets/projects/ataria-house-vineyard.jpg";
+import vectorCorner from "../assets/projects/vector-house-corner.jpg";
+import veilDusk from "../assets/projects/veil-house-facade-dusk.jpg";
 import founderDan from "../assets/studio/founder-dan.jpg";
 import founderHila from "../assets/studio/founder-hila.jpg";
 
@@ -58,7 +62,7 @@ export const INTRO = {
 
 export const BENEFITS = {
   eyebrow: "יתרונות",
-  title: "מהם היתרונות בעבודה עם אדריכל מורשה להיתר?",
+  title: "היתרונות בעבודה עם אדריכל מורשה היתר!",
   lead: "מעבר לקיצור זמני היתר הבנייה, רישוי עצמי בבנייה מעניק לבעלי מגרשים וליזמים שורה של יתרונות בעלי משמעות לאורך הפרויקט:",
   steps: [
     { t: "חיסכון בזמן", d: "צמצום שלבי ההמתנה בהליכי הרישוי והתקדמות יעילה יותר לקראת הבנייה." },
@@ -71,8 +75,7 @@ export const BENEFITS = {
 
 export const STAGES = {
   eyebrow: "מתי פונים",
-  title: "באיזה שלב ניתן לפנות למשרדנו לקבלת היתר בנייה לבית פרטי?",
-  lead: "שירותי מורשה להיתר במשרד ישראלביץ אדריכלים מתאימים ללקוחות הנמצאים בשלבים שונים של הפרויקט:",
+  title: "שירות מורשה להיתר מתאים לשלבים שונים של הפרויקט",
   steps: [
     { t: "לפני רכישת מגרש ובחינת פוטנציאל הבנייה." },
     { t: "לקראת תכנון בית פרטי או וילה." },
@@ -81,13 +84,13 @@ export const STAGES = {
     { t: "לאחר השלמת תוכניות אדריכליות." },
     { t: "כאשר הליך קבלת היתר הבנייה מתעכב ונבחנת האפשרות לעבור למסלול רישוי עצמי." },
   ],
-  note: "גם אם בחרתם כבר אדריכל או שאתם מחזיקים בתוכניות אדריכליות מוכנות, ניתן לפנות למשרדנו לבחינת האפשרות לקדם את היתר הבנייה באמצעות מורשה להיתר.",
+  note: "גם אם בחרתם אדריכל או שיש לכם תוכניות מוכנות, אנחנו יכולים לקדם עבורכם את היתר הבנייה במהירות.",
 };
 
 export const PROJECTS = {
   eyebrow: "פרויקטים",
   title: "בתים פרטיים ווילות בהתאמה אישית",
-  cta: "השאירו פרטים לקבלת מידע נוסף ולבחינת התאמת הפרויקט שלכם למסלול רישוי עצמי.",
+  cta: "לבדיקת זכאות להיתר מהיר, השאירו פרטים ונחזור אליכם בהקדם",
 };
 
 export const COLLECTIONS: Collection[] = [
@@ -115,6 +118,28 @@ export const COLLECTIONS: Collection[] = [
       ],
     },
     cards: [
+      // the three houses of the hero slideshow come first, so every caption there has its card here
+      {
+        id: "ataria-house",
+        name: "ATARIA House",
+        place: "אמונים",
+        facts: `מגרש 1,000 ${M2} · 236 ${M2} בנוי · 2025`,
+        photos: [{ src: atariaVineyard, alt: "בית ATARIA באמונים: בית חד־קומתי עם קירות זכוכית ופרגולת בטון, מול כרם ענבים", focus: "50% 45%" }],
+      },
+      {
+        id: "vector-house",
+        name: "VECTOR House",
+        place: "קיסריה",
+        facts: `מגרש 600 ${M2} · 300 ${M2} בנוי · 2025`,
+        photos: [{ src: vectorCorner, alt: "בית VECTOR בקיסריה על מגרש פינתי: גג משופע כהה וחזית זכוכית דו־קומתית, בשעת ערב", focus: "40% 45%" }],
+      },
+      {
+        id: "veil-house",
+        name: "VEIL House",
+        place: "ראשון לציון",
+        facts: `מגרש 500 ${M2} · 350 ${M2} בנוי · 2023`,
+        photos: [{ src: veilDusk, alt: "חזית בית VEIL בראשון לציון עטופה בסבכה אורגנית מוארת מבפנים, בשעת ערב", focus: "50% 45%" }],
+      },
       {
         id: "obsidian-house",
         name: "OBSIDIAN House",
@@ -163,7 +188,7 @@ export const COLLECTIONS: Collection[] = [
 
 export const ABOUT = {
   eyebrow: "המשרד",
-  title: "ישראלביץ אדריכלים משלבים ניסיון אדריכלי וסמכויות רישוי",
+  title: "משלבים ניסיון אדריכלי וסמכויות רישוי",
   paragraphs: [
     "עם עשרות שנות ניסיון בתכנון בתים פרטיים ווילות בהתאמה אישית, משרד ישראלביץ אדריכלים מביא עמו היכרות מעמיקה עם הליכי התכנון והבנייה, דרישות הרשויות והמורכבות הכרוכה בקידום פרויקטים של בנייה פרטית.",
     "הסמכת מורשה להיתר מרחיבה את המעטפת המקצועית של המשרד ומאפשרת לחבר בין איכות אדריכלית, חשיבה יצירתית ויעילות תהליכית, מבלי להתפשר על החזון האדריכלי ועל הסטנדרטים של הפרויקט.",
@@ -211,7 +236,7 @@ export const FAQ = {
 
 export const CONTACT = {
   eyebrow: "בדיקת התאמה",
-  title: "האם הפרויקט שלכם מתאים למסלול רישוי עצמי?",
+  title: "האם הפרויקט שלכם זכאי להיתר מהיר?",
   paragraphs: [
     "מתכננים לבנות בית פרטי, נמצאים בשלבי תכנון מתקדמים או מעוניינים לקצר את הליך קבלת היתר הבנייה?",
     "גם אם אינכם בטוחים שהפרויקט שלכם עומד בתנאים הנדרשים למסלול רישוי באמצעות מורשה להיתר, אנו מזמינים אתכם להשאיר פרטים. צוות המשרד יבחן עמכם את מאפייני הפרויקט, את האפשרויות העומדות בפניכם ואת התאמתו למסלול.",

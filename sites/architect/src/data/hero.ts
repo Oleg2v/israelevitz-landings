@@ -1,6 +1,6 @@
 // Hero slideshow: facades of private houses designed by the studio (photos and project facts from
-// israelevitz.com). Every line of text comes from the studio's permit page
-// (israelevitz.com/אדריכל-מורשה-להיתר), word for word or as a fragment of a sentence there.
+// israelevitz.com; each house also has a card in the projects grid). The title, the last phrase and
+// the form heading are the agency's wording; the other lines come from the studio's permit page.
 import type { ImageMetadata } from "astro";
 import atariaVineyard from "../assets/projects/ataria-house-vineyard.jpg";
 import monarchCantilever from "../assets/projects/monarch-house-cantilever.jpg";
@@ -23,20 +23,20 @@ export const heroA: Shot[] = [
 ];
 
 /** H1 of the permit page, one visual line per item. */
-export const TITLE = ["אדריכל מורשה להיתר", "לבניית בית פרטי"];
+export const TITLE = ["אדריכל מורשה היתר", "מקצר את ההליך הבירוקרטי בשנה"];
 
 /** Lines under the title, one per slide (fragments of the page's intro and benefits). */
 export const PHRASES = [
   "היתר בנייה במסלול מהיר",
   "לקצר את הדרך לתחילת הבנייה",
   "ודאות תכנונית וכלכלית גבוהה יותר",
-  "ריכוז האחריות התכנונית והרישויית תחת קורת גג אחת",
+  "חסכון בכסף וקיצור זמן המתנה להיתר (לעיתים בשנה).",
 ];
 
 export const TRUST = ["ניסיון אדריכלי של עשרות שנים", "הסמכה להנפקת היתרי בנייה", "בתים פרטיים ווילות בהתאמה אישית"];
 
 /** The page's closing heading, and the last line of its FAQ. */
 export const HERO_FORM = {
-  title: "האם הפרויקט שלכם מתאים למסלול רישוי עצמי?",
-  subtitle: "השאירו פרטים ונשמח לבחון עמכם את האפשרויות העומדות בפניכם לקידום היתר הבנייה.",
+  title: "האם הפרויקט שלכם זכאי להיתר מהיר?",
+  subtitle: "השאירו פרטים ונחזור אליכם בהקדם.",
 };

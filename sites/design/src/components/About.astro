@@ -7,6 +7,10 @@ import { ABOUT } from "../data/content";
   <div class="wrap abt-grid">
     <div class="abt-body">
       <SectionHead id="abt-title" num="04" eyebrow={ABOUT.eyebrow} title={ABOUT.title} stack />
+      <p class="abt-motto" data-reveal>
+        <span class="abt-motto-main">{ABOUT.motto[0]}</span>
+        <span class="abt-motto-sub">{ABOUT.motto[1]}</span>
+      </p>
       {
         ABOUT.paragraphs.map((t) => (
           <p class="abt-p" data-reveal>
@@ -65,6 +69,27 @@ import { ABOUT } from "../data/content";
   }
   .abt-p:last-child {
     margin-block-end: 0;
+  }
+  /* headline + subline in the display face; the subline is smaller and quieter */
+  .abt-motto {
+    display: grid;
+    gap: calc(8px * var(--space));
+    margin: 0 0 calc(22px * var(--space));
+    max-width: 34em;
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    letter-spacing: var(--ls-display);
+    text-wrap: balance;
+  }
+  .abt-motto-main {
+    font-size: calc(clamp(22px, 1.9cqi, 30px) * var(--display-scale));
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .abt-motto-sub {
+    font-size: calc(clamp(17px, 1.3cqi, 21px) * var(--display-scale));
+    line-height: 1.35;
+    color: var(--ink-2);
   }
   .abt-p {
     margin: 0 0 calc(16px * var(--space));

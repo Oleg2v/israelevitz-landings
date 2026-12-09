@@ -4,10 +4,12 @@ interface Props {
   text: string;
   button?: string;
   reviewId?: string;
+  /** a light panel that stands out on the dark page */
+  light?: boolean;
 }
-const { text, button = "לתיאום שיחת ייעוץ", reviewId } = Astro.props;
+const { text, button = "לתיאום שיחת ייעוץ", reviewId, light = false } = Astro.props;
 ---
-<div class="cta" data-reveal data-review-id={reviewId}>
+<div class:list={["cta", { "cta--light": light }]} data-reveal data-review-id={reviewId}>
   <p class="cta-text">{text}</p>
   <div class="cta-actions">
     <a class="btn cta-btn" href="#contact">
@@ -51,14 +53,6 @@ const { text, button = "לתיאום שיחת ייעוץ", reviewId } = Astro.pr
   }
   .cta-actions :global(.cta-wa) {
     padding: calc(15px * var(--space, 1)) calc(28px * var(--space, 1));
-    border-color: var(--field-line);
-  }
-  @media (hover: hover) {
-    /* the secondary action stays quieter than the primary button on hover, in every button style */
-    .cta-actions :global(.cta-wa:hover) {
-      border-color: var(--ink);
-      background: color-mix(in srgb, var(--ink) 6%, transparent);
-    }
   }
   /* the two buttons pair up from tablet width; the sentence moves beside them only when it fits on one line */
   @container (min-width: 560px) {
@@ -74,5 +68,29 @@ const { text, button = "לתיאום שיחת ייעוץ", reviewId } = Astro.pr
       align-items: center;
       column-gap: 48px;
     }
+  }
+
+  /* light panel: the page's cream as the ground, its dark tone as ink. Tokens are re-declared here
+     because the root ones (field line, buttons) were resolved against the dark palette.
+     Text 14:1, primary button 14:1, WhatsApp label 7.8:1. */
+  .cta--light {
+    --ink: #1d1b18;
+    --ink-2: #4a453e;
+    --line: rgba(29, 27, 24, 0.16);
+    --field-line: rgba(29, 27, 24, 0.55);
+    --focus: #1d1b18;
+    --btn-bg: #1d1b18;
+    --btn-ink: #efe9df;
+    --btn-border: 1px solid #1d1b18;
+    color: var(--ink);
+    background: #efe9df;
+    border-top: 0;
+    border-radius: var(--radius);
+    padding: calc(clamp(28px, 4cqi, 56px) * var(--space)) clamp(22px, 4.5cqi, 64px);
+    box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.6);
+  }
+  .cta--light .cta-text {
+    color: var(--ink);
+    font-size: calc(clamp(23px, 2.4cqi, 36px) * var(--display-scale));
   }
 </style>

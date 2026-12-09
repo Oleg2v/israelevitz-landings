@@ -51,14 +51,6 @@ const { text, button = "לתיאום שיחת ייעוץ", reviewId } = Astro.pr
   }
   .cta-actions :global(.cta-wa) {
     padding: calc(15px * var(--space, 1)) calc(28px * var(--space, 1));
-    border-color: var(--field-line);
-  }
-  @media (hover: hover) {
-    /* the secondary action stays quieter than the primary button on hover, in every button style */
-    .cta-actions :global(.cta-wa:hover) {
-      border-color: var(--ink);
-      background: color-mix(in srgb, var(--ink) 6%, transparent);
-    }
   }
   /* the two buttons pair up from tablet width; the sentence moves beside them only when it fits on one line */
   @container (min-width: 560px) {

@@ -142,6 +142,12 @@ picture > source {
   }
 }
 
+/* WhatsApp brand green on every WhatsApp button; dark green text (white on #25d366 is only ~2:1) */
+:root {
+  --wa: #25d366;
+  --wa-hover: #1ebe5a;
+  --wa-ink: #072b16;
+}
 .wa-btn {
   display: inline-flex;
   align-items: center;
@@ -151,8 +157,9 @@ picture > source {
   /* same vertical box as .btn, so stacked or paired buttons are always the same height */
   padding: calc(15px * var(--space, 1)) calc(22px * var(--space, 1));
   border-radius: var(--btn-radius);
-  border: 1px solid currentColor;
-  color: inherit;
+  border: 1px solid var(--wa);
+  background: var(--wa);
+  color: var(--wa-ink);
   text-decoration: none;
   font-weight: 500;
   font-size: 16px;
@@ -171,6 +178,8 @@ picture > source {
 @media (hover: hover) {
   .wa-btn:hover {
     transform: translateY(-1px);
+    background: var(--wa-hover);
+    border-color: var(--wa-hover);
   }
 }
 /* press feedback on touch too (after the hover lift, so it wins while pressed) */

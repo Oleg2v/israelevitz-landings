@@ -228,10 +228,6 @@ const portrait = (s: (typeof heroA)[number]) => s.src.height > s.src.width;
     min-height: 44px; /* touch target; same as the top pill on B */
     padding: 8px 14px;
     font-size: 14px;
-    border-color: rgba(247, 243, 236, 0.45);
-    background: rgba(13, 12, 11, 0.25);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
   }
 
   /* ---------- copy ---------- */
@@ -395,22 +391,9 @@ const portrait = (s: (typeof heroA)[number]) => s.src.height > s.src.width;
     height: 1px;
     background: var(--line);
   }
-  @media (max-width: 1023px) {
-    .ha-card :global(.lf-sub) {
-      display: none;
-    }
-  }
   .ha-card :global(.ha-wa) {
     justify-content: center;
     width: 100%;
-    color: var(--ink);
-    border-color: var(--field-line);
-  }
-  @media (hover: hover) {
-    .ha-card :global(.ha-wa:hover) {
-      border-color: var(--ink);
-      background: color-mix(in srgb, var(--ink) 6%, transparent);
-    }
   }
 
   /* ---------- bottom ---------- */

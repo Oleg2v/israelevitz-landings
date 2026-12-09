@@ -67,8 +67,9 @@ const fid = (s: string) => `${id}-${s}`;
       <span class="lf-err" id={fid("phone-err")} aria-live="polite"></span>
     </div>
   </div>
-  <div class="lf-hp" aria-hidden="true">
-    <label for={fid("website")}>אתר</label>
+  {/* spam trap: invisible and unreachable for people (inert also keeps the iOS keyboard arrows off it); bots fill it */}
+  <div class="lf-hp" aria-hidden="true" inert>
+    <label for={fid("website")}>נא להשאיר ריק</label>
     <input id={fid("website")} name="website" type="text" tabindex="-1" autocomplete="off" />
   </div>
   <div class="lf-consent">

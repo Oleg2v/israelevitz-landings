@@ -52,16 +52,9 @@ import { GTAG, LEAD_CONVERSION_KEY } from "../../config";
       margin: -4px 0 0;
     }
   }
-  /* an outline button like every other WhatsApp button (>= 3:1 border), not the faint frame colour */
+  /* WhatsApp green comes from .wa-btn */
   :global(.ty) :global(.ty-wa) {
     max-width: 100%;
     padding-inline: 16px; /* fixed, so the one-line label fits 360px phones in every spacing */
-    border-color: var(--field-line);
-  }
-  @media (hover: hover) {
-    :global(.ty) :global(.ty-wa:hover) {
-      border-color: var(--ink);
-      background: color-mix(in srgb, var(--ink) 6%, transparent);
-    }
   }
 </style>
