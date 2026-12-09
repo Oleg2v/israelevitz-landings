@@ -3,7 +3,7 @@
 | | Cloudflare Pages project | URL | Purpose |
 |---|---|---|---|
 | Production | `israelevitz-design` | https://israelevitz-design.pages.dev | Address given to the agency for Google Ads. Interior design landing live since 2026-12-08. |
-| Landing 2 | `israelevitz-architect` | https://preview.israelevitz-architect.pages.dev (preview branch) | Licensed-architect / permit landing. Production branch `main` not deployed yet. |
+| Landing 2 | `israelevitz-architect` | https://israelevitz-architect.pages.dev (production, `main`); review: https://preview.israelevitz-architect.pages.dev | Licensed-architect / permit landing. In production since 2026-12-09. |
 | Working | `lp-preview-j5v1` | https://lp-preview-j5v1.pages.dev | All development and previews. Includes the review layer. |
 
 ## Working project
@@ -51,7 +51,8 @@ npx wrangler pages deploy dist --project-name lp-preview-j5v1 --branch main
 
 ## Landing 2 project (`israelevitz-architect`)
 
-- Production branch `main` — nothing deployed until the release command. Preview branch `preview`
+- Production branch `main` → https://israelevitz-architect.pages.dev (released 2026-12-09; `noindex, nofollow`
+  and robots.txt exactly as on landing 1). Preview branch `preview`
   → https://preview.israelevitz-architect.pages.dev (built with `PUBLIC_REVIEW=1`: no Google Ads tags,
   `noindex`).
 - D1 binding `DB` → the same shared database; leads and clicks carry `landing=architect`, so the
@@ -60,4 +61,10 @@ npx wrangler pages deploy dist --project-name lp-preview-j5v1 --branch main
   the same `MAIL_FROM`; secrets `LEADS_SECRET`, `IP_SALT`, `LEADS_USERS`, `RESEND_API_KEY`
   (its own send-only key limited to the mail domain).
 - `LEAD_EMAIL_TO`: production `limor@israelevitz.com`; preview `delivered@resend.dev` (Resend test inbox).
-- Google Ads: same account and conversion actions as landing 1 (production build only).
+- Google Ads: same account and conversion actions as landing 1 (production build only; gtag.js loads
+  lazily, on first interaction or after 3.5 s). The lead conversion is shared with landing 1 for now:
+  when the agency sends a separate label for this landing, replace `conversionLabel` in
+  `sites/architect/src/config.ts` and redeploy production.
+- Production deploy:
+  `SITE_URL=https://israelevitz-architect.pages.dev npx astro build --outDir <dir>`, then
+  `wrangler pages deploy <dir> --project-name israelevitz-architect --branch main`.
