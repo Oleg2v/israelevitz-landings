@@ -11,7 +11,7 @@ Migration: `db/migrations/leads/0001_leads.sql` (idempotent, `CREATE ... IF NOT 
 |---|---|---|
 | `leads` | `POST /api/lead` (form) | name, phone (`05XXXXXXXX`), landing, page, first entry page, referrer, UTM, gclid, device, status (`new`/`talked`/`closed`), note |
 | `clicks` | `POST /api/track` (WhatsApp beacon) | landing, page, first entry page, referrer, UTM, gclid, device |
-| `rate_hits` | all of the above + panel login | throttle hits keyed by an HMAC of the client IP (raw IPs are never stored); rows older than a day are pruned |
+| `rate_hits` | all of the above + panel login | throttle hits keyed by an HMAC of the client IP (raw IPs are never stored); rows older than a day are pruned. Also the 10-second "one WhatsApp click per device and landing" slot (`wa-once:<landing>:<kind>:<HMAC of IP + user agent>`) |
 
 `db/migrations/leads/0002_hub_status.sql` adds `hub_status` to `leads` and `clicks`: the result of the
 copy to the agency panel (`sent`, `duplicate`, `failed:<why>`, `test:` prefix for tests, NULL = not

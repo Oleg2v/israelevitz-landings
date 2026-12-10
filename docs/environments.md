@@ -44,7 +44,9 @@ npx wrangler pages deploy <out> --project-name israelevitz-design --branch main
 
 Since 2026-12-10 every lead and WhatsApp click is also copied to the agency's shared panel
 https://koranga-leads.pages.dev (repo Oleg2v/leads-hub, client `israelevitz`; the landing shows as
-"עיצוב פנים" / "אדריכלות" there). The copy runs after the visitor already has the answer
+"עיצוב פנים" / "אדריכל מורשה היתר" there). The label follows the row's `landing` field: the copy always
+carries the landing's permanent address (`LANDING_URL` in `functions/_lib/hub.ts`), whatever host the
+page was opened on, so a custom domain added later does not change it. The copy runs after the visitor already has the answer
 (`functions/_lib/hub.ts`); the row here, Limor's e-mail and the Google Ads conversions are unchanged.
 The hub sends no e-mail of its own for this client.
 
@@ -58,6 +60,9 @@ The hub sends no e-mail of its own for this client.
   subject, and the hub stores it marked as a test. Delete test rows after QA (landing tables and hub).
 - After a production deploy wait a minute before a test lead: for a few seconds some requests are
   still served by the previous version, which knows no test mode and e-mails Limor.
+- WhatsApp clicks: a repeat tap from the same device (IP + browser, hashed) on the same landing within
+  10 seconds of the last recorded click is not recorded again (`/api/track`). This applies to the old panel
+  too, since both read the same table. The Google Ads WhatsApp conversion fires in the browser and is unchanged.
 - The old panel `/leads/` keeps working until the owner says to switch it off. Status and note edits
   made there are not copied; at switch-off run `scripts/israelevitz-status-sync.sql` in the hub repo.
 
