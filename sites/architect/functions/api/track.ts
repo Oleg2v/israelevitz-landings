@@ -4,6 +4,7 @@ import {
   cleanPath,
   clientKey,
   deviceFromUA,
+  deviceKey,
   hitStmt,
   isForeignOrigin,
   isTestRequest,
@@ -18,6 +19,7 @@ import { type ClickRecord, clickToHub } from "../_lib/hub";
 const LIMIT = 30; // stored clicks per client
 const WINDOW_MS = 10 * 60 * 1000;
 const KINDS = new Set(["whatsapp"]);
+const REPEAT_MS = 10 * 1000; // a repeat tap from the same device on the same landing within this is not a new click
 
 const empty = (status: number) => new Response(null, { status, headers: { "cache-control": "no-store" } });
 
@@ -35,10 +37,25 @@ export async function onRequest(ctx: Ctx): Promise<Response> {
   const key = `track:${await clientKey(env, request)}`;
   if (await overLimit(env.DB, key, LIMIT, WINDOW_MS)) return empty(429);
 
+  const landing = landingOf(b.landing, env);
+  // Repeated taps (double tap, back and tap again) count once. The 10-second slot is claimed in one
+  // statement, so two beacons arriving together cannot both pass; it is claimed only by a click that
+  // is recorded, so the window runs from the last recorded click. Google Ads counts in the browser
+  // and is not affected.
+  const now = Date.now();
+  const slot = `wa-once:${landing}:${b.kind}:${await deviceKey(env, request)}`;
+  const claim = await env.DB.prepare(
+    "INSERT INTO rate_hits (key, ts) SELECT ?1, ?2 WHERE NOT EXISTS (SELECT 1 FROM rate_hits WHERE key = ?1 AND ts > ?3)",
+  )
+    .bind(slot, now, now - REPEAT_MS)
+    .run();
+  if (!claim.meta?.changes) return empty(204);
+
   const a = pickAttribution(b);
   const click: ClickRecord = {
     id: crypto.randomUUID(),
-    created_at: new Date().toISOString(),
+    created_at: new Date(now).toISOString(),
+    landing,
     kind: b.kind,
     page: cleanPath(b.page),
     device: deviceFromUA(request),
@@ -53,7 +70,7 @@ export async function onRequest(ctx: Ctx): Promise<Response> {
       ).bind(
         click.id,
         click.created_at,
-        landingOf(b.landing, env),
+        click.landing,
         click.kind,
         click.page,
         a.landing_page,

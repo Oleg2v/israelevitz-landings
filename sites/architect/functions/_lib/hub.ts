@@ -10,6 +10,17 @@ import type { LeadRecord } from "./mail";
 type HubResult = { ok: boolean; status: string };
 
 const TIMEOUT_MS = 5000;
+
+/**
+ * Each landing's permanent address. The agency panel labels a lead or click by this address (one campaign
+ * page per landing: "עיצוב פנים", "אדריכל מורשה היתר"), so the label follows the row's `landing` field,
+ * whatever host the page was opened on (pages.dev, a branch preview, a custom domain added later).
+ */
+const LANDING_URL: Record<string, string> = {
+  design: "https://israelevitz-design.pages.dev",
+  architect: "https://israelevitz-architect.pages.dev",
+};
+const pageUrl = (landing: string, page: string | null, origin: string) => `${LANDING_URL[landing] ?? origin}${page || "/"}`;
 const ATTEMPTS = 2;
 
 async function post(env: Env, route: "lead" | "click", body: Record<string, unknown>): Promise<HubResult> {
@@ -62,7 +73,7 @@ export async function leadToHub(env: Env, origin: string, lead: LeadRecord, opts
       { id: "name", label: "שם", type: "text", value: lead.name },
       { id: "phone", label: "טלפון", type: "tel", value: lead.phone },
     ],
-    page: { url: `${origin}${lead.page || "/"}`, title: null },
+    page: { url: pageUrl(lead.landing, lead.page, origin), title: null },
     attribution: attribution(lead),
     device: lead.device,
     test: opts.test,
@@ -74,6 +85,7 @@ export async function leadToHub(env: Env, origin: string, lead: LeadRecord, opts
 export type ClickRecord = {
   id: string;
   created_at: string;
+  landing: string;
   kind: string;
   page: string | null;
   device: string;
@@ -84,7 +96,7 @@ export async function clickToHub(env: Env, origin: string, click: ClickRecord, o
     event_id: click.id,
     clicked_at: click.created_at,
     kind: click.kind,
-    page: { url: `${origin}${click.page || "/"}`, title: null },
+    page: { url: pageUrl(click.landing, click.page, origin), title: null },
     attribution: attribution(click),
     device: click.device,
     test: opts.test,

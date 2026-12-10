@@ -201,6 +201,14 @@ export async function clientKey(env: Env, req: Request) {
   return (await hmac(salt, `ip:${ip}`)).slice(0, 22);
 }
 
+/** The visitor's device, for spotting repeated taps: client IP + user agent, hashed (nothing raw is stored). */
+export async function deviceKey(env: Env, req: Request) {
+  const ip = req.headers.get("cf-connecting-ip") || "unknown";
+  const ua = req.headers.get("user-agent") || "";
+  const salt = env.IP_SALT || env.LEADS_SECRET || "lp-ip";
+  return (await hmac(salt, `dev:${ip}|${ua}`)).slice(0, 22);
+}
+
 export async function overLimit(db: D1Database, key: string, limit: number, windowMs: number) {
   const row = await db
     .prepare("SELECT COUNT(*) AS n FROM rate_hits WHERE key = ?1 AND ts > ?2")
