@@ -40,6 +40,27 @@ SITE_URL=https://israelevitz-design.pages.dev npx astro build --outDir <out>
 npx wrangler pages deploy <out> --project-name israelevitz-design --branch main
 ```
 
+## Copy to the agency leads panel (both landings, production)
+
+Since 2026-12-10 every lead and WhatsApp click is also copied to the agency's shared panel
+https://koranga-leads.pages.dev (repo Oleg2v/leads-hub, client `israelevitz`; the landing shows as
+"עיצוב פנים" / "אדריכלות" there). The copy runs after the visitor already has the answer
+(`functions/_lib/hub.ts`); the row here, Limor's e-mail and the Google Ads conversions are unchanged.
+The hub sends no e-mail of its own for this client.
+
+- Production env of both projects: `HUB_URL=https://koranga-leads.pages.dev`, secret `HUB_API_KEY`
+  (the client's key from the hub admin page). Without them (preview, working project) nothing is copied.
+- Result per row in `hub_status` (migration `db/migrations/leads/0002_hub_status.sql`): `sent`,
+  `duplicate`, `failed:<why>`; `test:` prefix for test traffic; NULL = not copied. Rows left `failed:`
+  are copied later with `scripts/israelevitz-sync.sql` in the hub repo (no duplicates).
+- Test mode: a request carrying the cookie `lp_test=<LEAD_TEST_KEY>` (secret, production only) is a
+  test. Its e-mail goes to `TEST_EMAIL_TO` (`delivered@resend.dev`, never to Limor) with a `[בדיקה]`
+  subject, and the hub stores it marked as a test. Delete test rows after QA (landing tables and hub).
+- After a production deploy wait a minute before a test lead: for a few seconds some requests are
+  still served by the previous version, which knows no test mode and e-mails Limor.
+- The old panel `/leads/` keeps working until the owner says to switch it off. Status and note edits
+  made there are not copied; at switch-off run `scripts/israelevitz-status-sync.sql` in the hub repo.
+
 ## Deploy
 
 ```

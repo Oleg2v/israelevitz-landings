@@ -13,6 +13,10 @@ Migration: `db/migrations/leads/0001_leads.sql` (idempotent, `CREATE ... IF NOT 
 | `clicks` | `POST /api/track` (WhatsApp beacon) | landing, page, first entry page, referrer, UTM, gclid, device |
 | `rate_hits` | all of the above + panel login | throttle hits keyed by an HMAC of the client IP (raw IPs are never stored); rows older than a day are pruned |
 
+`db/migrations/leads/0002_hub_status.sql` adds `hub_status` to `leads` and `clicks`: the result of the
+copy to the agency panel (`sent`, `duplicate`, `failed:<why>`, `test:` prefix for tests, NULL = not
+copied). Applied to `lp-preview-j5v1-db` on 2026-12-10.
+
 Apply it to the database bound as `DB` in each Pages project that runs the functions:
 
 ```
@@ -33,6 +37,10 @@ Pages env (Settings → Variables and Secrets; secrets never go in the repo):
 | `RESEND_API_KEY` | secret | only with `MAIL_PROVIDER=resend` |
 | `MAIL_FROM` | var | e.g. `Leads <leads@your-domain>` (domain verified in Resend) |
 | `LEAD_EMAIL_TO` | var | comma-separated recipients |
+| `HUB_URL` | var, optional | agency leads panel, e.g. `https://koranga-leads.pages.dev`; with `HUB_API_KEY` every lead and click is copied there |
+| `HUB_API_KEY` | secret, optional | the client's API key in the agency panel |
+| `LEAD_TEST_KEY` | secret, optional | test mode: requests with cookie `lp_test=<key>` (16+ chars) are tests |
+| `TEST_EMAIL_TO` | var, optional | where test-lead e-mails go (never the client); empty = test leads send no e-mail |
 
 Build-time (client): `PUBLIC_LEAD_ENDPOINT` (default `/api/lead`; empty = form skips sending),
 `PUBLIC_TRACK_ENDPOINT` (default `/api/track`), `PUBLIC_GTAG_WA_CONVERSION` (WhatsApp click conversion label).
