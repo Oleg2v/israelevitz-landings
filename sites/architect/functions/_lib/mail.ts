@@ -20,7 +20,7 @@ export type LeadRecord = {
   device: string;
 };
 
-export type MailResult = { sent: true; id?: string } | { sent: false; reason: string };
+export type MailResult = { sent: true; id?: string; to: string[] } | { sent: false; reason: string };
 
 const DEVICE: Record<string, string> = { mobile: "נייד", tablet: "טאבלט", desktop: "מחשב" };
 
@@ -45,11 +45,12 @@ function leadRows(lead: LeadRecord): [string, string][] {
   ];
 }
 
-export function leadEmail(lead: LeadRecord, panelUrl?: string) {
-  const subject = `פנייה חדשה מדף הנחיתה — ${lead.name}`;
+export function leadEmail(lead: LeadRecord, panelUrl?: string, test = false) {
+  const subject = `${test ? "[בדיקה] " : ""}פנייה חדשה מדף הנחיתה — ${lead.name}`;
   const rows = leadRows(lead);
   const wa = `https://wa.me/${intlPhone(lead.phone)}`;
   const text = [
+    ...(test ? ["*** פניית בדיקה — אין צורך לטפל ***", ""] : []),
     "התקבלה פנייה חדשה מדף הנחיתה.",
     "",
     ...rows.map(([k, v]) => `${k}: ${v}`),
@@ -60,7 +61,7 @@ export function leadEmail(lead: LeadRecord, panelUrl?: string) {
   const cell = "padding:8px 12px;border-bottom:1px solid #e3e6ec;vertical-align:top;text-align:right";
   const html = `<!doctype html><html lang="he" dir="rtl"><body style="margin:0;padding:24px;background:#f6f7f9;font-family:Heebo,Arial,sans-serif;color:#1d2433">
 <div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e3e6ec;border-radius:12px;overflow:hidden" dir="rtl">
-<h1 style="margin:0;padding:18px 20px;font-size:20px;border-bottom:1px solid #e3e6ec">פנייה חדשה מדף הנחיתה</h1>
+${test ? `<p style="margin:0;padding:10px 20px;background:#fff4e5;color:#8a4b00;font-size:14px">פניית בדיקה של המערכת. אין צורך לטפל בה.</p>` : ""}<h1 style="margin:0;padding:18px 20px;font-size:20px;border-bottom:1px solid #e3e6ec">פנייה חדשה מדף הנחיתה</h1>
 <table role="presentation" style="width:100%;border-collapse:collapse;font-size:15px">${rows
     .map(([k, v]) => `<tr><th style="${cell};color:#5b6475;font-weight:500;white-space:nowrap">${escapeHtml(k)}</th><td style="${cell}">${escapeHtml(v)}</td></tr>`)
     .join("")}</table>
@@ -72,15 +73,17 @@ ${panelUrl ? `<a href="${escapeHtml(panelUrl)}" style="display:inline-block;padd
   return { subject, text, html };
 }
 
-export async function sendLeadEmail(env: Env, lead: LeadRecord, opts: { panelUrl?: string } = {}): Promise<MailResult> {
+export async function sendLeadEmail(env: Env, lead: LeadRecord, opts: { panelUrl?: string; test?: boolean } = {}): Promise<MailResult> {
   const provider = (env.MAIL_PROVIDER || "").trim().toLowerCase();
   if (!provider) return { sent: false, reason: "not_configured" };
-  const to = (env.LEAD_EMAIL_TO || "")
+  // a test lead (see isTestRequest) never goes to the client's recipients
+  const to = ((opts.test ? env.TEST_EMAIL_TO : env.LEAD_EMAIL_TO) || "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
+  if (opts.test && !to.length) return { sent: false, reason: "no_test_recipient" };
   if (!to.length || !env.MAIL_FROM) return { sent: false, reason: "missing_settings" };
-  const { subject, text, html } = leadEmail(lead, opts.panelUrl);
+  const { subject, text, html } = leadEmail(lead, opts.panelUrl, opts.test);
 
   try {
     if (provider === "resend") {
@@ -93,7 +96,7 @@ export async function sendLeadEmail(env: Env, lead: LeadRecord, opts: { panelUrl
       });
       if (!res.ok) return { sent: false, reason: `http_${res.status}` };
       const data = (await res.json().catch(() => ({}))) as { id?: string };
-      return { sent: true, id: data.id };
+      return { sent: true, id: data.id, to };
     }
     return { sent: false, reason: "unsupported_provider" };
   } catch (e) {

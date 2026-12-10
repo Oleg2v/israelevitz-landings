@@ -6,12 +6,14 @@ import {
   deviceFromUA,
   hitStmt,
   isForeignOrigin,
+  isTestRequest,
   landingOf,
   overLimit,
   pickAttribution,
   pruneHits,
   readBody,
 } from "../_lib/common";
+import { type ClickRecord, clickToHub } from "../_lib/hub";
 
 const LIMIT = 30; // stored clicks per client
 const WINDOW_MS = 10 * 60 * 1000;
@@ -34,6 +36,14 @@ export async function onRequest(ctx: Ctx): Promise<Response> {
   if (await overLimit(env.DB, key, LIMIT, WINDOW_MS)) return empty(429);
 
   const a = pickAttribution(b);
+  const click: ClickRecord = {
+    id: crypto.randomUUID(),
+    created_at: new Date().toISOString(),
+    kind: b.kind,
+    page: cleanPath(b.page),
+    device: deviceFromUA(request),
+    ...a,
+  };
   try {
     await env.DB.batch([
       env.DB.prepare(
@@ -41,11 +51,11 @@ export async function onRequest(ctx: Ctx): Promise<Response> {
            utm_source, utm_medium, utm_campaign, utm_term, utm_content, gclid, device)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)`,
       ).bind(
-        crypto.randomUUID(),
-        new Date().toISOString(),
+        click.id,
+        click.created_at,
         landingOf(b.landing, env),
-        b.kind,
-        cleanPath(b.page),
+        click.kind,
+        click.page,
         a.landing_page,
         a.referrer,
         a.utm_source,
@@ -54,7 +64,7 @@ export async function onRequest(ctx: Ctx): Promise<Response> {
         a.utm_term,
         a.utm_content,
         a.gclid,
-        deviceFromUA(request),
+        click.device,
       ),
       hitStmt(env.DB, key),
     ]);
@@ -62,6 +72,14 @@ export async function onRequest(ctx: Ctx): Promise<Response> {
     console.error("click insert failed", e instanceof Error ? e.message : e);
     return empty(500);
   }
-  ctx.waitUntil(pruneHits(env.DB).catch(() => {}));
+  const test = isTestRequest(env, request);
+  ctx.waitUntil(
+    Promise.all([
+      clickToHub(env, new URL(request.url).origin, click, { test }).catch((e) =>
+        console.warn("hub copy of click failed", e instanceof Error ? e.message : e),
+      ),
+      pruneHits(env.DB).catch(() => {}),
+    ]),
+  );
   return empty(204);
 }

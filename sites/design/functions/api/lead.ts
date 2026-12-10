@@ -7,6 +7,7 @@ import {
   escapeHtml,
   hitStmt,
   isForeignOrigin,
+  isTestRequest,
   json,
   landingOf,
   normalizeIlPhone,
@@ -16,6 +17,7 @@ import {
   readBody,
   cleanPath,
 } from "../_lib/common";
+import { leadToHub } from "../_lib/hub";
 import { type LeadRecord, sendLeadEmail } from "../_lib/mail";
 
 const LIMIT = 5; // stored leads per client
@@ -114,12 +116,16 @@ export async function onRequest(ctx: Ctx): Promise<Response> {
     return fail("server_error", 500);
   }
 
-  // Notification runs after the response; any failure is only logged.
-  const panelUrl = `${new URL(request.url).origin}/leads/`;
+  // Notification runs after the response; any failure is only logged. Then the copy to the agency
+  // panel (after the e-mail, so the panel knows whom the e-mail reached).
+  const origin = new URL(request.url).origin;
+  const panelUrl = `${origin}/leads/`;
+  const test = isTestRequest(env, request);
   ctx.waitUntil(
     Promise.all([
-      sendLeadEmail(env, lead, { panelUrl }).then((r) => {
+      sendLeadEmail(env, lead, { panelUrl, test }).then((r) => {
         if (!r.sent && r.reason !== "not_configured") console.warn("lead e-mail not sent:", r.reason);
+        return leadToHub(env, origin, lead, { test, siteNotified: r.sent ? r.to : [] });
       }),
       pruneHits(env.DB),
     ]).catch((e) => console.warn("lead post-processing failed", e instanceof Error ? e.message : e)),

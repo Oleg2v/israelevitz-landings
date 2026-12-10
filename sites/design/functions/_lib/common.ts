@@ -20,6 +20,10 @@ export interface Env {
   RESEND_API_KEY?: string;
   MAIL_FROM?: string; // e.g. "Leads <leads@example.com>"
   LEAD_EMAIL_TO?: string; // comma-separated recipients
+  HUB_URL?: string; // agency leads panel (koranga-leads); with HUB_API_KEY every lead and click is copied there
+  HUB_API_KEY?: string; // that panel's API key for this client (secret)
+  LEAD_TEST_KEY?: string; // secret; a request with cookie lp_test=<key> is a test (see isTestRequest)
+  TEST_EMAIL_TO?: string; // recipients of test-lead e-mails (never the client); empty = no e-mail for tests
 }
 
 export type Ctx = {
@@ -154,6 +158,18 @@ export function landingOf(v: unknown, env: Env) {
 
 // ---------------------------------------------------------------------------
 // Request checks and throttling
+
+/**
+ * QA on production without reaching the client: the tester's browser carries the cookie
+ * lp_test=<LEAD_TEST_KEY> (a secret, at least 16 characters). Such a lead is mailed only to
+ * TEST_EMAIL_TO and goes to the agency panel marked as a test; clicks are marked too.
+ */
+export function isTestRequest(env: Env, req: Request) {
+  const want = env.LEAD_TEST_KEY || "";
+  if (want.length < 16) return false;
+  const m = /(?:^|;\s*)lp_test=([^;]+)/.exec(req.headers.get("cookie") || "");
+  return !!m && safeEqual(m[1].trim(), want);
+}
 
 /** Origin (or Referer) host must equal the request host. Missing both = not same-origin. */
 export function isSameOrigin(req: Request) {
